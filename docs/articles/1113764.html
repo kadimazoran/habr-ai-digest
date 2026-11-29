@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phasm: Why I Wrote My Own Native IDE Around a Terminal and AI Agents</title>
+  <meta name="description" content="For almost a year, I&#x27;ve only used the terminal with CLI agents, a file tree, and git diff from all of Android Studio. But even for a twenty-line script or parsing a text file with LLM, I still launched the heavy IDE — warming up the JVM and waiting for indexing for a single document is not a pl">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Phasm: Why I Wrote My Own Native IDE Around a Terminal and AI Agents</h1>
+    <p>For almost a year, I&#x27;ve only used the terminal with CLI agents, a file tree, and git diff from all of Android Studio. But even for a twenty-line script or parsing a text file with LLM, I still launched the heavy IDE — warming up the JVM and waiting for indexing for a single document is not a pleasant experience. A pure terminal doesn&#x27;t provide a good project overview, and I didn&#x27;t want to drag another disguised Chrome in the form of VS Code. As a result, I wrote my own native AIDE (Hype:)) for macOS in Swift and Ghostty — Phasm: no Electron, but with shared tabs for terminals, code, and diffs, multi-workspaces, and agent hooks, so you can immediately see who is waiting for your response. Below is why all this and how it works. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1113764/?utm_campaign=1113764&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 29 Nov 2026 15:19:37 GMT
+    </p>
+  </header>
+  <main>
+<div><p>By profession, I am an Android developer and have been using IntelliJ IDEA (Android Studio) my whole life. It's the best IDE ever.</p><p>But for almost a year now, out of its entire rich toolkit, I've only used the terminal, less often the file tree, and even less often look into the code editor (mainly only for diffs). At the same time, when starting any project — even a small twenty-line script — I still open the heavy IDE. And even outside of work tasks, when I just need to run some document through an LLM, I launch Idea again (sorry, but I'm not used to VS Code). Starting a behemoth, warming up the JVM, and waiting for indexing to read one text file — sounds like a plan.</p><p>Why not just the terminal? I still need a basic IDE minimum: a file list, visual <code>git diff</code>, a code tab, and a general understanding of what the agent has done to the project. And VS Code, which is lighter, is still inconvenient for me — and I have little desire to drag another disguised Chrome for a couple of tabs.</p><figure><img alt="Phasm main window" loading="lazy" src="https://habrastorage.org/r/w1560/extt/81/ea/5e/81ea5e1751345c49f1697a539ec15168.png"/><div><figcaption>Phasm main window</figcaption></div></figure><h3>Why the Familiar IDE Layout No Longer Works</h3><p>Previously, the workflow was built around the code editor: we jumped between file tabs, and the logger, debugger, and terminal lived in auxiliary panels on the sides. You needed to look at the code, check the logs, verify the state in the debugger — and arranging all this around the central editor was absolutely logical.</p><p>Now the flow has flipped. My main tool is a CLI agent in the terminal. But you can't build convenient side panels with code, a file list, and logs around the terminal. I tried — it's damn inconvenient.</p><p>Then a simple thought arose: why not arrange everything you need into tabs? Just like we used to navigate between code tabs, now we can navigate between terminals, code, diffs, and the file list.</p><p>And at the same time, go further and radically simplify the IDE itself: throw out everything unnecessary, leave only the essentials, add native integration with CLI agents, and assemble it all without Electron. My very own IDE with Ghostty and tabs!</p><p>Thus, my AIDE (Hype:)) appeared — <a href="https://github.com/yushman/phasm"><strong>Phasm</strong></a> (<em>Phantasm</em> — from the built-in terminal <a href="https://ghostty.org/">Ghostty</a>). Written entirely natively for macOS 15+ (Apple Silicon) in Swift and AppKit, with an editor based on <a href="https://github.com/krzyzanowskim/STTextView">STTextView</a> and Tree-sitter highlighting. No WebViews and no coolers going into takeoff mode from an empty window.</p><h3>How Phasm Works</h3><h4>Left Panel — Only the Essentials</h4><p>On the left, only what is actually used and fits into a compact panel is gathered:</p><ol><li><p><strong>Workspace List</strong> — repositories that I work with simultaneously within a single project. SDK, host application, personal playground — everything is at hand in one window, without a zoo of five identical IDE windows. Each workspace has its own isolated tab scope.</p></li><li><p><strong>Running Terminals List</strong> — from all workspaces at once, gathered in one place. Phasm has built-in support for agent hooks, so I always see which terminal is currently working hard, which is modestly waiting for my response, and which has already finished and is ready to receive praise (or edits). With the shortcut <code>⌘J</code>, you can instantly jump to the next terminal that needs my attention.</p></li><li><p><strong>Git</strong> — a list of changed files for quick review, to notice in time if the agent decides to "refactor half the project along the way."</p></li></ol><figure><img alt="Workspaces and terminal monitoring" loading="lazy" src="https://habrastorage.org/r/w1560/extt/98/0b/01/980b01e3f6c5fde558f5cc186f13f979.png"/><div><figcaption>Workspaces and terminal monitoring</figcaption></div></figure><h4>Center — Unified Tab Space</h4><p>The central and main part is tabs with code, terminals, the file tree, and <code>git diff</code> within the active workspace. If desired, the screen can be split, and tabs can be dragged between panels.</p><p>I want to open code — I go to the corresponding tab, I need to see the structure — to the file tree, I spend the rest of the time in the diff and a couple of terminals with CLI agents.</p><figure><img alt="Unified tab space" loading="lazy" src="https://habrastorage.org/r/w1560/extt/93/53/58/935358aff116973feab94c95518e8164.png"/><div><figcaption>Unified tab space</figcaption></div></figure><p>The built-in Git diff is optimized for working with agents: you can not only view changes but also leave an inline comment directly on the desired line — it will be sent directly to the active agent terminal along with the file path and line number. No more copy-pasting "look in <code>FooBar.kt</code> around line 142".</p><figure><img alt="Git and inline code review" loading="lazy" src="https://habrastorage.org/r/w1560/extt/b8/46/a2/b846a2b46ac81a9c56c0c3107d0c4963.png"/><div><figcaption>Git and inline code review</figcaption></div></figure><h3>How It Works in a Real Workflow</h3><p>This simple combination fully covers both work and non-work tasks:</p><ul><li><p>Need to quickly look into a neighboring repository? I connect the desired folder as a workspace, take what I need from there, run commands in the terminal, and delete it. The main project is not even touched.</p></li><li><p>Need to analyze a downloaded document or logs that are impossible to decipher? I connect <code>Downloads</code>, run the analysis through the agent, and transfer the result to the main project.</p></li></ul><p>Everything is fast, lightweight, and simple as pie. Minimum tools — maximum productivity.</p><h3>Integration with Agents and Configuration</h3><p>Out of the box, Phasm supports hooks for <strong><s>Claude Code</s></strong> (if it's still working for you), <strong>Codex</strong>, and <strong>Antigravity</strong>, has a built-in preset for <strong>OpenCode</strong>, and through the config file (<code>~/.config/phasm/config.toml</code>), you can connect any of your own CLI agents.</p><figure><img alt="Agent statuses and hooks" loading="lazy" src="https://habrastorage.org/r/w1560/extt/ec/87/07/ec8707caa2f551329b48270fe45f5f31.png"/><div><figcaption>Agent statuses and hooks</figcaption></div></figure><p>Be sure to enable hooks for the tool you are using — they provide live terminal statuses (<code>Working</code>, <code>Needs Input</code>, <code>Done</code>, <code>Error</code>), so you don't have to click through all the tabs searching for the agent that has been waiting for your <code>y</code> for ten minutes.</p><p>By the way, launching each agent is conveniently configurable. For example, if you are an adrenaline junkie and trust the neural network more than yourself on a Friday night, you can add <code>--dangerously-skip-permissions</code> to the <code>claude</code> launch command or pass any necessary environment variables. There is also support for simple declarative plugins if you need to extend functionality — all this can be easily configured in the same config file.</p><h3>Where to Try</h3><p>The project is open-source (MIT license), and pre-built versions for macOS 15+ (Apple Silicon) are available in the releases:</p><ul><li><p><strong>GitHub:</strong> <a href="https://github.com/yushman/phasm">github.com/yushman/phasm</a></p></li><li><p><strong>Download build:</strong> <a href="https://github.com/yushman/phasm/releases">GitHub Releases</a></p></li><li><p><strong>Project website:</strong> <a href="https://yushman.github.io/phasm/ru/">yushman.github.io/phasm/ru</a></p></li></ul><p>Try it yourself — I think you'll like it. I would be very grateful for feedback, ideas, and bug reports in <a href="https://github.com/yushman/phasm/issues">GitHub Issues</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

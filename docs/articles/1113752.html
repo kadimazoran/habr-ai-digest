@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Behind the Simulator: How I Let Claude Code Control an iOS App via XCUITest</title>
+  <meta name="description" content="In the first part, I counted which buttons our UI tests never pressed. The report was generated, but the question remained: what to do with its results. In the latest run, there were 149 &quot;unpressed&quot; buttons, and I didn&#x27;t want to check each one manually. Many of them exist in states th">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Agent Behind the Simulator: How I Let Claude Code Control an iOS App via XCUITest</h1>
+    <p>In the first part, I counted which buttons our UI tests never pressed. The report was generated, but the question remained: what to do with its results. In the latest run, there were 149 &quot;unpressed&quot; buttons, and I didn&#x27;t want to check each one manually. Many of them exist in states that are difficult to reach manually: unverified user, forced update, backend error response. This led to something more useful than the task itself. The Claude Code agent controls the app on the simulator itself. The task is set with a single phrase in the chat, and the agent starts from any state our autotests can create. The first version took a day, and another evening was spent turning it into a skill for the team. Below, I&#x27;ll break down how it works, what pitfalls I encountered, what the agent found in the coverage report and beyond, and where the approach has its limits. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1113752/?utm_campaign=1113752&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 29 Nov 2026 14:37:17 GMT
+    </p>
+  </header>
+  <main>
+<div><p>In the <a href="https://habr.com/ru/articles/1110722/">first part</a>, I counted which buttons our UI tests never pressed. The report was generated, but the question remained: what to do with its results. In the latest run, there were 149 "unpressed" buttons, and I didn't want to check each one manually. Many of them exist in states that are difficult to reach manually: unverified user, forced update, backend error response.</p><p>This led to something more useful than the task itself. The Claude Code agent controls the app on the simulator itself. The task is set with a single phrase in the chat, and the agent starts from any state our autotests can create. The first version took a day, and another evening was spent turning it into a skill for the team.</p><p>Below, I'll break down how it works, what pitfalls I encountered, what the agent found in the coverage report and beyond, and where the approach has its limits.</p><h3>Idea: State Preparation is Already in the Tests</h3><p>To check what a button does, you first need to be on its screen, and in the correct state. Our UI tests can do this better than any person. A test picks a suitable user from the test database, substitutes backend responses via <a href="https://github.com/Subito-it/SBTUITestTunnel">SBTUITestTunnel</a>, enables feature flags, and opens the app via a deep link. A few lines of code, and the app shows the screen "unverified user trying to buy crypto".</p><p>External tools like Appium, idb, or an MCP server for the simulator see the app from the outside. They can tap, but they can't prepare the state: they don't have tunnel stubs or test users. That's why I went the other way and built the "remote control" directly into the UI test.</p><p>The driver is a single long-running XCUITest. It launches the app just like an existing test, writes <code>ready</code>, and then waits for commands. Commands arrive as files. The simulator runs on the same Mac and can see its file system, so ports, servers, and protocols weren't needed.</p><figure><img alt="Diagram: agent, client, session files, and UI test in the simulator" loading="lazy" src="https://habrastorage.org/r/w1560/extt/b3/7a/77/b37a77b71c3c342673d307aaeb669b1b.png"/><div><figcaption>Diagram: agent, client, session files, and UI test in the simulator</figcaption></div></figure><p>The cycle is as follows:</p><ol><li><p>The client writes a command to <code>cmd-N.txt</code>, for example <code>tap&lt;TAB&gt;id:profile</code>.</p></li><li><p>The test in the simulator notices the file, executes the command, and writes the result to <code>out-N.txt</code>.</p></li><li><p>Immediately after, the test saves a screenshot <code>shot-N.png</code>.</p></li><li><p>The client waits for the screenshot, prints the result and the path to the image.</p></li></ol><p>The agent reads the text response, looks at the screenshot, and decides what to do next. A person can later open the same folder and go through the session step by step.</p><h3>Driver Core</h3><p>The main loop is short. Here it is in a shortened form, without service details:</p><pre><code>final class ExploratoryDriverTests: TestCase { // ... }</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The session folder is passed via an environment variable. <code>xcodebuild</code> passes variables with the prefix <code>TEST_RUNNER_</code> to the test runner, so it's called <code>TEST_RUNNER_DRIVER_DIR</code> from the outside and <code>DRIVER_DIR</code> inside the test. If there are no commands for 40 minutes, the test terminates itself to prevent a forgotten driver from lingering on the simulator.</p><p>Launch scenarios are not invented but copied from existing tests. Each has a comment indicating which test it's from. The names below are generalized:</p><pre><code>private func launch(scenario: String) -&gt; Bool { // ... }</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>On the first day, 25 scenarios were collected. A new scenario takes 5–15 lines, and this is its main feature: with each new autotest, the agent gains another starting point.</p><p>There are few commands:</p><div><div><table><tbody><tr><th><p>Command</p></th><th><p>What it does</p></th></tr><tr><td><p><code>tree [regex]</code></p></td><td><p>Element tree (<code>debugDescription</code>), with regex for matching lines only</p></td></tr><tr><td><p><code>info &lt;spec&gt;</code></p></td><td><p>Type, ID, label, value, enabled, hittable, selected, frame</p></td></tr><tr><td><p><code>tap &lt;spec&gt;</code></p></td><td><p>Waits for the element up to 5s, scrolls if necessary, taps</p></td></tr><tr><td><p><code>type &lt;spec&gt; &lt;text&gt;</code></p></td><td><p>Taps the field and enters text</p></td></tr><tr><td><p><code>press &lt;spec&gt; [sec]</code></p></td><td><p>Long press</p></td></tr><tr><td><p><code>tapAt &lt;x&gt; &lt;y&gt;</code></p></td><td><p>Tap at coordinates</p></td></tr><tr><td><p><code>drag &lt;x&gt; &lt;fromY&gt; &lt;toY&gt;</code></p></td><td><p>Scroll by an exact distance</p></td></tr><tr><td><p><code>swipeUp</code>, <code>swipeDown</code>, <code>wait &lt;sec&gt;</code></p></td><td><p></p></td></tr></tbody></table></div></div><p>An element is specified as: <code>id:&lt;identifier&gt;</code>, <code>label:&lt;text&gt;</code>, <code>labelContains:&lt;text&gt;</code>, or <code>&lt;type&gt;:&lt;id or label&gt;</code>. The agent first tries <code>id:</code>. If there's no ID, it's reported as an accessibility task.</p><p>The client on the Mac side is a zsh script of about 90 lines. The most important part is sending a single command:</p><pre><code>send() { // ... }</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The command is written to a temporary file and then renamed so the test doesn't read it halfway through. The readiness indicator is the screenshot: it appears last. The client also supports <code>start</code> and <code>stop</code>. <code>start</code> copies the test file into the project, regenerates the project, builds and runs the test in the background, and waits for <code>ready</code>. <code>stop</code> terminates the test and removes it from the project. The driver is not committed to the product repository: it lives in the QA skills repository and only appears in the project during a session.</p><h3>How it Looks in Action</h3><p>A typical agent call:</p><pre><code>ios-driver tap id:available_stake_asset_card_0 -- wait 3 -- tree
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

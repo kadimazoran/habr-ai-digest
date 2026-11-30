@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenAI-compatible API: What to check besides base_url</title>
+  <meta name="description" content="So, you&#x27;ve found an alternative to the official API - OpenAI-compatible gateways, aggregators, vLLM, and so on. You only need to change two lines in your code - base_url and api_key. Everything else matches. But then the real fun can begin. Streaming suddenly cuts off without data: [DONE]. The ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OpenAI-compatible API: What to check besides base_url</h1>
+    <p>So, you&#x27;ve found an alternative to the official API - OpenAI-compatible gateways, aggregators, vLLM, and so on. You only need to change two lines in your code - base_url and api_key. Everything else matches. But then the real fun can begin. Streaming suddenly cuts off without data: [DONE]. The JSON schema that OpenAI honestly adhered to is quietly ignored, and your parser crashes on live data. The assistant in your agent stops calling tools - the model responds with text like &#x27;I would call the search function...&#x27;. And note - none of these failures are visible in a single-request smoke test. The reason is simple - the phrase &#x27;OpenAI-compatible API&#x27; only describes the format of requests and responses. But the behavior, parameters, and rate limits are decided by the provider themselves; there&#x27;s no single standard here. But how do you check your OpenAI-compatible gateway for discrepancies with what you already have? We&#x27;ll go through the points where integration most often breaks - parameters, structured outputs, streaming, tool calls, errors, and limits. If you&#x27;re connecting models through gateways and aggregators, or migrating a project from OpenAI to self-hosted inference, this article will help you understand the provider&#x27;s nuances. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1114166/?utm_campaign=1114166&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 30 Nov 2026 16:04:31 GMT
+    </p>
+  </header>
+  <main>
+<div><p>So, you've found an alternative to the official API - OpenAI-compatible gateways, aggregators, vLLM, and so on. You only need to change two lines in your code - base_url and api_key. Everything else matches.</p><p>But then the real fun can begin. Streaming suddenly cuts off without <code>data: [DONE]</code>. The JSON schema that OpenAI honestly adhered to is quietly ignored, and your parser crashes on live data. The assistant in your agent stops calling tools - the model responds with text like 'I would call the search function...'. And note - none of these failures are visible in a single-request smoke test.</p><p>The reason is simple - the phrase 'OpenAI-compatible API' only describes the format of requests and responses. But the behavior, parameters, and rate limits are decided by the provider themselves; there's no single standard here.</p><p>This article aims to explain how to check your OpenAI-compatible gateway for discrepancies with what you already have. We'll go through the points where integration most often breaks - parameters, structured outputs, streaming, tool calls, errors, and limits.</p><p>If you're connecting models through gateways and aggregators, or migrating a project from OpenAI to self-hosted inference, this article will help you understand the provider's nuances.</p><hr/><p>Our service <a href="https://bothub.chat/">BotHub</a> provides a unified OpenAI-compatible endpoint <code>https://openai.bothub.chat/v1</code> - it works with the official SDK without adapters or intermediaries, integrating models like GPT, Claude, Gemini, and others, including the latest, flagship, or open-source ones. Via the <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">referral link</a>, you get 300,000 CAPS credited at the start - enough to test everything thoroughly. Further in the article - how to check if your gateway (any) is truly compatible.</p><p>Open the websites of five random providers - all will proudly display 'OpenAI-compatible'. The term, by the way, has not been officially defined at a high level. There's no specification, no version, no test suite to pass. Any service that can accept a <code>POST /v1/chat/completions</code> request and return a JSON with a <code>choices</code> field has the right to call itself that. And it most likely returns valid JSON - just not always the one your code expects.</p><p>In general, compatibility itself consists of several levels. The most important is the format of requests and routes - do the endpoint paths and payload structure match? Almost everyone handles this. Next is the response format - information about used tokens, messages, reasoning. Sometimes there are surprises like the absence of <code>finish_reason</code> in the middle of a stream. And most importantly - behavior, and many providers change it. There can be parameters that are discarded, their own temperature ceilings, their own error formats, and their own retry rules.</p><p>And there are several subspecies of OpenAI-compatible APIs.</p><p>There are aggregator gateways - OpenRouter, BotHub, LiteLLM Proxy, and similar ones - they accept requests in OpenAI format and translate them into the native APIs of dozens of providers. Your code remains in OpenAI format, and the gateway handles the conversion. The main risk here is translation: what the gateway cannot translate, it either discards or transmits incorrectly.</p><p>If you have self-hosted inference - i.e., vLLM, Ollama, LM Studio, llama.cpp - it emulates the OpenAI API on top of your model. Here, the main source of incompatibilities is the model itself and the server configuration. Take vLLM - tool calls will only work if you start the server with the flags <code>--enable-auto-tool-choice</code> and <code>--tool-call-parser</code>. And some small models honestly cannot handle the strict JSON schemas and parallel function calls that your prompt relies on.</p><p>And finally - cloud platforms - Azure OpenAI, AWS Bedrock with its adapter, Vertex AI - are usually as close to the original as possible (Azure is even the same API), but they add their own headers, their own authentication, their own limits, and their own delays in model updates. Bedrock creates an additional translation layer - Anthropic and Amazon have their own native formats.</p><p>And now, let's finally get to the points of difference!</p><h3>Endpoints: Chat Completions vs Responses API</h3><p>Currently, OpenAI has two flagship APIs. The old Chat Completions - <code>POST /v1/chat/completions</code> - everyone knows. The new Responses API - <code>POST /v1/responses</code> - with reasoning parameters, built-in tools, and server-side state, around which OpenAI is building everything new (<a href="https://developers.openai.com/api/docs/guides/reasoning">documentation is available here</a>). And this is where 'compatible' providers start to get interesting.</p><p>Every self-respecting provider has <code>/v1/chat/completions</code>, <code>/v1/models</code>, and, if you have RAG or search, <code>/v1/embeddings</code>. You can check this using <code>curl</code> with a token in the headers. The list of models from <code>/v1/models</code> will also show which IDs are actually available - each provider may have its own.</p><p>But <code>/v1/responses</code> is a separate story. Third-party gateways support it selectively; LiteLLM, for example, exposes the endpoint according to the Responses API specification (<a href="https://docs.litellm.ai/docs/response_api">docs.litellm.ai/docs/response_api</a>), OpenRouter added support in 2025, and some gateways still have it in experimental builds or only partially implemented. A gateway might accept <code>/v1/responses</code> and internally convert it to Chat Completions - then parameters like <code>reasoning.effort</code> or server-side state storage are silently lost when switching to a model without reasoning.</p><p>I recommend keeping portable code on Chat Completions, and using the Responses API only when the provider correctly proxies it to OpenAI.</p><h3>Parameters: Silent Ignoring</h3><p>The most insidious type of incompatibility is the one that remains silent. You send it <code>temperature=0.2</code>, <code>seed=42</code>, <code>logprobs=5</code> - the server accepts the request, returns 200, and the code lives happily ever after. Only the temperature might have been discarded, the seed ignored, and logprobs quietly turned into the absence of logprobs. Anthropic, in its compatible layer, for example, ignores <code>response_format</code>, <code>seed</code>, and <code>logit_bias</code>, and its <code>temperature</code> is capped at 1.0 - anything else simply doesn't reach the model.</p><p>There are also naming discrepancies, for example, <code>max_tokens</code> versus <code>max_completion_tokens</code>. Starting with reasoning models, OpenAI marked <code>max_tokens</code> as deprecated, and the o-series and GPT-5 families only accept <code>max_completion_tokens</code>, as invisible reasoning tokens are counted (<a href="https://community.openai.com/t/why-was-max-tokens-changed-to-max-completion-tokens/938077">discussion in the OpenAI community</a>). Gateways behave differently: some translate the old name to the new one, others honestly pass <code>max_tokens</code> along - and the reasoning model responds with a 400. Microsoft's Azure OpenAI documentation explicitly states that their reasoning models use <code>max_completion_tokens</code> and reject <code>temperature</code>, <code>top_p</code>, and penalty parameters (<a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt">learn.microsoft.com</a>).</p><p>But how to check this if the documentation is incomplete? Send a deliberately exotic request with arguments <code>temperature=0.3</code>, <code>logprobs=3</code>, <code>seed=7</code>, and <code>logit_bias</code> on some token. Then the same request without them, several times, and compare the responses. If the responses are identical with different seeds - the parameters are discarded. If logprobs are present in the response - great.</p><p>But even so, it's better to prefer those that respond with 400 to an unsupported parameter over those that silently accept it.</p><h3>Structured outputs and JSON mode</h3><p>Here I observe the most broken integrations because the code around so-called 'structured outputs' is written with full confidence in the guarantees. And then there can be problems. For example, <code>response_format={
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

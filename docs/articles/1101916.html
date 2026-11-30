@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why AI Makes Mistakes in KPI Reports: How to Verify the Origin of Each Metric Using Python</title>
+  <meta name="description" content="A report showed 20 orders and a 5% conversion rate. Both values exist in the source data, but one belongs to the previous week. Such an error can easily pass a numerical check and is only detected by examining the data source. Using a weekly summary as an example, we&#x27;ll explore how to implement">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why AI Makes Mistakes in KPI Reports: How to Verify the Origin of Each Metric Using Python</h1>
+    <p>A report showed 20 orders and a 5% conversion rate. Both values exist in the source data, but one belongs to the previous week. Such an error can easily pass a numerical check and is only detected by examining the data source. Using a weekly summary as an example, we&#x27;ll explore how to implement fact verification through identifiers, validate assertion cards, and prevent the publication of metrics with incorrect periods or channels. Check the approach.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/otus/articles/1101916/?utm_campaign=1101916&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 30 Nov 2026 15:15:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>On Monday, the manager receives a web order summary. It shows 20 orders and a 5% <abbr>conversion rate</abbr>. Both numbers are present in the calculations, but the conversion rate pertains to the previous week. For the reporting week, it was 4%. Searching for the number throughout the table will miss the error. Let's see how to catch it before sending the summary.</em></p><hr/><p>Hello everyone, my name is Sergey Proshchaev, and in this article, I will explain how to compile a weekly report using <a href="https://otus.pw/1wyT/">artificial intelligence</a> and verify the origin of each metric. I am a Tech Lead and Head of Java and Kotlin Development at FinTech &amp; E‑commerce, and I teach Java and Kotlin development and architecture courses at OTUS.</p><p>SQL and Python will calculate the metrics for a given <abbr>snapshot</abbr>. The validator will check that each card refers to a fact from the correct week, for the correct channel, and with the correct unit of measurement. The code will substitute the value.</p><p>In the demonstration, the cards are manually created to test the acceptance rules. Completeness of the export, event quality, and metric definition require separate source checks.</p><h3>1. Setting the Reporting Week and List of Metrics</h3><p>The team is preparing a web channel summary for the period from November 16 to November 22, 2026, inclusive. The same export includes the previous week and mobile application data. Even with the correct date, a number from an adjacent channel can be substituted. In the demo, the start of the week and the channel are defined by the constants <code>REPORT_WEEK</code> and <code>REPORT_CHANNEL</code>. In a production report, these parameters come from the release job. The phrase "last week" can mean the week of the last entry in the <abbr>CSV</abbr> or the last completed calendar week.</p><p>The demonstration CSV has eight rows, with two days of observations for each channel per week.</p><ul><li><p>The row specifies the business date, channel, number of sessions, and number of paid orders. </p></li><li><p>The numerator and denominator relate to the same set of sessions. </p></li><li><p>The date and channel are assigned to all sessions according to a single rule. </p></li><li><p>Each paid order is linked to exactly one session, and a session has at most one such order. Therefore, the counters for orders and sessions with purchases match. If multiple orders are possible within a single session, count unique sessions with purchases for conversion. </p></li></ul><p>Consider a session started on Sunday and a payment on Monday. If sessions are selected by their start date and orders by their payment date, the numerator and denominator will fall into different weeks. For conversion, first select sessions by start date and channel. Then, among these same sessions, count those for which the purchase was paid within the selected <abbr>attribution window</abbr>. The number of paid orders by payment date can be tracked as a separate metric. It will have its own time association.</p><p>For a production report, fix the attribution window, the rule for accounting for late payments, and the method for assigning channels to sessions. The control set should include a Sunday session with a Monday payment and a session without a purchase. These can be used to verify if the set is defined identically in both parts of the calculation.</p><p>Even with a full export, recent sessions may still have days for purchases. Compare weeks with completed attribution windows or with the same observation period for each session. For early releases, mark the conversion as preliminary and save the cutoff date.</p><h3>2. Calculating Metrics for a Data Snapshot</h3><p>SQL aggregates sessions and orders by week and channel, and Python divides the aggregated numbers. Date modifiers in <abbr>SQLite</abbr> are applied from left to right. The expression offsets by six days and selects the first Monday starting from the given date. The result includes adjacent weeks and channels to check for period and channel substitution.</p><pre><code>SELECT 
+    date(day, '-6 days', 'weekday 1') AS week, 
+    channel, 
+    SUM(sessions) AS sessions, 
+    SUM(orders) AS orders 
+FROM daily_totals 
+GROUP BY week, channel 
+ORDER BY week, channel;</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blocked by Claude? Migrate Claude Code to ChatGPT models with a subscription</title>
+  <meta name="description" content="If your Claude account is blocked, you don&#x27;t have to give up on Claude Code. Sessions, CLAUDE.md, memory, MCP servers, and hooks are stored on your disk, and the model is a swappable backend. I&#x27;ve pointed Claude Code to a local LiteLLM instance, which connects to ChatGPT models via a regul">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Blocked by Claude? Migrate Claude Code to ChatGPT models with a subscription</h1>
+    <p>If your Claude account is blocked, you don&#x27;t have to give up on Claude Code. Sessions, CLAUDE.md, memory, MCP servers, and hooks are stored on your disk, and the model is a swappable backend. I&#x27;ve pointed Claude Code to a local LiteLLM instance, which connects to ChatGPT models via a regular subscription, and continued working in the same sessions with the command claude-gpt --resume. Below is how it works, how to set it up in about 15 minutes, and what limitations you&#x27;ll have to live with. The complete configuration is in the claude-gpt repository. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114168/?utm_campaign=1114168&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 30 Nov 2026 16:13:31 GMT
+    </p>
+  </header>
+  <main>
+<div><p>If your Claude account is blocked, you don't have to give up on Claude Code. Sessions, <code>CLAUDE.md</code>, memory, MCP servers, and hooks are stored on your disk, and the model is a swappable backend. I've pointed Claude Code to a local LiteLLM instance, which connects to ChatGPT models via a regular subscription, and continued working in the same sessions with the command <code>claude-gpt --resume</code>.</p><p>Below is how it works, how to set it up in about 15 minutes, and what limitations you'll have to live with. The complete configuration is in the <code>claude-gpt</code> repository.</p><h3>What stays with you</h3><p>Claude Code is a local client. Everything that makes it your work tool is located in <code>~/.claude</code> and in your project directories:</p><div><div><table><tbody><tr><th><p>What</p></th><th><p>Where it's stored</p></th></tr><tr><td><p>Session history for <code>--resume</code> and <code>--continue</code></p></td><td><p><code>~/.claude/projects/&lt;project&gt;/&lt;id&gt;.jsonl</code></p></td></tr><tr><td><p>Instructions</p></td><td><p><code>~/.claude/CLAUDE.md</code> and <code>CLAUDE.md</code> in projects</p></td></tr><tr><td><p>Autosave memory</p></td><td><p><code>~/.claude/projects/&lt;project&gt;/memory/</code></p></td></tr><tr><td><p>Settings, permissions, hooks</p></td><td><p><code>~/.claude/settings.json</code>, <code>.claude/settings.json</code></p></td></tr><tr><td><p>MCP servers, skills, plugins, commands</p></td><td><p><code>~/.claude</code> and project <code>.claude/</code></p></td></tr></tbody></table></div></div><p>The model is specified by two environment variables: <code>ANTHROPIC_BASE_URL</code> (API address) and <code>ANTHROPIC_AUTH_TOKEN</code> (key). This is the standard way to connect Claude Code to an LLM gateway, and LiteLLM is one such gateway. Logging into claude.ai is not required.</p><p>I've tested this with my own sessions. A single session file contains responses received from Anthropic and responses received through the proxy: the history is loaded when switching between them.</p><h3>How it works</h3><p>Claude Code communicates with the Anthropic API via a local LiteLLM instance. LiteLLM translates the requests and sends them to the ChatGPT backend using your subscription's OAuth token. An OpenAI API key is not needed.</p><pre><code>Claude Code ── Anthropic API ──▶ LiteLLM (127.0.0.1:4000) ── Subscription OAuth ──▶ ChatGPT</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Claude Code requests models by their familiar names, and <code>config/config.yaml</code> maps them to ChatGPT models:</p><div><div><table><tbody><tr><th><p>Name in Claude Code</p></th><th><p>ChatGPT Model</p></th><th><p>Purpose</p></th></tr><tr><td><p><code>claude-sonnet-4-5</code></p></td><td><p><code>gpt-6.1-terra</code></p></td><td><p>main work</p></td></tr><tr><td><p><code>claude-opus-4-5</code></p></td><td><p><code>gpt-6.1-terra</code></p></td><td><p>same: no stronger model on the standard plan</p></td></tr><tr><td><p><code>claude-haiku-4-5</code></p></td><td><p><code>gpt-6-luna</code></p></td><td><p>quick background tasks</p></td></tr></tbody></table></div></div><p>If you have a higher-tier plan, specify a stronger model for <code>claude-opus-4-5</code> and restart the proxy. The availability of specific models depends on your subscription and LiteLLM version.</p><h3>What you'll need</h3><ul><li><p>Docker with Compose. On Windows, use Docker Desktop with WSL 2 integration.</p></li><li><p>Bash and OpenSSL: macOS, Linux, or WSL.</p></li><li><p>Claude Code installed. No Anthropic account login is required.</p></li><li><p>A ChatGPT subscription with access to the models listed in <code>config/config.yaml</code>.</p></li></ul><h3>Installation</h3><pre><code>git clone https://github.com/den-dw/claude-gpt.git ~/claude-gpt 
+cd ~/claude-gpt</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><ol><li><p>Clone the repository:</p></li><li><p>Create a master proxy key. Claude Code will use this for authentication:</p></li></ol><pre><code>mkdir -p secrets &amp;&amp; chmod 700 secrets 
+if [ ! -e secrets/proxy.env ]; then 
+  key=$(openssl rand -hex 32) &amp;&amp; (umask 077; printf 'LITELLM_MASTER_KEY=sk-%s
+' "$key" &gt; secrets/proxy.env) 
+  unset key 
+fi</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><pre><code>bash scripts/login-chatgpt.sh</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The token will be saved in <code>secrets/chatgpt/auth.json</code>. LiteLLM will automatically update it in this file.</p><ol><li><p>Log in to ChatGPT. The script initiates device code login: open the link, enter the code, and confirm access.</p></li><li><p>Build and start the proxy:</p></li></ol><pre><code>docker compose up -d --build 
+docker compose logs -f litellm</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The proxy listens only on <code>127.0.0.1:4000</code> and restarts with Docker. After modifying <code>config/config.yaml</code>, simply run <code>docker compose restart litellm</code>.</p><h3>Starting and continuing sessions</h3><p>The <code>scripts/run-claude-code.sh</code> script reads the key, sets the variables, and launches Claude Code, passing arguments as is:</p><pre><code>ANTHROPIC_BASE_URL=http://127.0.0.1:4000 
+ANTHROPIC_AUTH_TOKEN=$LITELLM_MASTER_KEY 
+ANTHROPIC_MODEL=claude-sonnet-4-5 
+ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-4-5 
+ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-4-5 
+ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-4-5</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Sessions are tied to a directory, so you need to run the command from the project folder. Add a function to your <code>~/.zshrc</code> or <code>~/.bashrc</code>:</p><pre><code>claude-gpt() { 
+  bash "$HOME/claude-gpt/scripts/run-claude-code.sh" "$@" 
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Now, in any project:</p><pre><code>cd ~/work/my-project 
+claude-gpt --resume     # select a previous session 
+claude-gpt --continue   # continue the last one</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The variables only live within the script's process, so the regular <code>claude</code> command still goes to Anthropic. If your account is unblocked, you can continue the same session there.</p><p><strong>Windows.</strong> The proxy runs in WSL, so it's easiest to run Claude Code from there as well, using the same function. For native PowerShell, the repository includes <code>scripts/run-claude-code.ps1</code>, but this option hasn't been tested yet:</p><pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File "\wsl.localhost\&lt;distribution&gt;
+ome\&lt;user&gt;
+claude-gpt
+scriptsun-claude-code.ps1" --resume</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><strong>If you see </strong><code><strong>API Error: 400 No connected db</strong></code>, the proxy received the wrong key. LiteLLM looks for such a key in a database that isn't present in this configuration. Ensure you're running <code>claude-gpt</code>, not <code>claude</code>, and that the container has been recreated after changing the key: <code>docker compose up -d --force-recreate</code>.</p><h3>Under the hood: LiteLLM patch</h3><p>Without modifications, Claude Code's requests would fail within LiteLLM. Routes in the config are marked with <code>supports_system_message: false</code> to prevent system messages from being sent to ChatGPT. For such routes, LiteLLM converts the system prompt into user context using the <code>map_system_message_pt</code> function.</p><p>Claude Code sends the system prompt not as a string, but as an array of typed blocks. The function concatenated it with a string, causing a <code>TypeError</code>. The patch <code>patches/patch_system_message_converter.py</code> replaces it during image build:</p><ul><li><p>It extracts text from strings or blocks;</p></li><li><p>It adds instructions to the nearest user message without losing any information;</p></li><li><p>It stops the build if the function has moved in a new LiteLLM version. This prevents the proxy from starting silently without the patch.</p></li></ul><p>Another important setting is <code>drop_params: true</code>. This removes Claude-specific parameters that the ChatGPT route doesn't support, instead of rejecting the entire request.</p><h3>Limitations</h3><ul><li><p><strong>Different model, different behavior.</strong> The tools and files are the same, but <code>CLAUDE.md</code> and skills were written for Claude. Quality and adherence to instructions will differ.</p></li><li><p><strong>Only names from the config.</strong> In <code>/model</code>, choose Sonnet, Opus, or Haiku. The proxy won't recognize a model with a different name and will return an error.</p></li><li><p><strong>Subscription limits.</strong> When your ChatGPT limit is reached, the proxy will respond with <code>429 Too Many Requests</code> – wait for the limit to reset.</p></li><li><p><strong>Not all background calls succeed.</strong> Some requests to the <code>claude-haiku-4-5</code> route with forced tool selection fail with <code>Tool choice 'function' not found in 'tools' parameter</code>. I've observed 28 such errors out of 649 successful requests.</p></li><li><p><strong><code>claude.ai</code> account functions are unavailable.</strong> <code>claude.ai</code> connectors and anything requiring account login won't work through the proxy. Local MCP servers function as usual.</p></li><li><p><strong>LiteLLM updates.</strong> The Dockerfile uses an image with the <code>latest</code> tag, and a new version might break the patch. Once everything is working, pin a specific version.</p></li></ul><h3>Security and terms</h3><p>The master key grants access to your ChatGPT subscription via the proxy. Therefore, the port is only exposed on <code>127.0.0.1</code>: do not expose it to your local network. The container runs without Linux capabilities and with <code>no-new-privileges</code>.</p><p>The key and OAuth token are stored in <code>secrets/</code> with <code>700</code>/<code>600</code> permissions, and the directory is excluded via <code>.gitignore</code>. Do not publish proxy logs as-is: they might contain fragments of your sessions.</p><p>This is not an official OpenAI API. The proxy connects to the same backend as Codex using your subscription token, and OpenAI sets the limits and usage rules. Check them before migrating your workflow here. And remember: with <code>--resume</code>, the entire session history is sent to OpenAI.</p><h3>Conclusion</h3><p>An account block deprives you of Anthropic models, but not your work environment. With four commands, the same sessions, memory, hooks, and MCP can work with ChatGPT models under your subscription, without API fees.</p><p>The configuration, scripts, and patch are available in the <code>den-dw/claude-gpt</code> repository. Issues and pull requests are welcome, especially testing on Windows and configurations for higher-tier ChatGPT plans.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

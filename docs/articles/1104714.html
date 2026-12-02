@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Translation] I gave control of my home lab to an AI agent — and became its assistant</title>
+  <meta name="description" content="What if you hand over control of your infrastructure to an AI agent — from deploying a Kubernetes cluster to diagnosing disk failures? In this article, we explore the real-world experience of building an AI-first infrastructure and find out how to delegate the sysadmin&#x27;s job to an agent while m">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>[Translation] I gave control of my home lab to an AI agent — and became its assistant</h1>
+    <p>What if you hand over control of your infrastructure to an AI agent — from deploying a Kubernetes cluster to diagnosing disk failures? In this article, we explore the real-world experience of building an AI-first infrastructure and find out how to delegate the sysadmin&#x27;s job to an agent while maintaining control over the system. How AI-first works</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/otus/articles/1104714/?utm_campaign=1104714&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 01 Dec 2026 18:45:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p>"Proxmox is up!"</p><p>That was the entire message. I sent it on Monday at 11 PM, about an hour after I had shut down the server and manually removed the RAID controller.</p><p>By 1:45 AM, a three-node Talos cluster was already running on that server. By noon the next day, GitOps, full TLS certificates, the first application, and monitoring were in place. I didn't configure any of this. My <a href="https://otus.pw/rG5v/">AI agent</a> did it all.</p><p>I didn't just add artificial intelligence to my home lab. I rebuilt it so that an AI operator manages the <a href="https://otus.pw/5pQF/">infrastructure</a>.</p><p>At first glance, it's the same thing. But there's a difference, and that's what this article is about.</p><hr/><h2>AI in the Home Lab and the AI-First Approach</h2><p>When people talk about artificial intelligence in their home labs, they usually mean running models: a graphics card, a local LLM, a chat interface in a container. That is, AI acts as a workload. It's great, of course, but that's not what this is about.</p><p>The AI-first approach flips this logic. Now, it's not the lab running the agent, but the agent managing the lab. It studies the repository, plans changes, makes them, verifies the results, and records everything it learned in the process. The lab belongs to me, but the agent manages it.</p><p>How Changes Are Made Now</p><p>If you take this idea seriously, your approach to all decisions changes. Instead of asking, "Which tool is better?" you start asking yourself, "Which tool is more convenient for the operator?" And my operator doesn't click buttons.</p><p><em>If you're interested, the agent runs in <a href="https://github.com/can1357/oh-my-pi">oh-my-pi</a>. But the approach itself is more important here than the specific agent execution environment (harness).</em></p><h3>My Previous Lab Was Tailored to Me</h3><p>The configuration of my previous home lab was stored in a public repository, <a href="https://github.com/TechDufus/home.io?utm_source=chatgpt.com">home.io</a>: Terraform for virtual machines, k3s for <a href="https://otus.pw/7HTZ/">Kubernetes</a>, Argo CD for deploying applications, and Longhorn for data storage. All of this worked more or less, mainly because I kept the system afloat myself.</p><p>In September, I asked the agent to study the infrastructure so it could help me manage it. One sentence from its response particularly stuck with me:</p><p><em>It's easier for you to deal with all this because you know the backstory. A new agent doesn't know it.</em></p><p>Then the agent continued its investigation, and some rather embarrassing details emerged:</p><ul><li><p>I couldn't get root access to my own hypervisor. The agent had to find a working SSH key in my 1Password to restore my access.</p></li><li><p>One of the boot drives was already showing a warning of imminent failure, but no one had noticed. There were no backup jobs at all.</p></li><li><p>The Terraform state file was lost. When the agent restored it based on the actually running infrastructure, it produced a plan that involved replacing 13 objects. The agent's verdict: "Under no circumstances should this plan be applied as is."
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

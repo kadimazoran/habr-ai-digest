@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Unveils LED Badge to Combat Deepfakes</title>
+  <meta name="description" content="Developer David Kramer has introduced The Protector, an LED badge designed to fight deepfakes. The device attaches to clothing and displays a color combination every second. Users can compare the lights in a recording with data from a verification service to ensure they match the specified filming t">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Developer Unveils LED Badge to Combat Deepfakes</h1>
+    <p>Developer David Kramer has introduced The Protector, an LED badge designed to fight deepfakes. The device attaches to clothing and displays a color combination every second. Users can compare the lights in a recording with data from a verification service to ensure they match the specified filming time. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114818/?utm_campaign=1114818&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 02 Dec 2026 04:58:53 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Developer David Kramer has <a href="https://iamnotfake.com/">introduced</a> The Protector — a badge with LEDs to combat deepfakes. The device attaches to clothing and displays a color combination once per second. Users can compare the lights in a recording with data from a verification service and ensure they correspond to the specified filming time.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/7c/c9/d7/7cc9d77375711b4e6b6e2a64b0728cda.jpg"/></figure><p>The device is built on an ESP32-S3 board, and the front panel features 21 LEDs. The badge calculates the sequence of lights to display using the current time and a secret key unique to each device. The HMAC-SHA256 algorithm is used for calculations. The badge's autonomy is handled by a built-in battery, which provides approximately 13 hours of operation on a single charge.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/93/eb/4a/93eb4aeef866fef15714b3e10645818a.jpg"/></figure><p>The project's author calls The Protector a "watermark for people" and suggests attaching it to clothing when recording videos. This way, viewers can independently verify that the video was not generated using neural networks.</p><p>A <a href="https://iamnotfake.com/verify/">web service</a> is provided for verifying recordings. Users need to upload a video, mark the badge's corners, indicate the light colors, enter the device ID, and the approximate filming time. The service will then attempt to find the correct combination within the selected time range and confirm authenticity if successful. The badge owner can also prepare a link with the filled-in ID and time in advance and add it to the video description. If the device is lost, it can be deactivated using a special code included in the package.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/02/ac/19/02ac192b14b52c501ba162d82e3790d1.jpg"/></figure><p>Kramer mentioned that he has filed a patent application for The Protector and invited the community to find weaknesses in the project. One of the first discovered issues is that the light combination depends on the key and recording time, not the video content. This allows attackers to take a real video and replace a person's face or speech. The service would still confirm the video's authenticity in such cases.</p><p>The Protector can be pre-ordered for $120, but currently only in the USA. The first batch will be shipped to customers by December 18, 2026.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

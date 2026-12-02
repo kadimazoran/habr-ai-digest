@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instagram* Statistics in Claude Code via Official API</title>
+  <meta name="description" content="I connected Claude Code to my Instagram* statistics using the official Meta* API. The app remains in development mode, I haven&#x27;t passed Meta* review, and I haven&#x27;t shared my account password. It took an evening, with a significant portion spent on two dead-end approaches described in tutor">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Instagram* Statistics in Claude Code via Official API</h1>
+    <p>I connected Claude Code to my Instagram* statistics using the official Meta* API. The app remains in development mode, I haven&#x27;t passed Meta* review, and I haven&#x27;t shared my account password. It took an evening, with a significant portion spent on two dead-end approaches described in tutorials but not working with the 2026 interface. Claude wrote all the code based on my prompts. Now I have stats for each Reel, including the percentage of viewers who skipped it within the first few seconds. I have daily reach broken down by subscribers and non-subscribers. I also have public stats for 45 similar accounts. Claude collected 658 posts from them over 30 days, found videos that performed significantly better than usual for their authors, downloaded them, and analyzed them. Below is the working connection method, API requests, pitfalls, and insights from the data. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114722/?utm_campaign=1114722&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 01 Dec 2026 17:57:51 GMT
+    </p>
+  </header>
+  <main>
+<div><h3>In Brief</h3><p>I connected Claude Code to my Instagram* statistics using the official Meta* API. The app remains in development mode, I haven't passed Meta* review, and I haven't shared my account password. It took an evening, with a significant portion spent on two dead-end approaches described in tutorials but not working with the 2026 interface. Claude wrote all the code based on my prompts.</p><p>Now I have stats for each Reel, including the percentage of viewers who skipped it within the first few seconds. I have daily reach broken down by subscribers and non-subscribers. I also have public stats for 45 similar accounts. Claude collected 658 posts from them over 30 days, found videos that performed significantly better than usual for their authors, downloaded them, and analyzed them. Below is the working connection method, API requests, pitfalls, and insights from the data.</p><h3>Why</h3><p>I run a channel about optimizing work with AI agents and create short videos. I needed to understand two things: Why are some videos watched to completion while others are skipped by the third second? And what are creators in my niche doing who get hundreds of thousands of views on a video with only 3-5 thousand followers?</p><p>In the Instagram* app, I have to open statistics for each Reel separately, and other creators' Reels are only visible externally by views and likes. Analytics services collect this in one place via subscription. The official API provides its own statistics and public data for other accounts for free, as long as the app only works with your account.</p><h3>What the API Provides</h3><div><div><table><tbody><tr><th><p>Data</p></th><th><p>Source</p></th><th><p>What is Returned</p></th></tr><tr><td><p>My Reels</p></td><td><p><code>/&lt;media_id&gt;/insights</code></p></td><td><p>views, reach, likes, comments, shares, saves, average watch time (<code>ig_reels_avg_watch_time</code>), skip rate (<code>reels_skip_rate</code>)</p></td></tr><tr><td><p>My Posts</p></td><td><p><code>/&lt;media_id&gt;/insights</code></p></td><td><p>same metrics plus follows and profile visits</p></td></tr><tr><td><p>Account by Day</p></td><td><p><code>/&lt;IG_ID&gt;/insights</code></p></td><td><p>reach and views broken down by subscribers and non-subscribers, for Reels and posts</p></td></tr><tr><td><p>Other Accounts</p></td><td><p><code>business_discovery</code></p></td><td><p>followers, likes, comments, Reel views, bio, link to Reel</p></td></tr></tbody></table></div></div><p>Breakdowns by subscriber type (<code>follow_type</code>) and publication type (<code>media_product_type</code>) are only available for the account over a period. For a request on a specific publication, Meta* returns <code>Incompatible breakdowns</code>. Therefore, the collector writes it by day, not by Reel.</p><p>For other accounts, there is no reach, retention, or shares data, only public figures. Business Discovery only reads professional accounts, either 'Creator' or 'Business' type. If the author has hidden likes, the <code>like_count</code> field will not be returned.</p><h3>Three Connection Methods, the Third One Works</h3><p><em>Method A, login via Facebook and Page.</em>* Most tutorials describe this. One token grants access to both your own statistics and other accounts, but it requires a Facebook* Page directly linked to Instagram*. I couldn't link them in the Meta* 2026 interface. Neither the portfolio nor the Account Center allowed the link, and tutorials describe the process differently.</p><p><em>Method B, login via Instagram.</em>* According to the documentation, it only provides your own statistics. The token starts with <code>IG</code> and uses <a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

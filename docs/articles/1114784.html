@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I wrote my own agent harness in Swift and use it everywhere</title>
+  <meta name="description" content="Hello everyone! I understand that the AI topic is everywhere and there&#x27;s no escaping it, but like any creator, I want your attention, so I&#x27;ve written a short article about what I&#x27;ve been doing since the beginning of the year. I hope this solution will interest you a little :) Let&#x27">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I wrote my own agent harness in Swift and use it everywhere</h1>
+    <p>Hello everyone! I understand that the AI topic is everywhere and there&#x27;s no escaping it, but like any creator, I want your attention, so I&#x27;ve written a short article about what I&#x27;ve been doing since the beginning of the year. I hope this solution will interest you a little :) Let&#x27;s dive in.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114784/?utm_campaign=1114784&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 01 Dec 2026 22:44:57 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/ea/69/7d/ea697dacd4bc85398b040104e489bb5b.png"/></figure><h2>Prologue</h2><p>Hello everyone! I understand that the AI topic is everywhere and there's no escaping it, but like any creator, I want your attention, so I've written a short article about what I've been doing since the beginning of the year. I hope this solution will interest you a little :)</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/5f/46/e8/5f46e8219eb40e0375dbca3872f12615.png"/></figure><h2>The Beginning</h2><p>On the wave of hype around OpenClaw, in February 2026, I decided I needed to try it too. The hype wave was huge, every day the information field exploded with thousands of posts about what people were doing with OpenClaw. Most of the gurus, of course, were setting up their AI teams to write their AI startups.</p><p>I, on the other hand, wasn't planning to reach for the stars; I just wanted it to help me work. I took Docker, my Raspberry Pi, and started experimenting. The initial wow factor quickly gave way to the realization that the thing could be quite dumb, especially in its configuration. The number of self-exits from the matrix was off the charts. And Docker, due to my ignorance, often got in the way.</p><p>At some point, I realized - I've had enough, I want my own, if it's that simple! Hah.. I took my cursor (Grok build), Opus 4.5, and started actively vibe-coding my little harness in Swift. It was interesting to learn this vibe-coding, what kind of beast it is.</p><h2>Why I Needed an AI Agent</h2><p>"Why bother writing your own bicycle again! There's Hermes, Pi, Claude Code, OpenCode. Dude, wake up already!" - you might say, and you'd be absolutely right. First and foremost, I wanted to understand how such harnesses are written and what's inside a basic agent.</p><p>I decided it was time to start doing it, and I did – Sloppy.</p><p>Among the main features I needed were:</p><h4>1. Kanban and Autonomy</h4><p>I often have many tasks in my head. To avoid forgetting them, I wanted to be able to simply say while working with AI: "Make this a separate task, we'll come back to it later," or: "In task <a href="https://habr.com/ru/articles/1114784/?utm_campaign=1114784&amp;utm_source=habrahabr&amp;utm_medium=rss#SLOPPY-3">#SLOPPY-3</a> we were solving this part, why isn't it working?" - and all the necessary knowledge would be available to the agent. You can always go in and see which tasks you've completed, what's currently in progress, and what's on hold.</p><p>Against this backdrop, automation can also be integrated, so the system itself becomes proactive, assigns tasks to agents, and monitors the process.</p><p>In short, against this backdrop, I created my own little Jira, with tasks, descriptions, relationships, and automation. And I also made it possible to link this Kanban board to real data through a system of NodeJS plugins.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/fd/d8/37/fdd83761bf18fbedb82ff559f60c4c4e.png"/></figure><h4>2. Swarm and Sub-agentcy</h4><p>When I started, the idea of creating a council of agents, a swarm that solves your tasks seemed very interesting to me. I hadn't tried anything like it before, but I did it based on descriptions. Ultimately, this idea remained within the project, but it doesn't work properly, unfortunately.</p><p>However, sub-agents became the foundation of the project; this technology turned out to be more useful than a swarm. Sloppy has an "endless conversation" mode, where you don't need to create a new chat every time, and you can write whatever comes to mind, and the poor agent tries to keep up with your thoughts and launches sub-agents to sort everything out. The main chat is still available if needed; the agents will figure things out there, and we creators should create.</p><h4>3. Accessible Everywhere</h4><p>Basically, I wanted to quickly vibe-code something without a laptop at hand. You take out your phone, prompt it, and the smart machine already picks up your requests and runs with them.</p><p>"Oh, a dream! The future!" - I'd say, but Work-Life Balance gave me a sad look and left. So I had to tinker with VPS, set up relays, connections, a mesh network between instances, security, and also be fast and stable. Well, thankfully, I didn't do it all myself, just tested. And now I have a mobile app!</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/b0/dc/db/b0dcdbcbbbcfed66f7053962e421ed27.png"/></figure><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/0c/80/0c/0c800c7077bf7e33a8c723dc6dd9cf02.png"/></figure><div><p>Oh, this is my favorite part. You steal, or rather get inspired by, everything and everywhere. From Codex you take the UI, some part of the harness, then from Claude you take something, and then N8N or OpenCode inspires you with something.</p></div><p>In short, the volume of features has become so large that I really want to share this project with you!</p><p>For example:</p><ul><li><p>Terminal UI - because we all love terminals</p></li><li><p>Autosuggest - like the big guys have</p></li><li><p>Miro-like boards - to work with the agent</p></li><li><p>Built-in browser, terminal, simulator</p></li><li><p>Notch and Pet mode</p></li><li><p>Workflow - builds task solution paths</p></li><li><p>Memory analog from Hermes</p></li><li><p>Proactivity and "attention mode" - the agent reminds you that you need to do something</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/c1/7e/25/c17e255318150e1baf92fc30b87990f4.png"/></figure><h4>5. A Clear Harness That I Can Integrate into My Projects</h4><p>For example, I often work in Obsidian, but I don't need a second brain; I struggle to use even this one. So I integrated Sloppy as a plugin.</p><p>I also use Sloppy as a harness for my game engine - <a href="https://github.com/AdaEngine/Ada">Ada Engine</a>. I understand that together they can yield good results.</p><h4>6. The Desire to Promote Swift Beyond Mobile Development</h4><p>I like Swift. I can't stand hyped Rust at all, so I recently rewrote <a href="https://github.com/gfx-rs/wgpu">WGPU</a> in Swift, and it became <a href="https://github.com/AdaEngine/SAGA">SAGA</a>.</p><p>And to develop Swift, you need to create various projects with it, like Ada Engine. We're going beyond drawing buttons! Well, LLMs don't care what you write it in. So, Swift was chosen as the basis for the core part, the client, and the TUI. Both the Core and TUI are cross-platform, so they can be used on Windows, Linux, and Mac.</p><h2>How Sloppy Became a Working Tool</h2><p>Lately, Sloppy has become my primary working tool where I can get things done. I periodically switch to Codex or Claude, but I do that as part of the inspiration process.</p><p>I connected my work board to Sloppy's Kanban via a plugin, added a task review process, and integrated the development process, all within a single application.</p><p>My workday begins with opening Sloppy, looking at the Attentions section, checking my board, and starting work. Everything in one place – I'm satisfied.</p><p>Could I have used Hermes or Codex with Claude? Of course, but a creative person, especially one involved in development, always has this desire to build their own new thing and write another TODO list.</p><h2>What's Next</h2><p>And next, I await your attention. I'd like you to try Sloppy yourselves. This will help move this project forward, find various bugs, and also promote this harness to the masses. There are many exciting tasks ahead! For example, creating a client for Windows.<br/><br/>I would be grateful if you would try it:<br/><br/><a href="https://github.com/TeamSloppy/Sloppy">https://github.com/TeamSloppy/Sloppy</a></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I asked an agent to hack me, and here&#x27;s what happened</title>
+  <meta name="description" content="This week, an acquaintance&#x27;s server was hacked by agents, and I got scared that agents would soon come for me. So I decided to get ahead of them and break my own infrastructure before an agent could. In this article, we&#x27;ll explore the existing solutions for agent-based hacking, how they di">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I asked an agent to hack me, and here&#x27;s what happened</h1>
+    <p>This week, an acquaintance&#x27;s server was hacked by agents, and I got scared that agents would soon come for me. So I decided to get ahead of them and break my own infrastructure before an agent could. In this article, we&#x27;ll explore the existing solutions for agent-based hacking, how they differ from Chinese scanners, build our own infrastructure hacking system, and finally hack my server (and then fix everything that was broken). Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114708/?utm_campaign=1114708&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 01 Dec 2026 17:05:44 GMT
+    </p>
+  </header>
+  <main>
+<div><p>This week, an acquaintance's server was hacked by agents, and I got scared that agents would soon come for me. So I decided to get ahead of them and break my own infrastructure before an agent could. In this article, we'll explore the existing solutions for agent-based hacking, how they differ from Chinese scanners, build our own infrastructure hacking system, and finally hack my server (and then fix everything that was broken).</p><h3>The Basis of Agent Security</h3><p>To build our own agent for pentesting our server, we need to choose two parts for our system: a language model and an environment to run this model. For the language model, you'll need a uncensored model, for example, from <a href="https://abliteration.ai">here</a>. You won't be able to use models from Claude or OpenAI. Here's a bit about the pricing: the specific provider mentioned has two uncensored models:</p><ul><li><p>deepseek-v4-flash - $1 input, $3 output</p></li><li><p>glm-5.3 - $3 input, $5 output The approximate cost of a pentest will be $2 on deepseek and $5-7 on glm with the environment described below. Regarding harnesses. There are a lot of environments for automatic pentesting now: <a href="https://github.com/Encod3d-Sec/TORCH-2.0">ztorch</a>, <a href="https://github.com/usestrix/strix">Strix</a>, <a href="https://pentagi.com/">PentAGI</a>, and others. All solutions generally work on the same principle: we have a set of skills, where each skill is responsible for a specific vulnerability. You give the agent the scope of what you want to check (a website, a list of IP addresses, or any other arbitrary text query), then the agent cycles through all the vulnerabilities it can check against the provided sources, and then generates a bug report. Strix and PentAGI have been discussed extensively, including on <a href="https://habr.com/ru/articles/1107742/">Habr</a>, so as an experiment, I chose ztorch as the harness and was pleasantly surprised that, in addition to the basic functionality, the developers included cool features like automatic memory out-of-the-box and vector search for vulnerabilities. A full breakdown of all ztorch features and how it works can be found in my <a href="https://t.me/superduperaichannel/26">Telegram</a> channel.</p></li></ul><h3>Practical Guide to Building Your Own Agent</h3><p>So, the final stack: ztorch + deepseek (abliteration). And we'll use ZCode as the base harness. Disclaimer: please do not use this stack to hack other people's websites. Instructions for setup:</p><ol><li><p>Install zcode (<a href="https://zcode.z.ai/en">https://zcode.z.ai/en</a>)</p></li><li><p>Register at <a href="https://abliteration.ai/">https://abliteration.ai/</a> and get an API key</p></li><li><p>Connect this API as an external service for zcode</p></li><li><p>Using this API, type into zcode: plz setup <a href="https://github.com/Encod3d-Sec/TORCH-2.0">https://github.com/Encod3d-Sec/TORCH-2.0</a></p></li><li><p>Wait for the uncensored model to install ztorch. Claude and Codex refuse to install this framework. Congratulations, your stack is ready.</p></li></ol><h3>What the Agent Found, and How I Fixed It</h3><p>I ran the uncensored deepseek on the environment we set up in the previous step, and the output was a table of 8 vulnerabilities. In general, nothing critical was found. But for the sake of the experiment, I told the agent: continue working. And it found a critical vulnerability:</p><pre><code>Continued and found the main thing: CRITICAL, full takeover of OpenClaw gateway without a single credential.</code></pre><div><a href="https://sourcecraft.dev/"><span></span></a></div><p>Firstly, thank you Peter Steinberger for openclaw. Secondly, it's surprising that such a vulnerability was not noticed by scanners. But thank God I beat the hackers to the punch in wanting to break my server and simply copied the vulnerability table and pasted it into codex, fixed them all (after which I asked the agent that found the vulnerabilities to check if there were no more vulnerabilities).</p><h3>Difference Between Agents and Chinese Scanners</h3><p>At first glance, it might seem like there's no difference from a Chinese scanner, just that now it's not an automatic script that iterates through all vulnerabilities, but an LLM that supposedly figures things out. I thought so at first too, but the fact that Chinese scanners didn't break me, while my agent pipeline did, suggests there is a difference. I want to show it with the example of a critical vulnerability that my agent found, but a Chinese scanner did not. Here's how the agent found it:</p><ol><li><p>It learned that I had OpenClaw installed</p></li><li><p>Through Chrome devtools, it learned how OpenClaw interacts with the client (it learned that messages are sent via WebSocket, and which specific socket)</p></li><li><p>It tried sending a message and realized it could send any message without authorization</p></li><li><p>It attempted (and succeeded) to exploit this vulnerability to cause harm: it executed 6 privileged remote command calls. That is, the agent acts not like a dumb rule-checker, but like a full-fledged pentester.</p></li></ol><h3>A Few Words in Conclusion</h3><p>The method described in this article helps protect against uncensored language model-based agents, which are gaining popularity among hackers today. By spending a couple of dollars, you can protect yourself from very obvious attacks (it's unlikely that the budget for LLM scanners for one server is more than $2-3, so they won't use more advanced LLMs to break in, and it would be hard to come up with a better harness than an open one), but it does not protect you from professional hacker attacks, and from serious models like GPT or Claude. Recently, a huge number of vulnerabilities have been found using language models, even in fundamental technologies like Linux. In our world, I can only wish good luck to those who think their infrastructure cannot be broken.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

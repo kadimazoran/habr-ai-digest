@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests are green, but search doesn&#x27;t work: 27 defects in eight AI-generated projects</title>
+  <meta name="description" content="The re-indexing script printed &quot;LOADING COMPLETE SUCCESSFULLY&quot;, and 4937 chunks were added to the collection. Half an hour later, the bot, when asked &quot;what is a gift?&quot;, returned articles 1455, 1305, 1280, 449.1, and 1270. When asked about the statute of limitations, it returned 1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tests are green, but search doesn&#x27;t work: 27 defects in eight AI-generated projects</h1>
+    <p>The re-indexing script printed &quot;LOADING COMPLETE SUCCESSFULLY&quot;, and 4937 chunks were added to the collection. Half an hour later, the bot, when asked &quot;what is a gift?&quot;, returned articles 1455, 1305, 1280, 449.1, and 1270. When asked about the statute of limitations, it returned 1280, 709, 860.13, 862, and 860.8. Two more questions yielded 1280, 862, 1249, 1317, 709, and 1280, 709, 860.13, 862, 1280: article 1280 appeared in all four answers, and twice in the last one. The correct answers are 572, 196, 620, and 807, and none of these articles were in the returned lists. The index contained 1266 unique vectors for 4937 records: 3671 records corresponded to duplicate vectors, and for articles 52, 84, 123.16, and 123.18, the cosine between stored vectors was exactly 1.000000. Chroma does not compare vectors with text and does not crash; it returns the closest match it has. For six benchmark questions, hit@5 was 0 out of 6. Yet, the tests were almost green, the README promised a working RAG, and the answers looked like answers: with links, article numbers, and following the pattern &quot;direct answer - norm citation - practical advice&quot;. This is one episode from the acceptance testing of eight of my projects, assembled by AI agents. I commissioned them, assigned tasks, accepted the results, and recorded every finding in a reproducible bug report. I accumulated 27 bug reports. The short answer I arrived at: 21 were found manually, six automatically. But half of these six were for checks that I wrote myself during the acceptance testing: two projects had no tests at all, and the legal bot&#x27;s tests were in a working copy under .gitignore and didn&#x27;t make it into the repository. Next, I&#x27;ll explain how this was counted, why a green report proves nothing, and what an acceptor must check to ensure their own report becomes proof. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1114734/?utm_campaign=1114734&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 01 Dec 2026 18:33:05 GMT
+    </p>
+  </header>
+  <main>
+<div><p>The re-indexing script printed "LOADING COMPLETE SUCCESSFULLY", and 4937 chunks were added to the collection. Half an hour later, the bot, when asked "what is a gift?", returned articles 1455, 1305, 1280, 449.1, and 1270. When asked about the statute of limitations, it returned 1280, 709, 860.13, 862, and 860.8. Two more questions yielded 1280, 862, 1249, 1317, 709, and 1280, 709, 860.13, 862, 1280: article 1280 appeared in all four answers, and twice in the last one. The correct answers are 572, 196, 620, and 807, and none of these articles were in the returned lists.</p><p>The index contained 1266 unique vectors for 4937 records: 3671 records corresponded to duplicate vectors, and for articles 52, 84, 123.16, and 123.18, the cosine between stored vectors was exactly 1.000000. Chroma does not compare vectors with text and does not crash; it returns the closest match it has.</p><p>For six benchmark questions, hit@5 was 0 out of 6. Yet, the tests were almost green, the README promised a working RAG, and the answers looked like answers: with links, article numbers, and following the pattern "direct answer - norm citation - practical advice".</p><p>This is one episode from the acceptance testing of eight of my projects, assembled by AI agents. I commissioned them, assigned tasks, accepted the results, and recorded every finding in a reproducible bug report. I accumulated 27 bug reports. The short answer I arrived at: 21 were found manually, six automatically. But half of these six were for checks that I wrote myself during the acceptance testing: two projects had no tests at all, and the legal bot's tests were in a working copy under <code>.gitignore</code> and didn't make it into the repository. Next, I'll explain how this was counted, why a green report proves nothing, and what an acceptor must check to ensure their own report becomes proof.</p><h3>1. Eight Projects Against External Metrics</h3><p>My eight projects can easily be dismissed as a special case: the sample is small, the acceptor is one person, and the topic is niche. Therefore, I'll start with what has been measured by others – and only with the conclusions, without retelling. Numbers and caveats are in §2.</p><p>Various things were tested. Code generation – for security: four classes of vulnerabilities, eighty tasks in four languages, over a hundred models. Legal RAG services – for hallucinations, with three products from two vendors, advertised as "hallucination-free," showing 17–33% hallucinations according to Stanford RegLab. Developers – on what irritates them in AI code. Organizations – on money and return on investment, not code quality.</p><p>These works have one thing in common: syntactic correctness, a pleasant impression, and a successful demonstration do not guarantee security or reliability. This often leads to the conclusion "AI doesn't work yet." I am more interested in the acceptance side: acceptance should be based on how the system behaves, not on the agent's report that the work is done.</p><h3>2. What is Known About Defects in Such Code</h3><p>First, what has been measured – and an immediate caveat on why I need external numbers: so that my own measurements don't read like a single person's story with eight projects.</p><div><div><table><tbody><tr><th><p>Source</p></th><th><p>Sample</p></th><th><p>Number</p></th><th><p>What it means for acceptance</p></th></tr><tr><td><p>Veracode, 2025 [1]</p></td><td><p>80 tasks, 4 languages, 4 vulnerability classes</p></td><td><p>45% of samples with vulnerabilities; XSS failed in 86%</p></td><td><p>security must be checked separately from functionality</p></td></tr><tr><td><p>GitClear, 2025 [2]</p></td><td><p>211 million lines changed, 2020–2024</p></td><td><p>share of copy-pasted lines 8.3 → 12.3%; duplicated blocks quadrupled</p></td><td><p>look for duplicates and dead copies</p></td></tr><tr><td><p>METR, 2025 (RCT) [3]</p></td><td><p>16 developers, 246 tasks</p></td><td><p>19% slower when expecting +24%</p></td><td><p>measurement differs from perception</p></td></tr><tr><td><p>Stanford RegLab, 2025 [9]</p></td><td><p>three legal RAG products from two vendors</p></td><td><p>17–33% hallucinations</p></td><td><p>check links manually: database search does not replace this</p></td></tr></tbody></table></div></div><p>Now, what has been surveyed or predicted.</p><div><div><table><tbody><tr><th><p>Source</p></th><th><p>What it is</p></th><th><p>Number</p></th><th><p>What it means for acceptance</p></th></tr><tr><td><p>Stack Overflow, 2025 [4]</p></td><td><p>survey, 31,476 responses</p></td><td><p>66% "almost correct, but not quite" – the most common complaint in multiple choice; 45.2% spend more time debugging</p></td><td><p>check edge cases, not "average"</p></td></tr><tr><td><p>Gartner, 2024 [5]</p></td><td><p>forecast</p></td><td><p>≥30% abandon after PoC</p></td><td><p>prototype and product are different verification objects</p></td></tr><tr><td><p>RAND, 2024 [6]</p></td><td><p>65 interviews with practitioners</p></td><td><p>&gt;80% failures – external assessment in the report</p></td><td><p>the sample did not include projects using ready-made models without fine-tuning</p></td></tr><tr><td><p>MIT NANDA, 2025 [7]</p></td><td><p>52 interviews, 153 responses, 300 initiatives</p></td><td><p>95% of organizations without P&amp;L return</p></td><td><p>"works in demo" says nothing about actual operation</p></td></tr><tr><td><p>McKinsey, 2025 [8]</p></td><td><p>executive survey</p></td><td><p>39% see AI impact on company-wide EBIT</p></td><td><p>financial impact does not imply absence of defects</p></td></tr></tbody></table></div></div><p>These numbers cannot be combined into a single proof, nor can the proportion of defective AI projects be derived from them: Veracode gave models tasks with known vulnerability classes and sells AppSec products; Stack Overflow relies on self-reporting; METR involved sixteen participants; RAND used external assessment and a sample without projects on ready-made models; McKinsey and MIT NANDA focused on finances, not code. This is the baseline: defects exist, and bringing a product to market is difficult.</p><h3>3. How Acceptance Testing Was Conducted</h3><p>Object: eight projects assembled by AI agents based on my specifications – a legal advice RAG bot, an order parsing agent, a core for processing freelance automation requests, a career assistant, a market monitor, an unfinished encryption tunnel (only documentation was checked), a trading stand, and a trading bot. Stages vary: from abandoned halfway through to a core with tests and live runs.</p><p>It didn't start as a research project. I needed to accept the work of the agents – those same eight projects – and assumed acceptance would boil down to "it runs, tests are green, README matches." Then I asked a simpler question: how well is such work accepted in general, and what exactly does a person who signs off check? I took the projects one by one and applied the same set of checks. With each subsequent project, it became clear that it was more complex than it seemed at first: the same aspect is checked differently if you look at the code, and differently if you only run the tests.</p><p>Four passes and a month on the calendar were needed because after each pass, a new area requiring checks was found, and you can't check that retroactively.</p><p>The testing took place from October 30 to November 28, 2026. The month is calendar time: acceptance was done in sessions, not consecutively. The dates are not approximate – they are in the log: bug reports are timestamped 10/30, 11/02, and 11/28, and test runs are stored in directories by the same dates.</p><p>The legal bot's stack: aiogram, Chroma (vector database: stores embeddings and searches for nearest text fragments), <code>gpt-4o-mini</code> for responses, and <code>text-embedding-3-small</code> for vectors via proxyapi; versions are fixed in the repository's <code>requirements.txt</code>.</p><p>The acceptance log is public: <a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

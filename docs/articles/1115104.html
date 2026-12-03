@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I ran Gemini 4 Neon through Claude via CC-Switch: three iterations of Optimus Prime&#x27;s transformation in Blender and the real cost</title>
+  <meta name="description" content="I was curious if Gemini 4 Neon could handle a long task involving coding, 3D geometry, and self-verification without Antigravity. I started with an empty folder and asked the agent to build a web interface, a local bridge to the Blender API, and a bpy pipeline to fully transform Optimus Prime from a">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I ran Gemini 4 Neon through Claude via CC-Switch: three iterations of Optimus Prime&#x27;s transformation in Blender and the real cost</h1>
+    <p>I was curious if Gemini 4 Neon could handle a long task involving coding, 3D geometry, and self-verification without Antigravity. I started with an empty folder and asked the agent to build a web interface, a local bridge to the Blender API, and a bpy pipeline to fully transform Optimus Prime from a Peterbilt 379 truck into an Autobot with a 360° camera orbit. For this run, I connected Gemini 4 Neon to the desktop Claude agent via CC-Switch. Below, I&#x27;ll explain how to set up this connection, what happened in the first attempt, why it needed a complete overhaul, how self-verification via renders worked, and the total time, tokens, and money spent. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1115104/?utm_campaign=1115104&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 03 Dec 2026 08:46:41 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img alt="The truck and robot V2.2 in the same scene. Illustration by ImageGen based on two project frames." loading="lazy" src="https://habrastorage.org/w1560/extt/19/55/44/195544d69ea8a13bcff38cdf049f0e93.jpg" title="The truck and robot V2.2 in the same scene. Illustration by ImageGen based on two project frames."/><div><figcaption>The truck and robot V2.2 in the same scene. Illustration by ImageGen based on two project frames.</figcaption></div></figure><p>I was curious if Gemini 4 Neon could handle a long task involving coding, 3D geometry, and self-verification without Antigravity. I started with an empty folder and asked the agent to build a web interface, a local bridge to the Blender API, and a <code>bpy</code> pipeline to fully transform Optimus Prime from a Peterbilt 379 truck into an Autobot with a 360° camera orbit.</p><p>For this run, I connected Gemini 4 Neon to the desktop Claude agent via CC-Switch. Below, I'll explain how to set up this connection, what happened in the first attempt, why it needed a complete overhaul, how self-verification via renders worked, and the total time, tokens, and money spent.</p><h3>How to connect Gemini 4 Neon to Claude via CC-Switch</h3><p>With a standard <code>requests.post</code> script, such a task quickly devolves into routine: you need to read and edit a dozen files, run Python, Node, and FFmpeg in the terminal, and look at the images after rendering. Desktop Claude can already do all this, and CC-Switch simply replaces its upstream with the desired API gateway. The workflow remains the same; only the model on the other end changes.</p><h4>1. API Key and Model ID</h4><p>You can get the key directly from the provider or through any aggregator. I used TeamoRouter (SLA around 99%). The setup is the same with OpenRouter or another gateway.</p><p>Specify the base API address and select <code>Gemini 4 Neon</code> with a 1 million token context window from the model list.</p><h4>2. Connecting Gemini 4 Neon in CC-Switch</h4><p>CC-Switch handles the <code>ANTHROPIC_BASE_URL</code>, <code>ANTHROPIC_AUTH_TOKEN</code> variables, model mapping, and passing media files from tool calls. In the raw session logs, this is indicated by service lines like <code>[cc-switch: media output of tool call ...]</code>.</p><p>Setup takes a couple of minutes:</p><ol><li><p>In CC-Switch, open the Provider tab and add a new provider.</p></li><li><p>Enter the <code>Base URL</code> and, if necessary, add the path prefix required by the template. Paste the key into <code>API Key / Auth Token</code> and specify the Model ID in the main model field.</p></li><li><p>On the main screen, make this provider active and enable the local proxy.</p></li></ol><h4>3. Testing in Claude</h4><p>Open desktop Claude, connect an empty project directory, and send the starting task. If the agent can read and write files without errors, execute shell commands, open PNGs, and the token quota counter updates, then the <code>Claude → CC-Switch → API Gateway → Gemini 4 Neon</code> chain is correctly assembled.</p><p>It's worth checking image handling separately. If, after <code>Read</code> on a local PNG, the model responds as if it doesn't see the file, update CC-Switch: in newer versions, media attachments from <code>tool_result</code> are automatically moved to the next user message because some third-party gateways discard images within <code>tool_result</code>.</p><hr/><h3>Original Requirements and Environment Limitations</h3><p>I deliberately wrote the initial prompt without breaking it down into files and modules to see how the model would plan the architecture itself:</p><pre><code>In the Gemini4Neon folder, use Neon to assemble a frontend that generates the complete transformation process of Optimus Prime from truck to Autobot via the Blender API. Ensure physical accuracy, including lighting and shadows, a rotating camera, technological realism, and a cinematic look—without an "AI-generated" feel. Keep a detailed log of your thought process, results, time, token consumption, and cost at each step.</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

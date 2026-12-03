@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I&#x27;m Not a Developer, But I Started Building Apps with AI. What Could Go Wrong?</title>
+  <meta name="description" content="I&#x27;m a product manager, not a developer. But with the advent of AI agents, I find myself increasingly thinking: why look for a ready-made tool when I can try to build my own? So I decided to build a local meeting summarizer. At first glance, the task seemed simple: upload an audio recording, rec">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I&#x27;m Not a Developer, But I Started Building Apps with AI. What Could Go Wrong?</h1>
+    <p>I&#x27;m a product manager, not a developer. But with the advent of AI agents, I find myself increasingly thinking: why look for a ready-made tool when I can try to build my own? So I decided to build a local meeting summarizer. At first glance, the task seemed simple: upload an audio recording, recognize speech, separate speakers, and get a summary of the conversation. AI writes the code, I check the result - beautiful. In practice, I had to deal with CUDA, library incompatibilities, model limitations, and errors in code that looked quite convincing. In this article, I&#x27;ll share my experience with &quot;vibe coding,&quot; show real technical pitfalls, and try to figure out where AI truly lowers the entry barrier to development, and where you still have to use your brain. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/ozonbank/articles/1115136/?utm_campaign=1115136&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 03 Dec 2026 08:01:07 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I'm a product manager, not a developer. But with the advent of AI agents, I find myself increasingly thinking: why look for a ready-made tool when I can try to build my own?</p><p>So I decided to build a local meeting summarizer. At first glance, the task seemed simple: upload an audio recording, recognize speech, separate speakers, and get a summary of the conversation. AI writes the code, I check the result - beautiful.</p><p>In practice, I had to deal with CUDA, library incompatibilities, model limitations, and errors in code that looked quite convincing.</p><p>In this article, I'll share my experience with "vibe coding," show real technical pitfalls, and try to figure out where AI truly lowers the entry barrier to development, and where you still have to use your brain.</p><h2>Why Did I Need My Own App Anyway?</h2><p>Product managers, analysts, and managers have one recurring pain point: a huge number of conversations, meetings, discussions, and voice comments. All of this is useful, but then it turns into manual work. You have to re-listen to the recording, extract key points, compile a summary, and not forget anyone.</p><p>There are many ready-made tools on the market. But in my case, I wanted to try a local scenario: for the processing to happen on my own machine, without unnecessary uploads of sensitive files to third-party services, and at the same time, to be able to tweak the pipeline myself.</p><p>This is where AI became very tempting. It creates the feeling that there is no longer a huge gap between an idea and a working prototype. You just need to describe what you want, and you already have a project structure, code snippets, and an implementation plan.</p><p>Partially, this is true. But only partially.</p><h2>Why a Summarizer and Not Another Calculator?</h2><p>For a first experiment with agent-based development, you could choose something as simple as possible: a website, a to-do list, or a calculator. But there's a nuance: such projects usually demonstrate that AI can generate code, not that it can solve your own problem.</p><p>A summarizer is more interesting because it involves several independent tasks at once. You need to read a file, format it appropriately, run a speech recognition model, process the result, and pass the text to another model. If one of the components fails, the entire scenario stops. At the same time, the result is quite easy to evaluate yourself: I know what was discussed in the meeting, and I can compare it with the transcript.</p><p>Running it locally was part of the experiment, not a universal requirement for such services. A cloud API could simplify some of the work, but then the opportunity to understand model deployment and data management myself would disappear. At the same time, "local" itself doesn't mean "secure": you need to consider where recordings, logs, and agent context are sent, where models are downloaded from, and who has access to the results. The goal is to combine pleasure with utility.</p><p>In short, I wanted not so much to prove that another AI utility could be made, but to understand how far I could go without a separate development team. The criterion for success at the first stage was not a beautiful interface, but at least one real recording that the application could process.</p><p>P.S. At the end of the post, there will be screenshots of what I managed to achieve.</p><h2>What I Wanted to Achieve in the End</h2><p>The target picture was quite simple. Input: an audio recording of a meeting (and later, any audio or video formats, or even a ready-made transcript). Output: a transcript, preferably with speaker separation, and a final summary that can be quickly reviewed and used in work.</p><p>The following stack was considered as the technological basis:</p><ul><li><p><strong>GigaAM</strong> — for Russian speech recognition;</p></li><li><p><strong>Python</strong> — as the main glue for the entire pipeline;</p></li><li><p><strong>FFmpeg</strong> — for audio normalization;</p></li><li><p><strong>PyTorch</strong> — as the base for running the model;</p></li><li><p><strong>local LLM via LM Studio</strong> — for generating summaries from a ready transcript.</p></li></ul><p>To describe this in one line, the task looked like a classic pipeline: <strong>audio → transcription → diarization → summary</strong>.</p><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

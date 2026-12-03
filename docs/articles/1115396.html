@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedding and Reranker Ate My GPU: How I Reclaimed 5GB of VRAM in llama.cpp and Lost Almost Nothing</title>
+  <meta name="description" content="Briefly. Two local Qwen3-4B models for AI agent memory search occupied 13GB of VRAM with 2.3GB weights each. Q8 to Q4_K_M quantization yielded little; the main memory hog was the working buffer for an 8192 token pass. Reducing the pass size (ubatch) while keeping the context length freed up 5.4GB, a">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Embedding and Reranker Ate My GPU: How I Reclaimed 5GB of VRAM in llama.cpp and Lost Almost Nothing</h1>
+    <p>Briefly. Two local Qwen3-4B models for AI agent memory search occupied 13GB of VRAM with 2.3GB weights each. Q8 to Q4_K_M quantization yielded little; the main memory hog was the working buffer for an 8192 token pass. Reducing the pass size (ubatch) while keeping the context length freed up 5.4GB, and quality on my test sets remained the same. Below is how I found this, what I used to test quality, and two llama.cpp config files: for GPU and CPU operation. More details inside.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1115396/?utm_campaign=1115396&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 03 Dec 2026 08:34:04 GMT
+    </p>
+  </header>
+  <main>
+<div><p><strong>Briefly.</strong> Two local Qwen3-4B models for AI agent memory search occupied 13GB of VRAM with 2.3GB weights each. Q8 to Q4_K_M quantization yielded little; the main memory hog was the working buffer for an 8192 token pass. Reducing the pass size (ubatch) while keeping the context length freed up 5.4GB, and quality on my test sets remained the same. Below is how I found this, what I used to test quality, and two llama.cpp config files: for GPU and CPU operation.</p><h3>Why Agents Need Two Models</h3><p>My AI agents run on Hermes Agent, and they keep their long-term memory in OpenViking. Semantic search within this memory relies on two local models:</p><ul><li><p><strong>Embedding</strong> converts text into a set of numbers, where texts with similar meanings get similar numbers;</p></li><li><p><strong>Reranker</strong> (re-ranking model) takes the found candidates and re-sorts them based on how well they actually answer the question.</p></li></ul><p>Both models are Qwen3 with 4 billion parameters: Qwen3-Embedding-4B and Qwen3-Reranker-4B. They lived on my home PC with a 16GB RTX 4080 Super and ran via the llama.cpp server. Initially, both were in Q8: I figured there was no need to compress embeddings further.</p><h3>Symptom: Lagging on a Powerful PC</h3><p>When the agents actively worked with memory, the system started to lag. Task Manager explained why: the models were consuming all the VRAM, and some of it was spilling over into "shared memory," meaning regular RAM. A GPU lacking sufficient VRAM has to fetch data over the slow bus, hence the lag. And I sometimes want to play games on this PC too.</p><h3>Step 1. Quantization: Q8 → Q4_K_M</h3><p>The most obvious step is to compress the models themselves. In Q4_K_M, each parameter uses about 5 bits instead of 8.5, and each model's file shrinks from 4.3GB to 2.5GB.</p><p>What's the cost? According to others' benchmarks, almost nothing: Jina, using their embedding model, <a href="https://jina.ai/news/optimizing-ggufs-for-decoder-only-embedding-models">achieved</a> 99% quality in Q4 for their embedding model, the same as the uncompressed version in Q8. But I only half-trust others' numbers, so I compared the reranker on my own data. I took work-related queries to the agents' memory, for which I had pre-marked the correct answers, and fed both versions the same text snippets. The top result and the top three matched everywhere, scores differed by at most 0.03, and exactly the same snippets passed the selection threshold. For comparison, Q5 in a similar test allowed one extra snippet through the threshold.</p><p>It's trickier with embeddings. Vectors for entries calculated by one model cannot be compared with a query calculated by another. Therefore, after changing the quantization, I had to recompute all the agents' memory, over 8,000 entries. This took about half an hour, during which the agents continued to operate.</p><p>And here's the first trap: the initial recomputation turned out to be a no-op. The memory server only recomputes entries whose text has changed, and my model has the same name as before. One agent updated only 31 out of 340 entries and honestly reported: done, no errors. Only a forced recomputation of all entries helped.</p><h3>Surprise: Weights Shrank, But Occupied Memory Didn't</h3><p>Together, the two models shed 3.6GB. I restarted the model server, opened Task Manager, and saw: the embedding model occupied 8.8GB of VRAM, the reranker 4.1GB, and half a gigabyte was again spilling into RAM. This was with weights of 2.3GB each.</p><p>It turned out the weights were less than half. The rest was auxiliary memory of two types:</p><ul><li><p><strong>Context cache</strong> – space for the text the model keeps in its "head." Its size is determined by the maximum text length (<code>ctx-size</code>);</p></li><li><p><strong>Working buffer</strong> – a scratchpad for a single pass through the text. Its size is determined by how many tokens the model processes at once (<code>batch-size</code> and <code>ubatch-size</code>).</p></li></ul><p>In mid-November, I set both the text length and the processing chunk size to 8192 tokens so that long memory entries would fit entirely. A cache for 8192 tokens is about 1.1GB, which is tolerable. But the working buffer for an 8192 token pass, by my estimate, consumed about 5GB.</p><h3>Step 2. Keep Context Length, Reduce Pass Size</h3><p>The first thought was to reduce the text length. And that would have been a mistake. The memory server estimates length crudely, about four characters per token. The Russian text is tokenized more finely: I ran our long entries through the model's own tokenizer and got 2.4–2.9 characters per token. A 12,000-character entry is almost 5,000 tokens. If I reduced the length to 4096, the longest entries would simply stop being found in the search.</p><p>The correct knob turned out to be different. I assumed the text had to pass through the model in a single go. But the llama.cpp server source code <a href="https://github.com/ggml-org/llama.cpp/blob/b11429/tools/server/server-context.cpp#L447-L470">shows</a>: if the model takes its answer from the last token, long text can be processed in chunks. Both my Qwen3 models are set up this way (<code>pooling = last</code> for embedding, <code>pooling = rank</code> for reranker). This means the text length can be kept, but the processing chunk can be made small.</p><p>So I did: the embedding pass became 1024 tokens instead of 8192, and for the reranker, it was 512 instead of 2048. The text length remained the same.</p><h3>What Happened</h3><ul><li><p>Embedding: 8.8GB → 4.3GB;</p></li><li><p>Reranker: 4.1GB → 3.2GB;</p></li><li><p>About 5.4GB was freed up, and now only about a hundred megabytes spill into RAM.</p></li></ul><p>And the quality? Before the change, I saved the vectors for four texts, from a short query to a 4,900-token entry, and compared them afterward. The short one matched exactly, and for the long ones, the cosine similarity was 0.999: a tiny difference from the text now being processed in chunks. The reranker, on twelve test sets, gave the same scores to the last decimal. I didn't have to recompute the memory a second time.</p><h3>Step 3. When the GPU is Needed Entirely</h3><p>Even 7.5GB is half of my GPU. And sometimes I need the whole thing: to play a game or run something heavy. In those cases, I move both models to the CPU and regular RAM, which I have 64GB of on this PC. The models, their names, address, and port remain the same, so the agents don't notice anything, and the memory doesn't need recomputation. Only the configuration file used to launch the server changes.</p><p>In llama.cpp, all server models are described in a single file, <code>models.ini</code>. I keep two such files. The model sections in them are identical; only the general section <code>[*]</code> at the top differs.</p><p>Normal mode, <code>models-gpu.ini</code>:</p><pre><code>version = 1
+
+[*]
+n-gpu-layers = all
+flash-attn = on
+fit = off
+parallel = 1
+
+[embed]
+model = C:/llm/models/Qwen3-Embedding-4B-Q4_K_M.gguf
+embedding = true
+pooling = last
+ctx-size = 8192
+batch-size = 1024
+ubatch-size = 1024
+load-on-startup = true
+
+[rerank]
+model = C:/llm/models/Qwen3-Reranker-4B-Q4_K_M.gguf
+embedding = true
+reranking = true
+pooling = rank
+ctx-size = 2048
+batch-size = 512
+ubatch-size = 512
+load-on-startup = true
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>"GPU Free" mode, <code>models-cpu.ini</code>:</p><pre><code>version = 1
+
+[*]
+device = none
+n-gpu-layers = 0
+prio = -1
+flash-attn = on
+fit = off
+parallel = 1
+
+[embed]
+model = C:/llm/models/Qwen3-Embedding-4B-Q4_K_M.gguf
+embedding = true
+pooling = last
+ctx-size = 8192
+batch-size = 1024
+ubatch-size = 1024
+load-on-startup = true
+
+[rerank]
+model = C:/llm/models/Qwen3-Reranker-4B-Q4_K_M.gguf
+embedding = true
+reranking = true
+pooling = rank
+ctx-size = 2048
+batch-size = 512
+ubatch-size = 512
+load-on-startup = true
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The key line here is <code>device = none</code>. Just setting <code>n-gpu-layers = 0</code> isn't enough: a llama.cpp build with GPU support will still connect to it and offload heavy computations, transferring weights from RAM. <code>device = none</code> completely removes the GPU from the list of devices. And <code>prio = -1</code> lowers the priority of the model processes, ensuring the CPU is primarily allocated to the game.</p><p>I launch from PowerShell. The address, port, and key are the same in both modes; only the filename changes:</p><pre><code># Normal mode: models on GPU
+Set-Location C:\llm
+.\llama-server.exe --models-preset .\models-gpu.ini --host 0.0.0.0 --port 8080 --api-key-file .\api.key
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><pre><code># Before gaming: models on CPU
+Set-Location C:\llm
+.\llama-server.exe --models-preset .\models-cpu.ini --host 0.0.0.0 --port 8080 --api-key-file .\api.key
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>To switch, press Ctrl+C in the server window and run the second command. If the server runs in the background without a window, this function will help. It stops the old server along with the model processes and starts the new one in a minimized window:</p><pre><code>function Switch-Llama {
+    param([ValidateSet('gpu', 'cpu')][string]$Mode)
+    $dir = 'C:\llm'; $port = 8080
+    $old = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -First 1 -ExpandProperty OwningProcess
+    if ($old) {
+        if ((Get-Process -Id $old).ProcessName -ne 'llama-server') { throw "Port $port is occupied by another program" }
+        taskkill.exe /PID $old /T /F | Out-Null
+        while (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) { Start-Sleep 1 }
+    }
+    Start-Process "$dir\llama-server.exe" -WorkingDirectory $dir -WindowStyle Minimized -ArgumentList @(
+        '--models-preset', "models-$Mode.ini", '--host', '0.0.0.0', '--port', $port, '--api-key-file', 'api.key')
+}
+
+Switch-Llama cpu   # before gaming
+Switch-Llama gpu   # after
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>To check if the GPU is free, it's simple: in Task Manager, the dedicated GPU memory for <code>llama-server</code> processes will drop to almost zero.</p><h3>What's the Cost for CPU Usage</h3><p>I measured the same texts and test sets on my PC's CPU:</p><ul><li><p>A short agent query is converted to a vector in 0.16s instead of 0.05s. Memory search barely notices this;</p></li><li><p>A long entry of 4,900 tokens takes 37s instead of 0.8s, almost 50 times longer. New entries are added to memory noticeably slower;</p></li><li><p>Re-ranking five snippets takes 8–11s instead of a quarter of a second.</p></li></ul><p>The quality, however, remains the same. CPU-generated vectors match GPU-generated vectors at 0.997–0.998 similarity, so the old index is still valid. The reranker, on twelve sets, ranked the same snippets first, the top threes also matched, and exactly the same ones passed the threshold. The scores themselves fluctuate slightly: the largest difference is 0.42 instead of 0.28 for one snippet, but it retained its position.</p><p>The bottleneck is the reranking speed. The memory server waits 15 seconds for it, and for a single search, it sends up to 48 snippets. The CPU can't keep up, and the search defaults to ordering by vector proximity. Nothing breaks, but it's a search without the second stage. Therefore, for me, the CPU is a mode for an evening of gaming, not for permanent use.</p><h3>Cheat Sheet</h3><ul><li><p>Q4_K_M for embedding and reranking is almost free compression: the file is 40% lighter, with losses within the margin of error. Don't go below Q4.</p></li><li><p>Look not at the file size, but in Task Manager: auxiliary buffers can weigh more than the model itself.</p></li><li><p>Text length and pass size are different settings. Choose text length for your longest entries, and pass size for your VRAM.</p></li><li><p>Calculate token length using your model's tokenizer, not character count: Russian text is "heavier" than English.</p></li><li><p>Changed the embedding model, even just the quantization, recompute the entire database and ensure the recomputation was real, not a no-op.</p></li><li><p>Need the entire GPU? Keep a second <code>models.ini</code> with <code>device = none</code>. Models and index are the same, no need to recompute, but check how long your system waits for reranking: on CPU, it might not complete in time.</p></li><li><p>Before making changes, save a couple of reference model outputs: you'll know in a minute if anything broke.</p></li></ul><p>How much VRAM do the models in your agents consume? And have you ever checked how much of that is the weights themselves?</p><p><em>I run a Telegram channel, "Not a Natural Intelligence," about how I build AI agents and smart homes: </em><a href="https://t.me/not_a_natural_intelligence"><em>https://t.me/not_a_natural_intelligence</em></a></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

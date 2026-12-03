@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chinese GPUs and their readiness for real-world corporate AI projects</title>
+  <meta name="description" content="Hello, Habr! At the beginning of the week, the Highload++ 2026 conference took place, which featured not only reports, master classes, and round tables but also a discussion section. We talked about Chinese graphics accelerators and what is hindering their mass adoption right now. Anton Yudin, head ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Chinese GPUs and their readiness for real-world corporate AI projects</h1>
+    <p>Hello, Habr! At the beginning of the week, the Highload++ 2026 conference took place, which featured not only reports, master classes, and round tables but also a discussion section. We talked about Chinese graphics accelerators and what is hindering their mass adoption right now. Anton Yudin, head of AI infrastructure at Skala^r (Rubytech Group), participated in the debate on our behalf. We are sharing the main points and forecasts with you; a full report will also be published in our blog a little later. Anton noted that new LLMs (as well as ways to use them) appear faster than the hardware infrastructure for their work can be updated. Along with this, the number of models with a small number of parameters is growing, which means they can be worked with on less powerful GPUs, including in a corporate environment. Optimizing core operations and updating firmware is yielding significant results. For example, some corporate clients already have separate computing zones where both NVIDIA equipment (the de facto industry standard today, despite sanctions-related issues) and alternative solutions (these same Chinese accelerators) are being tested. In some cases, experts have recorded a 1.5–2 times increase in the performance of Chinese GPUs solely due to firmware updates. Some discussion participants believed that large companies would focus on their own computing power, predicting that the share of local inference could well reach 35–60% in the next couple of years. Anton, however, suggested considering the project duration as an important factor — for short-term needs, renting cloud resources can be significantly more profitable than purchasing one&#x27;s own equipment (including setup and ongoing maintenance). However, if it&#x27;s about implementing a company&#x27;s medium-term strategy, the situation is diametrically opposite — the cloud will require a larger budget over such a period than one&#x27;s own hardware. Regarding our company, we are currently focused on MetaX and Moore Threads accelerators — for us, compatibility with code written for the CUDA platform remains an important criterion. This helps in quickly migrating projects to alternative hardware. We conducted our own tests and can also confirm that simply by updating the software on Chinese GPUs, they become 1.5–2 times more productive, and if properly configured for target scenarios, they can provide an equivalent to NVIDIA H200. However, for now, such a solution will lag behind flagships in terms of total cost of ownership over a 3–5 year horizon. By the way, it is precisely over this period that Anton advises looking at both the total cost of ownership of the selected GPUs and their purchase prices. It is important to understand that not everyone and not always needs flagship models, and there is no need to buy a huge amount of excess capacity — many corporate tasks do not require large LLMs and, consequently, the most powerful graphics cards. Dividing tasks between different types of accelerators, managing queues, and analyzing actual equipment utilization help find scenarios for additional efficiency. In 2027, companies that have already found such scenarios will be able to move from experiments to industrial implementation of Chinese accelerators. Anton also noted that the main thing is to continue developing domestic technologies, otherwise the transition from NVIDIA to Chinese accelerators will remain the same vendor lock, just with a different name.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/rubytech/articles/1115406/?utm_campaign=1115406&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 03 Dec 2026 08:51:25 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/30/c5/19/30c51966f7b4dc0c92128a1964711b15.png"/></figure><p>Hello, Habr! At the beginning of the week, the Highload++ 2026 conference took place, which featured not only reports, master classes, and round tables but also a discussion section — we talked about Chinese graphics accelerators and what is hindering their mass adoption right now. Anton Yudin, head of AI infrastructure at Skala^r (Rubytech Group), participated in the debate on our behalf. We are sharing the main points and forecasts with you; a full report will also be published in our blog a little later.</p><p>Anton noted that <em>new LLMs (as well as ways to use them) appear faster than the hardware infrastructure for their work can be updated</em>. Along with this, the number of models with a small number of parameters is growing, which means they can be worked with on less powerful GPUs, including in a corporate environment. Optimizing core operations and updating firmware is yielding significant results. For example, some corporate clients already have separate computing zones where both NVIDIA equipment (the de facto industry standard today, despite sanctions-related issues) and alternative solutions (these same Chinese accelerators) are being tested. In some cases, experts have recorded a 1.5–2 times increase in the performance of Chinese GPUs solely due to firmware updates.</p><p>Some discussion participants believed that large companies would focus on their own computing power — predicting that the share of local inference could well reach 35–60% in the next couple of years. <em>Anton, however, suggested considering the project duration as an important factor</em> — for short-term needs, renting cloud resources can be significantly more profitable than purchasing one's own equipment (including setup and ongoing maintenance). However, if it's about implementing a company's medium-term strategy, the situation is diametrically opposite — the cloud will require a larger budget over such a period than one's own hardware.</p><p>Regarding our company, we are currently focused on accelerators MetaX and Moore Threads — <em>for us, compatibility with code written for the CUDA platform remains an important criterion</em>. This helps in quickly migrating projects to alternative hardware. We conducted our own tests and can also confirm that simply by updating the software on Chinese GPUs, they become <em>1.5–2 times more productive</em>, and if properly configured for target scenarios, they can provide an equivalent to NVIDIA H200. However, for now, such a solution will lag behind flagships in terms of total cost of ownership over a 3–5 year horizon.</p><p>By the way, it is precisely over this period that <em>Anton advises looking at both the total cost of ownership of the selected GPUs and their purchase prices</em>. It is important to understand that not everyone and not always needs flagship models, and there is no need to buy a huge amount of excess capacity — many corporate tasks do not require large LLMs and, consequently, the most powerful graphics cards. Dividing tasks between different types of accelerators, managing queues, and analyzing actual equipment utilization help find scenarios for additional efficiency.</p><p>In 2027, companies that have already found such scenarios will be able to move from experiments to industrial implementation of Chinese accelerators. <em>Anton also noted, the main thing is to continue developing domestic technologies, otherwise the transition from NVIDIA to Chinese accelerators will remain the same vendor lock, just with a different name</em>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

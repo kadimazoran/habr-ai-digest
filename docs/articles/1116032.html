@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring clean rooms in 80 minutes: from requirements to a working demo</title>
+  <meta name="description" content="A pharmaceutical company needs a system for round-the-clock monitoring of clean rooms: temperature, humidity, pressure, air velocity, and airborne particles. If a parameter goes out of bounds, the system triggers an alarm, requests confirmation, and saves history. This data is then used to compile r">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Monitoring clean rooms in 80 minutes: from requirements to a working demo</h1>
+    <p>A pharmaceutical company needs a system for round-the-clock monitoring of clean rooms: temperature, humidity, pressure, air velocity, and airborne particles. If a parameter goes out of bounds, the system triggers an alarm, requests confirmation, and saves history. This data is then used to compile reports for the quality assurance department. The purpose of such a system is clear: to maintain production and storage conditions within specified limits and reduce reliance on paper logs and manual checks. Typically, a technical specification leads to a project lasting weeks or months. We needed something different: a demo that could be presented to show how the system would look in operation. A brief request and the document arrived at 11:00 AM. By 12:18 PM, the demo was running on the test stand. Including screenshots, it took 80 minutes. The task was written for a different industrial platform. We built the demo on ISPF. The rooms and readings are hypothetical; actual equipment and migration of long-term history were not included in this demonstration. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116032/?utm_campaign=1116032&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 04 Dec 2026 14:33:15 GMT
+    </p>
+  </header>
+  <main>
+<div><p>A pharmaceutical company needs a system that monitors clean rooms around the clock: for temperature, humidity, pressure, air velocity, and airborne particles. If a parameter goes out of bounds, the system triggers an alarm, requests confirmation, and saves history. This data is then used to compile reports for the quality assurance department.</p><p>The purpose of such a system is clear: to maintain production and storage conditions within specified limits and reduce reliance on paper logs and manual checks. Typically, a technical specification leads to a project lasting weeks or months. We needed something different: a demo that could be presented to show how the system would look in operation.</p><p>At 11:00 AM, a brief request and the document arrived. By 12:18 PM, the demo was running on the test stand. Including screenshots, it took 80 minutes.</p><p>The task was written for a different industrial platform. We built the demo on ISPF. The rooms and readings are hypothetical; actual equipment and migration of long-term history were not included in this demonstration.</p><figure><img alt="Site overview: rooms and current values" loading="lazy" src="https://habrastorage.org/r/w1560/extt/68/ff/1d/68ff1dfe769a2ffcfee249e222df56f0.jpg"/><div><figcaption>Site overview: rooms and current values</figcaption></div></figure><p>Site overview: rooms and current values</p><p><em>This is what the site overview looks like. The data shown is hypothetical.</em></p><h4>What the user will see</h4><p>A person logs into the system under their role. An operator sees the site but does not confirm alarms. This is done by an analyst, a configuration specialist, and an administrator — this was decided before work began.</p><p>The main screen shows a list of rooms and cards with current values. It's immediately clear where the readings are within normal limits, where there's a deviation, and which points are temporarily excluded from alarm signaling. You can open a room and see how the parameter behaved over the past 24 hours.</p><figure><img alt="Room card with 24-hour graphs" loading="lazy" src="https://habrastorage.org/r/w1560/extt/92/7b/fa/927bfaa5a6c710886d435a54181b6867.jpg"/><div><figcaption>Room card with 24-hour graphs</figcaption></div></figure><p>Room card with 24-hour graphs</p><p><em>Card for one room: current values and 24-hour graphs.</em></p><p>If a value goes beyond the acceptable limit, the record remains in the log until the responsible person confirms it. Confirmation requires a comment and re-entry of the password. This logs who made the decision and why. During maintenance, a point can be temporarily excluded from alarming, while data is still recorded.</p><figure><img alt="Event log" loading="lazy" src="https://habrastorage.org/r/w1560/extt/82/cf/eb/82cfeb576ddb4f8c20451f70d32ea217.jpg"/><div><figcaption>Event log</figcaption></div></figure><p>Event log</p><p><em>Event log: what happened, in which room, and what was the outcome.</em></p><figure><img alt="Alarm confirmation" loading="lazy" src="https://habrastorage.org/r/w1560/extt/3a/06/4c/3a064c7e6a93b6ad9f383682c752086f.jpg"/><div><figcaption>Alarm confirmation</figcaption></div></figure><p>Alarm confirmation</p><p><em>Event confirmation: requires a comment and re-entry of the password.</em></p><p>A report is generated in several steps: select the type, zone, and period, then download the document in PDF or Excel. You can get a summary of events, points temporarily removed from alarming, and user actions. There is also a separate log: who logged into the system and what they changed. For pharmaceuticals, this is no less important than the graphs themselves.</p><figure><img alt="Generated report with PDF and Excel export" loading="lazy" src="https://habrastorage.org/r/w1560/extt/1b/1a/9b/1b1a9b496713d1a3db3179ae984ec309.jpg"/><div><figcaption>Generated report with PDF and Excel export</figcaption></div></figure><p>Generated report with PDF and Excel export</p><p><em>The generated report can be downloaded in PDF and Excel.</em></p><h4>How it was assembled</h4><p>The request was brief: update the platform on the test stand and, based on the technical specification, create a project with a clear interface. The benchmark was an earlier project: a demo for an ore processing plant was built in about 50 minutes then.</p><p>There was no ready-made corporate style or list of real rooms provided. We asked four questions. The answers were: a calm, neutral look; sources needed only for the test stand; invent rooms — about eight to fifteen; alarms are confirmed by the analyst, configuration specialist, and administrator.</p><p>After that, an AI assistant took over. An engineer set the direction and confirmed actions on the server. The platform handles the basics: data storage, access rights, alarm rules, and application deployment. There's no need to reinvent how to store history or who can do what each time. Based on the technical specification, the assistant assembled a specific solution — logic, roles, and screens. The demo includes twelve hypothetical rooms, live readings, and roles as specified.</p><p>In Moscow time, it looked like this:</p><div><div><table><tbody><tr><td><p>What was done</p></td><td><p>Time</p></td></tr><tr><td><p>Clarified details and made a plan</p></td><td><p>11:01–11:07,   while simultaneously preparing the test stand</p></td></tr><tr><td><p>Updated the platform on   the test stand</p></td><td><p>11:02–11:21</p></td></tr><tr><td><p>Built the solution,   screens, and deployed the demo</p></td><td><p>11:26–12:18</p></td></tr><tr><td><p>Took screenshots of the   finished application</p></td><td><p>12:18–12:21</p></td></tr><tr><td><p>From request to working   demo on the test stand</p></td><td><p>77 minutes</p></td></tr><tr><td><p>Total, including   screenshots</p></td><td><p>80 minutes</p></td></tr></tbody></table></div></div><h4>What this changes</h4><p>The main thing is the speed of the pilot. There's no need to wait weeks to show live screens based on the customer's technical specification. The discussion about whether it's what they want can start the same day, not after lengthy preparation. Such a demonstration is significantly cheaper than building a demo manually from scratch. And it's easier to modify: adjust a rule about who confirms alarms, and it's already visible in the system, without a long cycle of rework.</p><p>The result is not a one-off program "just for this demo," but a standard application on the platform. It can be maintained by an engineer who already works with that platform. AI here doesn't replace understanding the task. The style, room composition, and roles were defined by people. The assistant handled the routine work.</p><p>This is a demo, not a full implementation on-site. The readings are synthetic. But based on the screens, it's already possible to discuss whether the customer sees what they wanted and decide whether to proceed.</p><p>Next comes refining the solution and thoroughly going through the business process, which takes up the majority of the time.</p><p>The ISPF platform is an <a href="https://github.com/iot-solutions-ru/ispf">open project</a>. An earlier case, about the ore processing plant, is described <a href="https://habr.com/ru/articles/1112104/">in an article on Habr</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

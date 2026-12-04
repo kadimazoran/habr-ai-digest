@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harmful Advice: How to Create the World&#x27;s Worst MCP Server</title>
+  <meta name="description" content="Recently, scientists discovered that there are disobedient developers who do everything the opposite way. They are given useful advice: &#x27;Write clear tool descriptions&#x27; - they write two words. They are told: &#x27;Limit output with pagination&#x27; - they immediately dump the entire databas">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Harmful Advice: How to Create the World&#x27;s Worst MCP Server</h1>
+    <p>Recently, scientists discovered that there are disobedient developers who do everything the opposite way. They are given useful advice: &#x27;Write clear tool descriptions&#x27; - they write two words. They are told: &#x27;Limit output with pagination&#x27; - they immediately dump the entire database with a hundred thousand tokens. Scientists figured that such developers should be given not useful, but harmful advice about MCP servers. They will do everything the opposite... Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116046/?utm_campaign=1116046&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 04 Dec 2026 15:09:32 GMT
+    </p>
+  </header>
+  <main>
+<div><blockquote><p><strong>ARTICLE FOR DISOBEDIENT DEVELOPERS AND THOSE WHO DISLIKE NEURAL NETWORKS</strong></p><p><strong>THOSE WHO READ MCP DOCUMENTATION ARE STRICTLY PROHIBITED FROM OPENING THIS!</strong></p></blockquote><p><em>Recently, scientists discovered that there are disobedient developers who do everything the opposite way. They are given useful advice: 'Write clear tool descriptions' - they write two words. They are told: 'Limit output with pagination' - they immediately dump the entire database with a hundred thousand tokens. Scientists figured that such developers should be given not useful, but harmful advice about MCP servers. They will do everything the opposite...</em></p><hr/><p>Hello! My name is Zhenya, I am an NLP engineer. Today I should be writing about post-quantum encryption and the new Qwen4, but I'm writing about some old stuff. And why is that? Recently, we were building an agent for another company that can make payments. The tools were provided by the other party, and they were made so 'uniquely' that even though the hype around MCP has long passed and it seems too late to write 'how to design a server correctly', I thought it was worth repeating. The agent stumbled on exactly the places mentioned in the harmful advice below. Following the methodology of Grigory Oster, familiar to most of us since childhood, here is the harmful advice. For each piece of harmful advice, there is an analysis: what research from the last two years says about it and how exactly payment MCP servers, in this case as an example, solve it. Because it is there that the cost of a 'unique' design is calculated in money, not in likes.</p><h3>Part I. Tool Descriptions</h3><p>Before laughing at the poems, a boring observation. The model doesn't see your code, your comments, your Swagger, or your pride in architecture. It sees the text of the tool description and its schema. The description is the model's <strong>only interface</strong> to your server. If it's empty, everything is empty for the model.</p><p>And here's how bad things are in the wild. The paper "MCP Tool Descriptions Are Smelly!" (<em>literally, 'smelly tool descriptions'</em>) analyzed 856 tools from 103 servers (including official Anthropic, GitHub, PayPal, Microsoft) across six categories of 'smell'. The result is sobering: <strong>97.1% of tools have at least one description defect; only 2.9% are clean</strong>. For 56%, it's not even clear what the tool does. So the harmful advice below is not a caricature, but the prose of life.</p><h4>Harmful Advice #1. The shorter the description, the longer the guessing</h4><blockquote><p>If asked to describe<br/>What your tool can do,<br/>Limit yourself to a couple of words:<br/>'Some code here'.<br/>Because a good intellect,<br/>If it's not stupid,<br/>Has telepathy<br/>And needs no extra lines.</p></blockquote><p><strong>How it should be.</strong> The model doesn't have telepathy, and an unclear purpose is found in 56% of tools in the wild. The <code>description</code> field is not a comment for colleagues, but part of the contract that the model reads. The rule is simple: describe the tool as you would explain it to an intern. Researchers from Intuit formulated five categories of information that an agent needs from a description: <em>when to use and when </em><strong><em>not</em></strong><em> to use (scope of choice), what parameters come from the output of other tools, what is in the response, parameter constraints, which parameters come in pairs</em>. The paper "MCP Tool Descriptions Are Smelly!" suggests that the description should contain at least <strong>three to four sentences</strong>. A working template:</p><pre><code>&lt;Purpose: 1-2 sentences, what the tool does&gt; Use when: &lt;triggering conditions&gt; Do not use when: &lt;explicit exceptions + how it differs from a neighboring tool&gt; Constraints: &lt;edge cases, when it returns empty/error, limits&gt; Returns: &lt;which fields are in the response and which are not&gt; &lt;optional: 1 example call&gt;</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

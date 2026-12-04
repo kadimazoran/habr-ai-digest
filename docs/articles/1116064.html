@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I connected LLM to application actions without DOM manipulation</title>
+  <meta name="description" content="I wanted the user to be able to type &#x27;find Leo&#x27;s projects, leave only Planning and open Harbor,&#x27; and have the application execute it just as if they had used the interface. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I connected LLM to application actions without DOM manipulation</h1>
+    <p>I wanted the user to be able to type &#x27;find Leo&#x27;s projects, leave only Planning and open Harbor,&#x27; and have the application execute it just as if they had used the interface. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116064/?utm_campaign=1116064&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 04 Dec 2026 15:32:01 GMT
+    </p>
+  </header>
+  <main>
+<div><p>In the demo, I have a project table: search, filter by status, project card, and record creation. I wanted the user to be able to type 'find Leo's projects, leave only Planning and open Harbor,' and have the application execute it just as if they had used the interface.</p><figure><img alt="Demo from the project" loading="lazy" src="https://habrastorage.org/r/w1560/extt/f1/9a/52/f19a52d406823dcda15aa9ba7df9510c.png" title="Demo from the project"/><div><figcaption>Demo from the project</figcaption></div></figure><p>The first option was obvious: give the model the ability to click buttons and fill in fields. But then the selectors and labels become the contract. Rename a button, change the layout, switch the language – and the scenario breaks. Moreover, clicking a filter and clicking 'Delete' are only different by coordinates for such a mechanism.</p><p>I did it differently. The application registers actions, and the model returns a plan of their names and arguments. This approach resulted in <a href="https://github.com/pavel-up-lab/AIReachable">AIReachable</a>.</p><h3>The model suggests, the application executes</h3><p>For the table request, the model receives a small snapshot of the state – the current screen, the selected project, the filter, and project IDs – and a catalog of available actions:</p><pre><code>project.search({ query: string })
+project.filter({ status: string })
+project.navigate({ projectId: string })
+project.show_list({})
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>It can return such a plan:</p><pre><code>{
+  "steps": [
+    { "capability": "project.search", "args": { "query": "Leo" } },
+    { "capability": "project.filter", "args": { "status": "Planning" } },
+    { "capability": "project.navigate", "args": { "projectId": "harbor" } }
+  ]
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The model does not receive function code, DOM access, or permissions to make HTTP requests on behalf of the application. The plan is ordinary untrusted data. The runtime checks that the names exist in the registry, the arguments match the schema, and the action is permissible in the current state. Only then does it call the application function.</p><p>In the playground, the search field and the <code>project.search</code> action change a single <code>table.query</code>. The filter works on the same principle. Therefore, the interface does not need to simulate clicks: changes made through the model are immediately visible in the table.</p><h3>How to declare an action</h3><p>Here is the search action from the demo in a shortened form:</p><pre><code>import { defineCapability } from '@aireachable/core'
+
+const search = defineCapability({
+  name: 'project.search',
+  description: 'Search projects by name, owner or summary; open the list screen',
+  args: { query: { type: 'string' } },
+  effect: 'local',
+  confirmation: 'none',
+  available: ({ query }) => query.length &lt;= 120 &amp;&amp; query === query.trim(),
+  execute: ({ query }) => searchProjects(query),
+})
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><code>searchProjects</code> belongs to the application. The library knows nothing about the table or Vue. <code>confirmation: 'none'</code> is explicitly set here: search does not require user consent. Without this field, the runtime would request confirmation even for a local action.</p><p>From <code>args</code>, two objects are created: a hint about the argument form for the model and a strict parser for execution. The parser does not cast types and rejects extra fields. The form supports nested objects and homogeneous arrays. Domain conditions remain with the application: valid filter status values, project existence, and user rights cannot be inferred from the <code>{ type: 'string' }</code> field.</p><p>For more complex arguments, you can pass your own <code>schema.parse</code> and a separate hint <code>parameters</code>. In this case, you need to ensure that the hint does not diverge from the actual check: by itself, it does not validate anything.</p><h3>What happens after the model's response</h3><p>The runtime receives the planner's result as <code>unknown</code>. First, it checks the plan structure and the names of registered actions. Then, it proceeds through the steps sequentially:</p><pre><code>get JSON plan
+    ↓
+check plan form and action names
+    ↓
+for each step:
+  check arguments
+  check availability and permissions
+  request confirmation if required
+  call execute
+  save step result
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Before calling the model, the runtime takes a JSON snapshot of the context. If the state has changed while the model was composing the plan, execution does not start: the result will be <code>stale_planning</code>. Between steps, the state is read anew – this allows, for example, opening a card first, and then performing an action available only in the opened card.</p><p>Comparing snapshots catches some races but does not replace locking and data versioning. If a record has changed on the server, the server itself must detect the conflict.</p><p>The data itself is checked separately. The runtime does not accept cyclic objects, accessors, non-standard prototypes, and dangerous keys like <code>__proto__</code>. The context must be a simple JSON snapshot, not a reactive Vue object or a class instance.</p><h3>Confirmation and partial execution</h3><p>The most interesting case is a two-step plan: open a note and archive it. Navigation can be performed immediately, but archiving should wait for a human.</p><pre><code>import { CapabilityRuntime, defineCapability } from '@aireachable/core'
+
+const state = { openedId: null as string | null, archived: false, allowed: true }
+
+const open = defineCapability({
+  name: 'note.open',
+  description: 'Open note n1',
+  args: { id: { type: 'string', minLength: 1 } },
+  effect: 'local',
+  confirmation: 'none',
+  available: ({ id }) => id === 'n1',
+  execute: ({ id }) => { state.openedId = id },
+})
+
+const archive = defineCapability({
+  name: 'note.archive',
+  description: 'Archive the opened note',
+  args: { id: { type: 'string', minLength: 1 } },
+  effect: 'backend',
+  available: ({ id }) => state.openedId === id &amp;&amp; !state.archived,
+  authorize: () => state.allowed,
+  execute: ({ id }) => {
+    // Here the application could call its backend.
+    if (id !== 'n1') throw new Error('Not found')
+    state.archived = true
+  },
+})
+
+const runtime = new CapabilityRuntime({
+  planner: { propose: async () => ({ steps: [
+    { capability: 'note.open', args: { id: 'n1' } },
+    { capability: 'note.archive', args: { id: 'n1' } },
+  ] }) },
+  capabilities: [open, archive],
+  getContext: () => ({ openedId: state.openedId, archived: state.archived }),
+})
+
+const result = await runtime.request('Archive the note')
+console.log(result.status) // 'pending'
+console.log(state.openedId, state.archived) // 'n1', false
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The first step is already executed, the second is waiting for a decision. After consent, the application calls <code>await runtime.confirm()</code>, after refusal – <code>runtime.reject()</code>. Refusal does not close the opened card: the library does not pretend that previous actions did not happen.</p><p>Upon confirmation, the runtime re-checks arguments, state, <code>available</code>, and <code>authorize</code>. If during the waiting period <code>state.allowed = false</code> is executed, archiving will not start: it will return <code>failed</code> with the reason <code>denied</code>. A new plan on the same runtime instance cannot be started until the pending step is confirmed or rejected.</p><h3>Error on the second step</h3><p>Let's assume the model returned an extra field for archiving:</p><pre><code>{
+  "steps": [
+    { "capability": "note.open", "args": { "id": "n1" } },
+    { "capability": "note.archive", "args": { "id": "n1", "extra": true } }
+  ]
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The action names and plan structure are correct. Opening the note will be executed. On the second step, the argument parser will reject <code>extra</code>; the result will be <code>failed</code> with the reason <code>invalid_args</code>, and <code>completed</code> will contain the first step. Arguments are checked before executing <strong>each</strong> step, not in advance for the entire plan.</p><p>Therefore, the interface needs to show completed and remaining actions, not just a red banner saying 'Error'. If a failure occurred within <code>execute</code>, the result contains <code>outcomeUnknown: true</code>: an external service might have written data, even though the client received an error. Blindly repeating such a call is not possible. State checking and idempotency on the backend are required.</p><p>There is no automatic rollback between steps. <code>AbortSignal</code> will not stop an already executing <code>execute</code> and will not cancel its side effects.</p><h3>Model and UI</h3><p>The core needs an object with the method <code>propose(request): Promise&lt;unknown&gt;</code>. In the example above, it is deterministic, so the scenario can be tested without a model. The optional package <code>@aireachable/provider-openai-compatible</code> sends the instruction, the action catalog, and the context to the Chat Completions endpoint and returns a JSON plan. It does not use tool calling and does not make execution decisions.</p><p>The <code>@aireachable/vue</code> adapter provides reactive <code>status</code>, <code>pending</code>, <code>busy</code>, and <code>error</code>, but does not manage the DOM or draw dialogs. In the playground, the interface is a separate Vue application.</p><p>The assistant needs a configured model endpoint. I used qwen3.8-flash-next-q2_0 in the example.</p><h3>Where the boundary of responsibility lies</h3><p>On the runtime side, there are checks for data form, size limits, and re-checking conditions before an action. On the application side remains everything that depends on the subject area:</p><ul><li><p>what actions to register at all;</p></li><li><p>what to show the user before confirmation;</p></li><li><p>how to check rights and record validity on the backend;</p></li><li><p>what to do after a partially executed plan;</p></li><li><p>what data is permissible to send to the model.</p></li></ul><p>This boundary was the main thing for me. The LLM builds a plan but does not get access to arbitrary application functions. The user confirms significant changes, and the application does not shift the check of rights or responsibility for the result to the model.</p><p>The code for the note scenario and tests for revoking rights and invalid arguments are in <a href="https://github.com/pavel-up-lab/AIReachable/tree/main/examples/desk">examples/desk</a>. A working example with a table is in <a href="https://github.com/pavel-up-lab/AIReachable/tree/main/apps/playground">apps/playground</a>. npm package versions: <code>@aireachable/core@0.2.0</code>, <code>@aireachable/vue@0.2.0</code>, <code>@aireachable/provider-openai-compatible@0.1.0</code>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

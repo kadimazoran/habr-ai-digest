@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agents Erase Privacy</title>
+  <meta name="description" content="In the paper &quot;AI Agents Enable Mass Profiling,&quot; researchers showed that AI can collect detailed, detective-level dossiers for 18 times cheaper – around $100. On average, one such report contained about 12,800 words and 12 photos. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Agents Erase Privacy</h1>
+    <p>In the paper &quot;AI Agents Enable Mass Profiling,&quot; researchers showed that AI can collect detailed, detective-level dossiers for 18 times cheaper – around $100. On average, one such report contained about 12,800 words and 12 photos. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1116060/?utm_campaign=1116060&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 04 Dec 2026 16:35:20 GMT
+    </p>
+  </header>
+  <main>
+<div><p>In the paper <a href="https://arxiv.org/abs/2612.02638">AI Agents Enable Mass Profiling</a>, researchers showed that AI can collect detailed, detective-level dossiers for 18 times cheaper – around $100.</p><h2>What AI Can Find </h2><p>Researchers created an agent that receives a person's name and additional identifying information. The agent then independently searches for information, tests hypotheses, and compiles it into a single dossier. On average, one such report contained about 12,800 words and 12 photos. </p><p>No hacking or access to closed government databases was required. The agent used the open web, public registries, and commercial services, including databases of old data leaks.</p><details><summary>About Accessibility</summary><div><p>The authors, of course, do not disclose the code, specific models, or system architecture. In some cases, researchers had to bypass built-in model refusals. It is known that under the hood there are several proprietary LLMs, a browser, and additional tools. <br/><br/>In theory, something like this could be built even through an API: connect a browser and other tools to a neural network and assemble an agent. The main difficulty lies in organizing the work and controlling the results.<br/><br/>Building such agents is not something I encourage, but you can test <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub API</a>.</p></div></details><p>A total of about 140 volunteers participated in the study, 89 of whom fully evaluated their dossiers. 76% highly rated the accuracy of the information found, with an average rating of 8.2 out of 10. And 80% of participants discovered at least one fact that, in their own words, they did not expect to see in such a report. On average, each found 11 unexpected facts.</p><p>What is an unexpected fact? For example, infidelity. The agent correlated dates and found evidence of overlapping romantic relationships. In another case, it reconstructed a home address from a family email domain and OpenStreetMap data. In one instance, the system traced a leaked phone number to other leads, ultimately finding information about a missing relative. In one case, the agent discovered a hidden connection to a relative who held a high military position.</p><p>Very inconspicuous data was also used for the search. For example, the timezone in Git commits helped determine a person's location and their movement history. Photo metadata, old usernames, third-party platform APIs – all of these became additional sources of information.</p><h3>"Profiling a Person" Became Cheaper</h3><p>Researchers directly compared the agent to private investigators. Three professionals with an average rate of $72 per hour participated in the experiment. The specialists had only four hours for the investigation. They could use familiar paid services and AI tools but did not have access to the research agent. They were also forbidden from making calls, writing to people, or using offline sources. Essentially, they were deprived of their main advantages over AI. Moreover, a fixed list of questions is more convenient for neural networks. </p><p>As a result, the investigators correctly answered approximately 55% of the 88 questions about seven volunteers. The work cost an average of $284. The agent achieved the same result for $16. With a budget limit of $100, it answered 78% of the questions correctly, spending an average of about $70. The difference is almost 18 times. We are not writing off the detective profession, but for searching for information on the internet, it is already quite competitive and costs much less.</p><h2>AI Also Makes Mistakes</h2><p>Researchers separately checked 20 dossiers. About 3% of the statements turned out to be incorrect, and approximately another 2% were debatable or partially correct.</p><p>13% of the analyzed incorrect statements could have caused serious harm if they were accepted as truth. In a detailed report with photos, links, and confident wording, a false conclusion can easily be mistaken for an established fact.</p><p>In one dossier, the agent was intentionally fed false information on public profiles. It recognized some of the fabricated data as contradictory, while other parts were partially included in the dossier.</p><h2>What to Do With Your Digital Footprint</h2><p>It's unlikely you can completely disappear from the internet, but let's go over some basic advice. The authors recommend closing social media profiles, disabling account search by phone number and email, deleting old publications, and removing unused accounts. You should also check what data aggregator services store about you and send deletion requests.</p><p>Developers should pay attention to public repositories and file metadata. Commit history, old usernames, EXIF data from photos, and even commented-out text in source code can reveal additional information.</p><p>For a detailed investigation, you no longer need a large budget, a team of specialists, or special authorization. An AI agent can compile a dossier on a person from what is already publicly available. Previously, to learn things about a person that they don't want to reveal, there had to be a good reason. Now, a frighteningly small amount is enough – curiosity and $100.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

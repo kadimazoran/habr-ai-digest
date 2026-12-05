@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grow, Don&#x27;t Fine-tune: How We Scaled the YuE2 Song Model from 3.6 to 4.6 Billion Parameters on Three RTX 3090s</title>
+  <meta name="description" content="YuE2-3B from the m-a-p team is an open-source text-to-song model. It takes a style prompt and lyrics with section markup as input, and outputs a complete song with vocals and accompaniment, up to eight minutes long. Instead of fine-tuning, we scaled it in depth: each of its two towers grew from 28 t">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Grow, Don&#x27;t Fine-tune: How We Scaled the YuE2 Song Model from 3.6 to 4.6 Billion Parameters on Three RTX 3090s</h1>
+    <p>YuE2-3B from the m-a-p team is an open-source text-to-song model. It takes a style prompt and lyrics with section markup as input, and outputs a complete song with vocals and accompaniment, up to eight minutes long. Instead of fine-tuning, we scaled it in depth: each of its two towers grew from 28 to 38 layers, and its 3.63 billion parameters to 4.64 billion. The new layers were initialized as silent copies of their neighbors, so before the first training step, the grown model sang byte-for-byte identically to the original. Training lasted twenty days, from November 11th to 30th, 2026, on three RTX 3090s in a home studio. Below, we detail the method, identity verification, training phases, what broke along the way, quantization losses for Q8_0 and Q6_K, why stock ComfyUI silently cuts such models down to 28 layers, and how to run it. Weights are open: YuE2-RS-FTW-4.6B on Hugging Face, licensed under CC BY-NC-SA 4.0. This is v1, an Early Preview; updated weights will be released in v2. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116336/?utm_campaign=1116336&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 05 Dec 2026 15:30:31 GMT
+    </p>
+  </header>
+  <main>
+<div><p>YuE2-3B from the m-a-p team is an open-source text-to-song model. It takes a style prompt and lyrics with section markup as input, and outputs a complete song with vocals and accompaniment, up to eight minutes long. Instead of fine-tuning, we scaled it in depth: each of its two towers grew from 28 to 38 layers, and its 3.63 billion parameters to 4.64 billion. The new layers were initialized as silent copies of their neighbors, so before the first training step, the grown model sang byte-for-byte identically to the original. Training lasted twenty days, from November 11th to 30th, 2026, on three RTX 3090s in a home studio.</p><p>Below, we detail the method, identity verification, training phases, what broke along the way, quantization losses for Q8_0 and Q6_K, why stock ComfyUI silently cuts such models down to 28 layers, and how to run it. Weights are open: YuE2-RS-FTW-4.6B on Hugging Face, licensed under CC BY-NC-SA 4.0. This is v1, an Early Preview: updated weights will be released in v2.</p><h3>In Brief</h3><ul><li><p>Ten new layers were inserted into each tower—copies of neighbors with zeroed output projections. Identity with the original model at step 0 was verified on weights, in the trainer, and in the C++ engine.</p></li><li><p>The 28 original layers of the score tower, embeddings, and output head are bit-for-bit from m-a-p. The original layers of the audio tower were only gently polished in the final phase.</p></li><li><p>Training: three RTX 3090s with 24 GB each, AdamW in float32 on host RAM; no more than 1,391 GPU-hours including dead ends.</p></li><li><p>Q8_0 is indistinguishable from BF16 by all our metrics (perplexity +0.001%), Q6_K is a hair behind (+0.08%). We don't go below Q6_K.</p></li><li><p>Running: Ruach Studio (version 2.1.0 with this model by default releases this week), command line (yue2.cpp, GGUF), ComfyUI with a 17-line patch.</p></li></ul><h3>The Task</h3><p>YuE2 is structured as two towers on shared layer indices:</p><ul><li><p><strong>The score tower</strong> (AR, autoregressive) first writes a score in ABC notation—key, time signature, tempo, sections, melody, chords—then semantic musical tokens, 25 per second;</p></li><li><p><strong>The audio tower</strong> (NAR) turns these into acoustic latents using flow matching, and its layer <em>k</em> looks at the keys and values of the score tower's layer <em>k</em>. A VAE decodes the latents into stereo 48 kHz audio.</p></li></ul><p>Before this, we released fine-tuned versions of the same model—LoRAs merged into the original 3B. Fine-tuning has a known drawback: it modifies the same weights that already know how to generate music. When your data is a small fraction of the base model's training data, the model adopts your style and loses some of its breadth: it learns one thing and forgets another.</p><p>The alternative is to add new capacity and train it primarily, keeping the base intact, and then polish gently with metrics that show how far the polishing has taken the model.</p><h3>Method: Growing with Blocks in Depth</h3><p><strong>Why depth.</strong> Scaling in width changes the shape of every existing matrix and breaks identity at step 0. Mixture of Experts adds routing that the base model hasn't learned. Block expansion (LLaMA Pro, Wu et al., 2024, arXiv:2401.02415) inserts entire layers between existing ones.</p><p><strong>Why identity is free.</strong> A layer with pre-norm and residual connection computes</p><pre><code>h ← h + W_o · Attn(Norm(h)) 
+ h ← h + W_down · MLP(Norm(h))</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

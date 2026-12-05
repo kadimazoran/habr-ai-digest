@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy or Write Ourselves: How AI Changed Our Subscription List in GPTunneL</title>
+  <meta name="description" content="We canceled subscriptions for Zoom, Altcraft, and several other services, totaling about 250,000 rubles per month. It all started when my partner Ilya tasked AI agents with writing a messenger for our team and warned that he was going on vacation. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Buy or Write Ourselves: How AI Changed Our Subscription List in GPTunneL</h1>
+    <p>We canceled subscriptions for Zoom, Altcraft, and several other services, totaling about 250,000 rubles per month. It all started when my partner Ilya tasked AI agents with writing a messenger for our team and warned that he was going on vacation. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/gptunnel/articles/1116316/?utm_campaign=1116316&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 05 Dec 2026 13:50:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>Kliment Vikulov, co-founder of </em><a href="https://www.gptunnel.ru/ru"><em>GPTunneL</em></a></p><p>There are 57 of us at GPTunneL. Most of our people are in development and product. About half of the team comes to the office several times a week; the rest work fully remotely. And we all used Discord, even the guys in the next offices. If you want to discuss something, you join your colleagues in a voice room.</p><p>We used Zoom for calls with external partners and generally anyone outside our team. We paid for subscriptions for everyone who held such meetings regularly. After all, it's awkward to ask a partner to reconnect in the middle of a conversation because we, an IT company, have run out of free 40 minutes.</p><p>I liked the implementation of rooms in Discord, but the recording of conversations was missing. A day after a call, you no longer remember if we promised to finish by Friday or just said we would start looking at the task and give an estimate. Here, you'd want to open the transcript and check. And if someone immediately took on a task during the meeting, you'd want to send it to the tracker right away, with a full description of what to do.</p><p>In September 2026, we started writing our own messenger — Calab. AI agents wrote the code for us. Following the messenger, we created a tool for mailings, although we were doing fine with mailings. We were paying for Altcraft, and the emails were going out.</p><figure><img alt="One of the first test calls in Calab. Owner and Bob are both AI agents, one is a developer, the second is a tester. Owner is screen sharing." loading="lazy" src="https://habrastorage.org/r/w1560/extt/80/a8/58/80a858a7233874b471cbcdd92df9a76c.png" title="One of the first test calls in Calab. Owner and Bob are both AI agents, one is a developer, the second is a tester. Owner is screen sharing."/><div><figcaption><em>One of the first test calls in Calab. Owner and Bob are both AI agents, one is a developer, the second is a tester. Owner is screen sharing.</em></figcaption></div></figure><h3>“Development can take a year or more!”</h3><p>So my partner Ilya Trikoz wrote in the first prompt for Claude Code. Then he explained how voice rooms and screen sharing should work and asked to deal with the echo. In the end, he announced that he was going on vacation and told us not to bother him.</p><figure><img alt="In the first prompt, the name still has an extra 'a' at the end - Calaba." loading="lazy" src="https://habrastorage.org/r/w1560/extt/46/67/d0/4667d0d608ec57c4a02156ffcd942554.png" title="In the first prompt, the name still has an extra 'a' at the end - Calaba."/><div><figcaption><em>In the first prompt, the name still has an extra 'a' at the end - Calaba.</em></figcaption></div></figure><p>We have been working with agents since 2025. This time, Claude distributed tasks to them himself. An hour and a half after the first prompt, we could already make a call and share the screen on the staging environment. Later, Ilya sent a screenshot — Claude had nine "employees" by then.</p><figure><img alt="At the bottom of the list is the third code check for the desktop application." loading="lazy" src="https://habrastorage.org/r/w1560/extt/14/2f/fc/142ffc8ac4b5f758636ecc352be5f264.png" title="At the bottom of the list is the third code check for the desktop application."/><div><figcaption><em>At the bottom of the list is the third code check for the desktop application.</em></figcaption></div></figure><p>The agent spent more than four hours on the interface. It looked fine in the emulator. Then Ilya opened Calab on his iPhone, and the buttons were overlapping.</p><p>Within our company, we call this development approach <strong>supercoding</strong> (apparently, the guys were inspired by the new American trend of renaming AI to AI/SI). Agents write code, and a senior-level technical specialist is responsible for what we release. They think through the architecture, can dive into the code themselves, and check the changes. While assembling the first version, Ilya sent the agents about ninety messages. He had a good rest.</p><p>The first release came out within 24 hours. We spent a few more weeks refining Calab. Take guest links, for example. I send a partner an invitation to a call and want to be sure that they won't see our internal task board through the same link. We check this with a separate test. In total, Calab passed 700 security tests for us. <a href="https://github.com/itrcz/calab/blob/main/TESTING.md">Examples of checks on GitHub</a></p><p>Now the whole team uses Calab. Regular partners have their own rooms, and before a meeting, I can open the transcript of the previous conversation and see what we promised by Friday. By the way, we have released the source code of Calab on GitHub under the BSL 1.1 license — <a href="https://github.com/itrcz/calab">Calab Code on GitHub</a></p><figure><img alt="Room for a one-time meeting. The partner will join via a link without registration, and the room will close automatically after an hour." loading="lazy" src="https://habrastorage.org/r/w1560/extt/09/f9/2f/09f92f0abe67983cc12cd2606eac00da.png" title="Room for a one-time meeting. The partner will join via a link without registration, and the room will close automatically after an hour."/><div><figcaption>Room for a one-time meeting. The partner will join via a link without registration, and the room will close automatically after an hour.</figcaption></div></figure><h3>Why Do We Need Our Own Mailings?</h3><p>The Zoom issue resolved itself. Partners started coming to us in Calab, and the subscription was no longer needed. But we still opened Altcraft for every mailing. To understand if it made sense to write our own, we listed everything we do in the service while preparing and sending an email.</p><p>Based on this list, our product manager, along with an agent, assembled a tool for the team. Colleagues started sending emails through it, and we canceled our Altcraft subscription. Now, if a mailing doesn't go out, our product manager has to deal with it.</p><p>In total, as of now, we have replaced about five paid services. We were spending approximately <strong>250,000 rubles per month</strong> on subscriptions. I won't say how much we've saved (or if we've saved anything at all) yet. For that, we need to calculate the cost of development, servers, and support.</p><figure><img alt="Slide from my November presentation at AI Conference, data is current as of the presentation - November 26. On the right is how much we paid for the subscriptions we canceled." loading="lazy" src="https://habrastorage.org/r/w1560/extt/4a/28/35/4a2835079fff5001c491335a42977d91.png" title="Slide from my November presentation at AI Conference, data is current as of the presentation - November 26. On the right is how much we paid for the subscriptions we canceled."/><div><figcaption><em>Slide from my November presentation at AI Conference, data is current as of the presentation - November 26. On the right is how much we paid for the subscriptions we canceled. </em></figcaption></div></figure><p>I decided to write this article, by the way, after speaking at the AI Conference. For several hours afterward, people approached me and told me which services they were trying to replace. I told them about our mailings from the stage, and they told me about "Bitrix" in return. Some even aimed for 1C. I thought we were the ones who got carried away with our messenger)</p><p>I would love to meet with those who tackled 1C in a year. What did they manage to replace in the end? What do they still use? Or maybe they've returned to subscriptions and now say it was easier to renew them for that money?</p><p>Until this year, everything was simple with Altcraft. Emails go out, the service is fine — we renew. But this time, the product manager tried to build exactly what our guys needed for mailings. And what I like about it is that if tomorrow we need to change something for a single mailing, we can do it ourselves.</p><p>By the way, regarding global practices, for example, at Harmonic, Salesforce, Gong, and Slack remained in place. The team connected their own applications to them. But they parted with one service that cost $20,000 per year. According to Harmonic's automation lead, he managed to build a replacement in Retool faster than he could get a response from support. <a href="https://retool.com/newsroom/build-vs-buy-report-2026">Harmonic's story from Retool</a></p><p>And sometimes it doesn't even get to the subscription stage. In a 2026 McKinsey survey, 32% of participants said their companies had already refused to purchase software or a separate feature because they could write what they needed themselves using AI agents. <a href="https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai">McKinsey Study</a></p><h3>We Are Also on Someone's Subscription List</h3><p>If Altcraft had called a week before we canceled the subscription and asked if everything was satisfactory, I would have honestly answered yes. That's what struck me as a founder.</p><p>Suppose our client's support works with us — chats with clients through our <a href="https://chatdeck.ru/">ChatDeck</a>, with an agent using GPTunneL models via API and our RAG under the hood. At some point, the developer takes one type of request and writes their own handler for it. They might keep our API, or they might try to access the model directly, or even switch to their own open-source model. The team is still satisfied with everything else.</p><p>Suppose it turned out to be more convenient with their own model. I'll later see that the number of requests has decreased and the first thing I'll ask is who the client switched to. But they didn't switch anywhere. Their support is still in our chat. They are just handling the other tasks themselves now.</p><p>Companies wrote their own solutions even before AI. What has changed, I see from our mailings. Our product manager, with the agents, assembled a tool that they now use themselves. By the time Altcraft's renewal came up, emails were already going out through our service.</p><p>This, in my opinion, is something all SaaS creators should think about. We haven't even calculated the cost of writing a second Altcraft. We only needed a few features that we can now modify to our needs, even for a single mailing. And the next time I'm considering who our clients compare us to, I would add another option to the list of GPTunneL competitors — "let's try it ourselves." We already know how quickly such a conversation can end with a working solution.</p><p>I most often write about how we create our products and the life of our company in <a href="https://t.me/kliment_vikulov">my Telegram channel</a>. </p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

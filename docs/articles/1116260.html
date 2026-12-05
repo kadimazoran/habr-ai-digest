@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud model plans, local Qwen writes: 91% fewer cloud tokens and better tested code</title>
+  <meta name="description" content="I gave two OMP sessions the same app development request. In one, GPT-6 Luna did everything itself. In the other, a strong cloud Luna planned and coordinated, while a local Qwen on GPU wrote the backend and frontend. I wanted to test if a local model could handle not just tests, but a significant pa">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cloud model plans, local Qwen writes: 91% fewer cloud tokens and better tested code</h1>
+    <p>I gave two OMP sessions the same app development request. In one, GPT-6 Luna did everything itself. In the other, a strong cloud Luna planned and coordinated, while a local Qwen on GPU wrote the backend and frontend. I wanted to test if a local model could handle not just tests, but a significant part of the implementation. In this setup, Qwen became the workhorse for tasks laid out by the cloud model. The hybrid approach reduced cloud tokens by 91% and produced more structured, better-tested code. The final response took 39 minutes instead of 18, about 2.1 times longer. This is from two separate runs, not a statistical benchmark. The result shows a practical trade-off: the local model handles a large volume of coding work, while the cloud model helps achieve a quality result. I sent both sessions literally the same task: Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116260/?utm_campaign=1116260&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 05 Dec 2026 11:23:02 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I gave two OMP sessions the same app development request. In one, GPT-6 Luna did everything itself. In the other, a strong cloud Luna planned and coordinated, while a local Qwen on GPU wrote the backend and frontend. I wanted to test if a local model could handle not just tests, but a significant part of the implementation. In this setup, Qwen became the workhorse for tasks laid out by the cloud model. The hybrid approach reduced cloud tokens by 91% and produced more structured, better-tested code. The final response took 39 minutes instead of 18, about 2.1 times longer. This is from two separate runs, not a statistical benchmark. The result shows a practical trade-off: the local model handles a large volume of coding work, while the cloud model helps achieve a quality result.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/df/80/e2/df80e2cd219b316d45d8ccc565563dae.png"/></figure><p>I sent both sessions literally the same task:</p><blockquote><p>I need a task manager built. The web application should use Angular and Material, with a Rust backend and an SQLite database. It must include a login form and a task list, with functionality to add, delete, and edit tasks, as well as mark them as completed.</p></blockquote><p>The prompt didn't include a data schema design, security requirements, field constraints, or a testing plan. The agents had to choose implementation details themselves.</p><div><div><table><tbody><tr><th><p></p></th><th><p>Hybrid Session</p></th><th><p>Cloud-only</p></th></tr><tr><td><p>Orchestrator</p></td><td><p>GPT-6 Luna, reasoning max</p></td><td><p>GPT-6 Luna, reasoning max</p></td></tr><tr><td><p>Executors</p></td><td><p>Qwen4-35B-A3B-130K in Strata, reasoning high</p></td><td><p>GPT-6 Luna in the same main session</p></td></tr><tr><td><p>Splitting</p></td><td><p>Separate agent for Rust backend, then for Angular frontend</p></td><td><p>One agent handles the entire project</p></td></tr><tr><td><p>Local Model</p></td><td><p>Used</p></td><td><p>Not used</p></td></tr></tbody></table></div></div><p>In the hybrid approach, local agents worked sequentially: first RustBackend, then AngularFrontend. The cloud orchestrator broke down the work into parts, assigned tasks and API contracts to the executors, and then verified the overall result. The cloud model was responsible for the overall plan and integration; the local model executed specific, large subtasks.</p><p>I'm comparing the usage of GPT-6 Luna separately from Qwen. Otherwise, one column would show paid cloud tokens, and the other, local computations as well.</p><div><div><table><tbody><tr><th><p>Metric</p></th><th><p>Hybrid</p></th><th><p>Cloud-only</p></th></tr><tr><td><p>Time to final response</p></td><td><p>39:23</p></td><td><p>18:27</p></td></tr><tr><td><p>GPT-6 Luna tokens (including cache)</p></td><td><p>300,763</p></td><td><p>3,524,338</p></td></tr><tr><td><p>GPT-6 Luna input + output (without cache)</p></td><td><p>77,147</p></td><td><p>185,842</p></td></tr><tr><td><p>Cloud output</p></td><td><p>5,858</p></td><td><p>45,514</p></td></tr><tr><td><p>Estimated cost of GPT-6 Luna at standard API rates</p></td><td><p>$0.0123</p></td><td><p>$0.0702</p></td></tr></tbody></table></div></div><p>In the hybrid setup, GPT-6 Luna used 3.22 million fewer tokens with cache, a reduction of 91.47%. If we consider only non-cached input and output, the difference is 108,695 tokens, or 58.49%. Cloud output decreased by 87.13%. Calculating based on standard GPT-6 Luna API rates gives a cost saving of about $0.058 for this task, or 82.48%. This is an estimate of API call costs, not ChatGPT Plus limit usage. I did not measure electricity or GPU depreciation. The cost difference for a single task is small. If such tasks were repeated hundreds of times, the savings would be more noticeable. However, if the work is urgent, an extra 21 minutes per task might be more critical than a few cents.</p><p>Both versions implemented the minimum requirements: login, task list, creation, editing, deletion, and marking as complete. Cloud-only additionally added priorities, deadlines, search, and filters. It also maintains sessions between server restarts. The local Qwen didn't just generate tests; it wrote functional code for the Rust backend and Angular frontend. However, it didn't have to devise the entire application architecture, maintain boundaries between modules, or integrate the results. That role was filled by the more capable cloud Luna: it broke down the work, assigned subtasks, agreed on the API contract, and verified integration. In this experiment, the local model was the workhorse, and the cloud model was the planner and coordinator. The hybrid version excelled in structure and testing. The backend was divided into modules, and the frontend into services, guards, interceptors, pages, and components. It recorded 25 unit and 12 API integration tests for the backend, and for Angular, 32 tests across six files. It also included checks for formatting, clippy, production build, and integration smoke tests. In the cloud-only version, the backend was mostly in a single file, and the interface in a large component. The logs recorded one backend lifecycle test and a production build; frontend unit tests were either not run or not logged. This doesn't mean the application doesn't work. It means the hybrid version has more assurances that individual scenarios won't break after the next change.</p><p>In a static evaluation of the final files across six criteria, from requirement fulfillment and structure to testability and interface, the hybrid received 4.4 out of 5, and cloud-only, 3.8. This is my expert assessment of the entire setup, not an automated quality metric. A single run cannot isolate the contribution of Luna's planning from the local Qwen's contribution and the integration process. Therefore, "better code" here means specific things: clearer separation of responsibilities, more thorough boundary checks, and broader test coverage. The cloud-only version has an advantage in additional features and persistent sessions. I did not re-run the tests; I compared the final files and the checks logged by the sessions themselves. Token generation speed is only part of the coding agent's time. Reasoning, context handling, file access count, and running checks are also important. In the hybrid session, the local Qwen logged 97,624 reasoning tokens. The total active time for its inference requests was about 31 minutes. Two agents worked sequentially, and the context approached 95,000 tokens for each. Context compression was required for each; these operations together took about 107 seconds. The hybrid version made 386 tool calls during the session, while cloud-only made 85. Some calls resulted in errors and required retries or corrections. The hybrid had 18 erroneous tool calls, and cloud-only had 6. The number itself doesn't indicate that each erroneous call was useless, but it well illustrates how many additional cycles are introduced by splitting the work and subsequent integration. As a result, it wasn't so much the code generation that was slower, but the entire process: two large local stages, contract transfer, error analysis, and project re-verification.</p><p>In the initial Session Info, the hybrid session showed 15.29 million tokens versus 3.44 million for cloud-only. At first glance, it seems the hybrid consumed more tokens. However, the aggregate includes requests from local Qwen agents and cached tokens. The full logs show 15.68 million tokens for the hybrid and 3.52 million for cloud-only. Of the hybrid total, about 15.38 million are attributed to local Qwen, and only 300,763 to GPT-6 Luna. Local tokens are not billed as API tokens, although the computations still consume electricity and GPU resources. Therefore, to answer "how much did the cloud part cost?", one needs to look at each model's usage separately. A single aggregate counter mixes different things here: local and cloud inference, cache reads, and regular input/output.</p><p>Incidentally, I found a separate measurement of Qwen4-35B-A3B in Q4 on an RTX 4070 Ti SUPER with 16GB VRAM and 96GB RAM. In Ubuntu, using Strata 0.2.26, with UD-Q4_K_M and MTP depth 3, the measurement author achieved 156–179 tokens/s generation on two short Python tasks. Considering the entire prompt, it resulted in 140–142 tokens/s. For a reasoning task, 114 and 77 tokens/s were indicated, respectively. On my Windows machine, using Strata with the same parameters, I got about 100 tokens/s inference and a 130K context. I have only one graphics card, which simultaneously serves the system; there's no integrated graphics. This might affect speed, but I haven't conducted a controlled comparison between Ubuntu and Windows, so attributing the entire difference to the operating system would be incorrect. The local model is now suitable not only for generating tests; in this experiment, it wrote complete parts of the application. Even 100 tokens/s doesn't guarantee a fast result. An agent might spend a long time reasoning, re-reading files, running checks, and compressing context. For development, not only generation speed is important, but also how many such cycles are needed to reach a working and verified result.</p><p>If I want a verifiable, modular foundation and can wait, the hybrid approach seems beneficial: local agents handle a significant portion of the reasoning and implementation, and the cloud orchestrator consumes fewer tokens. If I need to get an answer as quickly as possible, cloud-only finished about twice as fast in this run. The hybrid approach has room for acceleration: pre-defining the API contract, running independent parts in parallel, limiting repeated reading of large files, and not setting reasoning to maximum for every minor change. This doesn't negate its main trade-off: cloud savings and more thorough testing come at the cost of local inference and orchestration time. For me, the result is this: a local GPU helps produce more cleanly separated and verified code, significantly reducing cloud consumption. In this task, it nearly doubled the time to result. If you were choosing for your daily development, what would be more important: finishing faster, or spending fewer cloud tokens and testing the code more thoroughly?</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

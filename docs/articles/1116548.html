@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Make an AI Agent Remember a 32,000-Node Architecture: Local Air-Gapped GraphRAG Without Cloud Tokens</title>
+  <meta name="description" content="Why do vector RAG and giant instructions break after 10,000+ entities in a codebase? We analyze EvoNova Labs&#x27; local four-layer Air-Gapped GraphRAG pipeline with 32,654 AST nodes: bidirectional project rule injection, stdlib noise cluster cleaning, Buckingham&#x27;s Pi theorem, and Pearl&#x27;s ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to Make an AI Agent Remember a 32,000-Node Architecture: Local Air-Gapped GraphRAG Without Cloud Tokens</h1>
+    <p>Why do vector RAG and giant instructions break after 10,000+ entities in a codebase? We analyze EvoNova Labs&#x27; local four-layer Air-Gapped GraphRAG pipeline with 32,654 AST nodes: bidirectional project rule injection, stdlib noise cluster cleaning, Buckingham&#x27;s Pi theorem, and Pearl&#x27;s do-calculus in 2.50 seconds without a single cloud token. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116548/?utm_campaign=1116548&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 12:30:28 GMT
+    </p>
+  </header>
+  <main>
+<div><p>When teams transition AI assistants for development from generating individual functions to autonomously working on a large codebase, virtually every engineer hits the same invisible wall. While a project has twenty files, a brief instruction in the root describing conventions is enough, and the language model obediently follows it. But as soon as the repository grows beyond ten thousand characters, functions, and inter-module dependencies, the agent's memory begins to fragment before your eyes. The model continues to write syntactically flawless code, but forgets critical architecture invariants, quietly breaks adjacent circuits, and introduces duplicate abstractions where a proven system module already exists.</p><p>Attempts to solve this problem by simply increasing the context window or connecting a classic vector RAG only provide a temporary illusion of control. During semantic search over text chunks, embeddings find lexically similar fragments well, but remain blind to call topology, causal constraints, and project prohibitions. Furthermore, in industrial development and DeepTech research, not every codebase can be indexed via external cloud APIs: sending proprietary logic or closed research repositories outside violates security perimeter policies.</p><p>At the engineering laboratory <strong>EvoNova Labs</strong>, we encountered this barrier with our own monorepository system, which has surpassed the thirty-two thousand node mark. When the number of interconnected modules and rules exceeded the threshold for comfortable retention in a flat context, we needed a deterministic mechanism for structural navigation capable of operating without sending code to external servers. In this article, we will detail why ordinary vector search and raw AST graphs degrade at large scales, and also present the architecture of a four-layer local <strong>Air-Gapped GraphRAG</strong> pipeline that, without a single cloud token, enriches the code graph with project rules, cleans clusters of standard library noise, and links them to causal analysis in 2.50 seconds.</p><h3>Why Raw AST Graphs and Vector RAG Go Blind on Large Repositories</h3><p>The traditional approach to corporate memory for LLM agents relies on two extremes: either a massive set of rules (a conditional <code>AGENTS.md</code> of tens of kilobytes) is loaded into the system prompt, or repository fragments are cut into text blocks and stored in a vector database. The first mechanism rapidly loses due to the phenomenon of attention degradation in the middle of a long context (<em>lost in the middle</em>): when the agent switches to deep debugging, a rule from the middle of a multi-page specification loses weight and is ignored. The second mechanism suffers from structural myopia, as the cosine similarity of vectors measures the closeness of wording, not the actual dependency graph. If a boundary check function is in one module, its call is in another, and the formal constraint for which it was written is in a text requirements document, vector search will almost never assemble this triad into a single context window.</p><p>A logical step forward is to build a structural graph of abstract syntax trees (ASTs), where nodes are classes, functions, and modules, and edges are imports and calls. However, when applying community detection algorithms like Louvain or Leiden to a real Python project with tens of thousands of entities, an unexpected effect occurs, which we call <strong>standard library hub graph capture</strong>. Universal system modules like <code>os</code>, <code>sys</code>, <code>re</code>, <code>json</code>, <code>logging</code>, and <code>pathlib</code> are imported in almost every second file of the project. For the clustering algorithm, such nodes have a colossal degree of connectivity, turning into gravitational centers that pull unrelated domain subsystems into giant meaningless clusters labeled "<code>os</code> community" or "<code>re</code> cluster".</p><p>The second problem with a pure AST graph is its semantic neutrality with respect to engineering prohibitions and past failures. A syntactic parser sees that an execution module calls a rounding utility or a formula parser, but does not understand *why* this particular sequence is mandatory and what critical error occurred six months ago when it was violated. Without an explicit layer of architectural rules and causal relationships, the agent perceives a critical safety barrier as optional boilerplate code that can be simplified or bypassed during refactoring. It is at the intersection of these two problems that the need for a deterministic overlay on raw AST arises — the <strong>System 2</strong> pipeline, the necessity of which for reliable autonomous AI we previously discussed in analyses of <a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

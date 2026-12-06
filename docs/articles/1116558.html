@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Autonomy of Programming Agents. Part 3: Closed Code and Implementation</title>
+  <meta name="description" content="This is part 3 of 4. In the spring of 2023, according to press reports, Samsung engineers inserted fragments of closed-source code into ChatGPT to find a bug. The company soon restricted employees&#x27; use of generative AI. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>On the Autonomy of Programming Agents. Part 3: Closed Code and Implementation</h1>
+    <p>This is part 3 of 4. In the spring of 2023, according to press reports, Samsung engineers inserted fragments of closed-source code into ChatGPT to find a bug. The company soon restricted employees&#x27; use of generative AI. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116558/?utm_campaign=1116558&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 13:07:57 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>This is part 3 of 4.</em></p><p><em>Terms like 'commit', 'diff', and 'CI' are explained in the glossary in the first part.</em></p><h3>Working with Closed Code</h3><p>In the spring of 2023, according to press reports, Samsung engineers inserted fragments of closed-source code into ChatGPT to find a bug. The company soon restricted employees' use of generative AI. [1]</p><p>In one interview, a developer from a custom development company mentioned that they cannot transfer client source code to external models. The discussion about anonymization turned out to be interesting: one can remove the organization's name and internal addresses, but what to do if the commercial value lies in the implementation itself? [2]</p><p>Let's take an insurance rate calculation system. We can replace all mentions of the insurance company, rename variables, and remove comments. The calculation algorithm itself won't change. If it's protected by contract, the work done doesn't solve the main problem. You can cross out the restaurant's name from a recipe, but if the secret is in the recipe itself, it changes nothing.</p><p>Therefore, I would differentiate these situations. For an allowed file, known identifiers can be replaced while preserving useful text. However, if the file's content cannot be transferred to the recipient, the submission should be stopped regardless of the cleaning result.</p><blockquote><p><strong>Rule 7.</strong> When anonymizing code, it's not enough to consider only personal data: implementation specifics can reveal company structure, and the algorithm itself can be a trade secret regardless of whether its owner has been identified.</p></blockquote><h3>What Exactly to Send</h3><p>Mechanics are given car keys, not apartment keys. I would start with logs from a single integration. If the cleaned log allows the model to understand typical failures, there's no need to expand access to source code. If there's not enough information, the next data source can be agreed upon separately.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/15/4d/20/154d20c3e449c26d2c67ec9bc7497d19.png"/></figure><p><em>Fig. 3. Two data sources, one intended recipient. A hypothetical example.</em></p><pre><code>"sources": {<br/>  "incident-logs": "allow",<br/>  "pricing-module": "local_only",<br/>  "contracts": "block"<br/>}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><em>Policy example: each data source is assigned an action, unknown sources are blocked.</em></p><p>If an employee can open a private chat and send source code directly, this mechanism won't stop them. Corporate environment restrictions are needed here. Logo recognition on images also hasn't been tested yet.</p><blockquote><p><strong>Rule 8.</strong> Models should be given the narrowest set of data sufficient for the task.</p></blockquote><h3>First Day on the Project</h3><p>In January 2017, a GitLab engineer accidentally deleted production database data. It turned out that none of the five backup methods worked correctly: they hadn't been tested with actual recovery. [3]</p><p>I don't see much point in introducing all checks at once. If a team constantly gets PRs back with failing tests, it's worth starting with a check upon agent completion and a check in CI. If the main problem is the transfer of closed data, the first experiment should be a controlled route to the model.</p><p>After enabling the check upon agent completion (Claude Code and Codex have a Stop hook for this), I would deliberately trigger a failed test and ensure the agent receives the reason for failure: a green run doesn't prove that feedback is working.</p><blockquote><p><strong>Rule 9.</strong> The check must be tested with a deliberately bad case: system silence doesn't prove it's working.</p></blockquote><h3>From Observation to Action</h3><p>In a team project, I would first enable the CI check in observation mode. After a few regular PRs, you can notice what exactly hinders the work: sometimes it's an overly broad set of protected files, sometimes an unstable test, sometimes a false secret detection. Making all rules mandatory before such familiarization with the project is not advisable. A new traffic camera is also initially turned on in test mode, without fines.</p><p>When the team understands the reasons for triggers, the mandatory status can be set in the target branch settings. Rules and CI must be protected, and exceptions agreed upon separately. The check upon agent completion remains local feedback, not a merge permission.</p><h3>When Not to Block</h3><p>Suppose a team lead suspects that agents are too careless with tests, but no one has specifically studied the change history. I would leave the CI check in observation mode for a while, keeping the existing mandatory checks. It might turn out that a significant portion of failures is due to an unstable environment, not the code.</p><p>There's another interesting application here. When changing a model or agent, you can temporarily enable additional observations without changing the usual acceptance rules. If the new tool systematically touches files that the previous one rarely accessed, it's worth looking at several such changes. Perhaps it simply solves the task differently; perhaps there's a gap in the project's instructions.</p><p>I wouldn't necessarily convert all observations into blocking rules. A migration change, for example, might be legitimate and necessary. If the team prefers to review such cases during code review, a warning would be more appropriate than an automatic ban. However, known mandatory security requirements should not be relaxed for the sake of an experiment.</p><p>In 1985–1987, the Therac-25 radiation therapy machine overdosed patients multiple times, by doses many times higher than prescribed; some of them died. In previous models, such an error was stopped by hardware interlocks, but in the Therac-25, it was removed, relying on software. [4]</p><blockquote><p><strong>Rule 10.</strong> Observation mode allows studying the consequences of a new rule before it starts delaying the team's work. Some checks are more useful as information sources for review.</p></blockquote><hr/><p><strong>Sources</strong></p><ol><li><p>Bloomberg, May 2, 2023: Samsung restricts generative AI for employees after code leak via ChatGPT.</p></li><li><p>Author's own observations, 2026: experiment with transferring a failed test to an agent and interviews with developers. Not published.</p></li><li><p>GitLab. Postmortem of database outage of January 31, 2017.</p></li><li><p>Leveson N., Turner C. An Investigation of the Therac-25 Accidents. IEEE Computer, 1993, 26(7).</p></li></ol><hr/><p><em>Series "On the Autonomy of Programming Agents": </em><a href="https://habr.com/ru/articles/1116550/"><em>Part 1</em></a><em> · </em><a href="https://habr.com/ru/articles/1116556/"><em>Part 2</em></a><em> · Part 3 (you are here) · </em><a href="https://habr.com/ru/articles/1116562/"><em>Part 4</em></a><em>.</em></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

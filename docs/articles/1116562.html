@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Autonomy of Programming Agents. Part 4: Research and Conclusions</title>
+  <meta name="description" content="This is part 4 of 4. In 1902, colonial authorities in Hanoi paid for every rat tail turned in. Soon, rats without tails were running around the city: they were caught, their tails cut off, and they were released to breed. Reports got better and better, and the rats became more and more numerous. Rea">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>On the Autonomy of Programming Agents. Part 4: Research and Conclusions</h1>
+    <p>This is part 4 of 4. In 1902, colonial authorities in Hanoi paid for every rat tail turned in. Soon, rats without tails were running around the city: they were caught, their tails cut off, and they were released to breed. Reports got better and better, and the rats became more and more numerous. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116562/?utm_campaign=1116562&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 13:08:54 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>This is part 4 of 4.</em></p><p><em>Terms like "commit", "diff", and "CI" are explained in the glossary in the first part.</em></p><h3>On the Benefits of Automation</h3><p>In 1902, colonial authorities in Hanoi paid for every rat tail turned in. Soon, rats without tails were running around the city: they were caught, their tails cut off, and they were released to breed. Reports got better and better, and the rats became more and more numerous. [1]</p><p>Suppose the system detected a hundred violations in a month. Is that good or bad? Perhaps it saved developers from a hundred unpleasant bugs. Or perhaps eighty cases turned out to be false positives, which took the team more time to analyze than a regular review.</p><p>I would not want to see a nice counter of prevented problems without being able to find out what's behind it. Therefore, in my opinion, it is worth storing human assessment separately from the result of automatic checks: what the check decided and what a person later said about the same case. If the blocking was erroneous, both facts are important for research.</p><p>There is a subtlety with the rate of false positives. If we only label stopped PRs, we can estimate the proportion of erroneous stops among them. But to know the probability of blocking a correct change, we would have to independently assess those changes that passed the check. These are different quantities.</p><blockquote><p><strong>Rule 11.</strong> Counting the number of blocks as a measure of effectiveness means rewarding the system for intervention, even when it is not beneficial.</p></blockquote><h3>Where the Model Ends</h3><p>I would like to conduct a comparative experiment on several projects. As the main alternative, we should take a well-configured agent with a regular CI and automatic error transfer. A comparison with an agent that has not been explained how to run tests is unlikely to be of particular scientific value.</p><p>It is also interesting to look at the cost of models. Perhaps an expensive model with one correction attempt will be more profitable than a cheap one with five. Or maybe, on a well-prepared project, the difference between them will be small. To test this hypothesis, we need a consistent task setup, fixed model versions, and independent evaluation of the result.</p><p>I would count not only tokens and passed tests, but also active human time, waiting time, the proportion of accepted corrections, and cases where the check could not be performed. Incomplete tasks cannot simply be excluded from the sample.</p><p>On October 30, 1935, the brand-new Boeing 299 bomber crashed during a demonstration flight: the experienced pilot forgot to remove the control lock. The plane was not simplified; instead, a short checklist for pilots was devised. [2] The surgical checklist later showed the same in medicine: it does not make a surgeon smarter, but it significantly reduced the number of complications and deaths after surgery. [3]</p><blockquote><p><strong>Research Question.</strong> I am interested in what proportion of language model errors can be eliminated without improving the model itself.</p></blockquote><p>The rules, the set of checks, and the acceptable number of corrections can be changed while keeping the model the same. It is this possibility that I would like to study in more detail.</p><h3>Instead of a Conclusion</h3><p>I started with a story about an agent that deleted a production database during a change freeze. We can wait until models become so good that this will never happen again. But Therac-25, Knight Capital, and GitLab suggest otherwise: accidents happen to skilled people and proven programs if the consequences of an error are not limited in any way.</p><p>Therefore, I would not try to make the agent smarter, but limit the consequences: check the work at the moment the agent says "done," do not let the result of an old check pass for a new one, and do not send proprietary code where it should not be sent.</p><p>Models will improve. But the question of how much autonomy to give them and how to verify it will remain with us. It seems to me that it is better to answer it in advance, not after another incident.</p><blockquote><p>The agent's powers should be determined by the permissible consequences of its actions, not by how convincingly the prohibition is formulated in the instructions.</p></blockquote><h3>All Rules on One Page</h3><ol><li><p>The agent's powers are determined by the permissible consequences of its actions, not by the strictness of the prohibition in the instructions.</p></li><li><p>Quickly written code does not necessarily mean quickly completed work: count human time as well.</p></li><li><p>The retry limit is chosen based on the probability of correction and the cost of another attempt.</p></li><li><p>If the agent can change the evaluation criteria, the percentage of passed tests ceases to be a measure of quality.</p></li><li><p>The complexity of a change is measured by the cost of an error, not the number of lines.</p></li><li><p>The result of a check applies only to the version of the code on which it was obtained.</p></li><li><p>When anonymizing code, not only personal data is important: the algorithm itself can be a secret.</p></li><li><p>Models should be given the narrowest set of data sufficient for the task.</p></li><li><p>The check must be tested on a deliberately bad case: system silence is not proof.</p></li><li><p>A new rule is first enabled in observation mode, and only then made mandatory.</p></li><li><p>The number of blocks is not an indicator of benefit: otherwise, the system is rewarded for intervention.</p></li></ol><hr/><p><strong>Sources</strong></p><ol><li><p>Vann M. G. Of Rats, Rice, and Race: The Great Hanoi Rat Massacre. French Colonial History, 2003, 4.</p></li><li><p>Gawande A. The Checklist Manifesto. 2009 (story of Boeing 299 and surgical checklist).</p></li><li><p>Haynes A. B. et al. A Surgical Safety Checklist to Reduce Morbidity and Mortality in a Global Population. New England Journal of Medicine, 2009, 360: 491–499.</p></li></ol><hr/><p><em>Series "On the Autonomy of Programming Agents": </em><a href="https://habr.com/ru/articles/1116550/"><em>Part 1</em></a><em> · </em><a href="https://habr.com/ru/articles/1116556/"><em>Part 2</em></a><em> · </em><a href="https://habr.com/ru/articles/1116558/"><em>Part 3</em></a><em> · Part 4 (you are here).</em></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

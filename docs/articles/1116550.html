@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Autonomy of Programming Agents. Part 1: Agent Rights and Feedback</title>
+  <meta name="description" content="This is part 1 of 4. Even if we assume that in a few years models will be able to program better than most developers, we will still have a lot of work to do organizing their activities. I am primarily interested in this part of AI development. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>On the Autonomy of Programming Agents. Part 1: Agent Rights and Feedback</h1>
+    <p>This is part 1 of 4. Even if we assume that in a few years models will be able to program better than most developers, we will still have a lot of work to do organizing their activities. I am primarily interested in this part of AI development. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116550/?utm_campaign=1116550&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 12:46:05 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>This is part 1 of 4.</em></p><h3>What this text is about</h3><p>Even if we assume that in a few years models will be able to program better than most developers, we will still have a lot of work to do organizing their activities. I am primarily interested in this part of AI development.</p><p>In July 2025, the story of an agent that deleted a project's production database, despite an announced ban on changes, gained publicity. [1] After such incidents, it is customary to discuss the quality of the model, although I would start from a different angle. Why was the development tool given such rights in the first place? If a qualified programmer were in the agent's place, the question would remain the same. A new accountant is not given the right to sign payments of any amount on their first day, no matter how well they understood the instructions.</p><p>We want to give the agent enough autonomy so as not to have to supervise every action. But sometimes we provide it in a rather primitive way: we give access to tools, write instructions, and hope that the model will use both correctly.</p><p>I am interested in a different organization of work. The existing agent remains in its place, and some project rules are executed by ordinary program code. Some system components do not require the presence of a model at all.</p><blockquote><p><strong>Rule 1.</strong> An agent's powers should be determined by the permissible consequences of its actions, not by how convincingly a prohibition is formulated in the instructions.</p></blockquote><h3>For those who don't code</h3><p>Several development terms are used in the text. Here's what they mean in a nutshell.</p><p><strong>Agent</strong> — A program based on a language model that reads and modifies project code on its own, as instructed by a human, for example, Claude Code or Codex.</p><p><strong>Test</strong> — A small program that checks another: it substitutes known data and compares the output with the expected result.</p><p><strong>Commit and SHA</strong> — A saved version of changes, like a numbered edition of a document. SHA is the unique number of this version.</p><p><strong>Diff</strong> — A list of differences between two versions: which lines were deleted and which were added.</p><p><strong>PR (pull request) and review</strong> — A proposal to merge changes into the main code. Before it's accepted, another developer reads the changes — this is the review.</p><p><strong>CI</strong> — A server that automatically runs tests and other checks for each change.</p><p><strong>Merge</strong> — Accepting changes into the main version of the code.</p><p><strong>Stop hook</strong> — A command that the agent's environment executes at the moment the agent is about to say "done".</p><h3>Working on mistakes</h3><p>At Toyota factories, an Andon cord is strung above the assembly line. Any worker who notices a defect can pull it and stop the line. It may seem wasteful from the outside, but fixing a part on the spot is cheaper than finding it later in a finished car. [2]</p><p>In one of our experiments, the agent was tasked with modifying the retry mechanism. It made a small error in the condition: the application made one extra request. Testing in GitHub revealed the problem, after which the script passed the name of the failed test to the same agent session. It changed one line, and the re-test passed. [3]</p><p>I like this example precisely because of its ordinariness. There are quite a few such minor issues in development. If a human has to detect each one and manually return it to the agent, we get a peculiar form of automation: the developer writes less code but starts maintaining the one who writes it.</p><p>It is convenient to run checks at the moment the agent is about to finish work: the agent's environment executes a project command, and if it fails, the agent receives the result while the task is still in its context. In the GitHub experiment, feedback was provided by a separate script, so this result should not be confused with checking via a local Stop hook.</p><blockquote><p><strong>Rule 2.</strong> When evaluating an agent's speed, it is important to consider the time a human spends re-immersing in the task. Quickly written code does not necessarily mean quickly completed work.</p></blockquote><h3>How many attempts are enough?</h3><p>We don't want to turn every agent work session into an endless battle with tests. An error in a loop condition and a misunderstood task statement are different things. In the first case, one more attempt might help; in the second, the agent risks spending half an hour correcting the consequences of its own misunderstanding. A navigator will quickly reroute after a missed turn, but if the wrong address is entered, no amount of rerouting will get you there.</p><p>Suppose we are working with a Python application where fast tests take twenty seconds, and the full suite takes eight minutes. For a check at the moment the agent finishes work, I would leave the fast tests, and for a check in CI before merging, the full suite. You can start with two consecutive locks and a one-minute timeout.</p><p>If tests sometimes take forty seconds, the buffer is still reasonable; if they regularly exceed a minute, you should first measure the duration and reconsider the command or timeout. Increasing the number of attempts makes sense only when late fixes are truly helpful.</p><h3>The cost of one more attempt</h3><p>In 1999, NASA lost the Mars Climate Orbiter spacecraft. One program issued engine impulses in US customary units, while another expected metric units. Each part worked correctly on its own; the error was in the agreement between them. [4]</p><p>In one project, the agent is more often assigned small fixes, in another, the development of new features. For the former, I would allow two or three attempts: if the error is well described by the test result, the model has something to latch onto. For the latter, I would return the task to a human much sooner. A test can indicate a contract violation, but it won't explain what contract should have been chosen in the first place.</p><p>It makes sense to check tasks that are usually performed without testing at the moment of completion: for example, when updating documentation, you can check the site build, and when changing configuration, run its validator. It is only important that the result of the command is actually related to the assigned work. Checking everything out of fear of missing something is quite expensive.</p><p>If two models are working on a project, I would first give them the same set of checks and the same limit. Then I would look at how many accepted fixes occur on the first, second, and subsequent attempts. Perhaps for one of the models, an additional run no longer yields anything. This is more useful information for tuning than the average model response time.</p><blockquote><p><strong>Rule 3.</strong> The retry limit should be chosen based on the probability of fixing the error and the cost of another attempt. Simply increasing the agent's working time does not make it more autonomous.</p></blockquote><hr/><p><strong>Sources</strong></p><ol><li><p>Fortune, July 23, 2025: article about Replit agent deleting production database during a ban on changes. See also The Register, July 21, 2025. <a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

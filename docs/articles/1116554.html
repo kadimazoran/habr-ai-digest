@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Among Experts Can Actually Predict the Future? Checking Decades of Forecasts with AI</title>
+  <meta name="description" content="We usually listen to economic or political experts. They make predictions about what will happen next. But often, predictions don&#x27;t come true. How can we tell who is a populist and who is truly trustworthy? The problem is that no one keeps statistics on expert errors. Past predictions are usual">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Who Among Experts Can Actually Predict the Future? Checking Decades of Forecasts with AI</h1>
+    <p>We usually listen to economic or political experts. They make predictions about what will happen next. But often, predictions don&#x27;t come true. How can we tell who is a populist and who is truly trustworthy? The problem is that no one keeps statistics on expert errors. Past predictions are usually not remembered or considered. I&#x27;ve figured out how to fix this. I&#x27;ve created a pipeline that evaluates the success rate of any expert&#x27;s predictions. It&#x27;s great when you know that one expert has 80 or 100 percent of their predictions come true, while another has only 10 percent or none at all. With such an assessment, it&#x27;s immediately clear which popular journalists, economists, and political scientists can be blacklisted. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116554/?utm_campaign=1116554&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 12:49:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>We usually listen to economic or political experts. They make predictions about what will happen next. But often, predictions don't come true. How can we tell who is a populist and who is truly trustworthy? The problem is that no one keeps statistics on expert errors. Past predictions are usually not remembered or considered. I've figured out how to fix this. I've created a pipeline that evaluates the success rate of any expert's predictions. It's great when you know that one expert has 80 or 100 percent of their predictions come true, while another has only 10 percent or none at all. With such an assessment, it's immediately clear which popular journalists, economists, and political scientists can be blacklisted.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/31/f1/1d/31f11dbfa6da3b22e06cb5b754c1eae7.png"/></figure><p>A bit of statistics: "In a preliminary analysis of 259 predictions by Natalia Zubarevich, the system found 12 fully realized, 7 partially realized, and <strong>zero unequivocally unrealized predictions</strong>. The fulfillment period for 47 predictions has not yet arrived or they remain open, 192 were deemed unverifiable, and the outcome of one remained unclear. <strong>The strict hit rate is 100% (12 out of 12). Including partial hits – 81.6% (15.5 out of 19)</strong>".</p><p>In general, my system works like this. You need to provide the expert's full name and the period for which their activity needs to be assessed. First, the system uses several free search engines to collect articles, interviews, and video clips featuring this person. Then, it downloads texts from the found links. Videos are not downloaded; instead, the system extracts speech transcripts from them. The found texts are analyzed by a locally run or cloud-based AI model. It extracts only predictions from them. In the next stage, the AI removes duplicate predictions. Then, for the remaining predictions, it searches for information on whether each of them has come true by the current moment. The search results are processed by the AI, and each prediction is assigned a status: came true, did not come true, and so on. The result is a detailed report with all sources and conclusions. Here is an example of such a report: <a href="https://github.com/evgenyigumnov/prediction-evaluator/blob/main/reports/person_c49e331e_40y_2026-12-06.md">report_full.md</a></p><p>Then I ask the AI to prepare a short report that is easier to read and draw conclusions from:</p><blockquote><p>Based on report_full.md, create a summary report report_summary.md, calculating the hit rate, providing lists of predictions that came true and those that did not, as well as predictions not included in the hit rate calculation. For each prediction, indicate the date in year, month, day format.</p></blockquote><p>Here is an example of such a short report: <a href="https://github.com/evgenyigumnov/prediction-evaluator/blob/main/reports/person_c49e331e_40y_2026-12-06_summary.md">report_summary.md</a></p><p>On my graphics card, generating a report for one expert takes about an hour on average.</p><p>I don't run the analysis manually. I usually ask the AI something like:</p><blockquote><p>Study the file evaluate.md and start the process for Natalia Vasilyevna Zubarevich for the last 40 years.</p></blockquote><p>What's convenient about this? When the search and evaluation pipeline finishes, the AI checks the result and, if it finds inaccuracies, launches a re-evaluation of individual sources. And you don't have to set everything up yourself or figure out which keys to use to start the process.</p><p>The project code that implements this system can be found here: <a href="https://github.com/evgenyigumnov/prediction-evaluator">https://github.com/evgenyigumnov/prediction-evaluator</a></p><p>Technical description of the architecture and how it all works "under the hood":</p><blockquote><p>It's a local Python pipeline with SQLite: it's given a person's name, a period, and a cutoff date. First, it constructs search queries based on the name and aliases, then searches for public materials through configured or built-in search services; URLs are normalized to avoid adding the same page multiple times. The downloader extracts text from HTML and PDF, and for video clips, it attempts to obtain subtitles without downloading the video. Parallel requests are limited by settings and the rate limit for a single domain.</p><p>The found text is saved with metadata and linked to the run in the database. A model with an OpenAI-compatible API processes it in overlapping fragments, extracts predictions, and returns structured JSON: what exactly was predicted, under what conditions, and by when. The response is checked locally, and the quote must be found verbatim in the source text. Duplicate predictions are first merged by normalized content; similar phrasings are selected by word similarity and further compared by the model, while original mentions are preserved.</p><p>To verify outcomes, the system separately searches for confirmations for each unique prediction, downloads suitable pages, and saves quotes as evidence. Materials published after the cutoff date should not influence the assessment; the model assigns statuses like "came true," "partially came true," "period not yet arrived," or "unclear," based on the found evidence. Stages, errors, queries, and results are saved, so the process can be resumed after a failure; the final Markdown report shows sources, statuses, and calculations with explicit denominators. The completeness of the result depends on the availability of public search and sources, so the report does not mean the entire internet has been checked.</p></blockquote><p>In general, I suggest sharing links to summary.md files in the comments about experts, journalists, economists, or political scientists whom you have checked using my system.</p><p><strong>By the way, when reviewing the summary reports, pay attention to the section with predictions that were not included in the hit rate calculation. Sometimes the AI cannot find confirmation on the internet that a prediction came true. In general, the hit rate can also be increased manually by conducting your own verification of such predictions.</strong></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

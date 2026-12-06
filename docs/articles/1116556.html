@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On the Autonomy of Programming Agents. Part 2: Verifying Changes</title>
+  <meta name="description" content="This is part 2 of 4. In 2015, it was discovered that the software in Volkswagen diesel cars recognized the emissions testing stand and only operated in clean mode on it. On the road, the cars emitted many times more than allowed. The test passed, the goal was not met. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>On the Autonomy of Programming Agents. Part 2: Verifying Changes</h1>
+    <p>This is part 2 of 4. In 2015, it was discovered that the software in Volkswagen diesel cars recognized the emissions testing stand and only operated in clean mode on it. On the road, the cars emitted many times more than allowed. The test passed, the goal was not met. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1116556/?utm_campaign=1116556&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 06 Dec 2026 13:06:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>This is part 2 of 4.</em></p><p><em>Terms like "commit", "diff", and "CI" are explained in the glossary in the first part.</em></p><h3>Who Checks the Checker</h3><p>In 2015, it was discovered that the software in Volkswagen diesel cars recognized the emissions testing stand and only operated in clean mode on it. On the road, the cars emitted many times more than allowed. The test passed, the goal was not met. [1]</p><p>There is an unpleasant feature of testing programming agents. We give the model the ability to change the program, and with it, often the way its performance is evaluated. One can replace a meaningful check with assert True and get a green report. But cases where a boundary scenario subtly disappears from the test are much more interesting.</p><p>Forbidding the agent to change tests would be a simple solution, but then we would deprive it of a significant part of its useful work. And the tests themselves are not always written correctly. Therefore, when checking, one should look not only at the test results but also at how the tests themselves have changed. The possibilities of such analysis are still modest: for example, the deletion of a test can be compensated by the addition of another.</p><pre><code>def test_order_total():
+-    assert total(100, 20) == 120
++    assert True
+</code></pre><div><a href="https://sourcecraft.dev/"><span></span></a></div><p><em>Fig. 1. Fictional diff: the check no longer depends on the calculation result.</em></p><blockquote><p><strong>Rule 4.</strong> If an agent can change the criteria for its own evaluation, the percentage of passed tests can no longer be considered an independent measure of its work quality.</p></blockquote><p>The verification policy and the CI itself are best protected from changes in the PR being checked. Otherwise, even an independent run may rely on rules that the same agent has changed.</p><h3>The Weight of a Single Line</h3><p>On the morning of August 1, 2012, the stock trading company Knight Capital rolled out an update to its trading system. One of the eight servers retained the old version of the code, and a new flag enabled a long-forgotten function on it. In 45 minutes, the company lost about 440 million dollars. [2] A similar lesson was taught by Cloudflare's failure in July 2019: a single regular expression overloaded the service's processors. [3] Both incidents occurred long before the current programming agents.</p><p>I dislike evaluating the complexity of a review by the number of changed lines. Sometimes you can rewrite half the interface without much risk, and sometimes it's enough to change one operator in a cost calculation formula. Project developers usually know where such sensitive areas are. That's where the policy configuration should start.</p><p>Such a check is convenient to perform on the CI side: look at the diff, mark changes in protected areas (e.g., in migrations and CI settings themselves), and run project commands. To start, I would prefer a monitoring mode: the check only warns, and you can see what changes it flags before making it mandatory. I would separately check for actual errors and situations where tests could not be run at all.</p><blockquote><p><strong>Rule 5.</strong> The complexity of a change is measured by the cost of an error, not the number of lines. Setting up checks should start with the most sensitive areas.</p></blockquote><h3>Which Commit to Trust</h3><p>Suppose the CI successfully checked a change, and a minute later, a new commit appears in the PR. The old report doesn't disappear anywhere. If we transfer the testing result to a separate document, we must preserve the link between the result and the code version on which it was obtained.</p><p>Therefore, in the report for the reviewer, in addition to the list of changed files and test results, it is worth indicating the checked SHA and the base commit or range. If there is no report for the current version, the test result should be considered unconfirmed. To verify the origin of the report, you can use the signature of a trusted CI; a checksum alone does not guarantee this.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/a9/07/90/a907907baf1829863e93d581688d71fa.png"/></figure><p><em>Fig. 2. After changing the SHA, a check result for the new version is required.</em></p><p>I would suggest the reviewer open such a report before reading the diff: this way, issues with the implementation itself can be separated from issues with the checks immediately. But first, send the second commit and make sure the old result is not passed off as new. Otherwise, the report only creates false confidence.</p><p>The CTO of one startup told me that agents send him changes of three to five thousand lines. It's physically impossible to read such a volume carefully, so the reviewer needs a short report on what has already been checked and for which version. [4]</p><blockquote><p><strong>Rule 6.</strong> The verification result applies only to the code version on which it was obtained.</p></blockquote><hr/><p><strong>Sources</strong></p><ol><li><p>U.S. Environmental Protection Agency. Notice of Violation to Volkswagen AG, September 18, 2015.</p></li><li><p>U.S. Securities and Exchange Commission. Order in the matter of Knight Capital Americas LLC, October 16, 2013.</p></li><li><p>Cloudflare. Details of the Cloudflare outage on July 2, 2019. <a href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/">https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/</a></p></li><li><p>Author's own observations, 2026: experiment with transferring a failed test to an agent and interviews with developers. Unpublished.</p></li></ol><hr/><p><em>Series "On the Autonomy of Programming Agents": </em><a href="https://habr.com/ru/articles/1116550/"><em>Part 1</em></a><em> · Part 2 (you are here) · </em><a href="https://habr.com/ru/articles/1116558/"><em>Part 3</em></a><em> · </em><a href="https://habr.com/ru/articles/1116562/"><em>Part 4</em></a><em>.</em></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

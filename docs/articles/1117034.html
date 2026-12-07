@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen4-35B-A3B is out. A fast model with a million-token context is available in Token Factory</title>
+  <meta name="description" content="On December 4, Alibaba&#x27;s Qwen team released Qwen4-35B-A3B, the first Qwen4 generation model with open weights under the Apache 2.0 license. While the flagship Qwen4-Max remains closed and only available via API, Qwen4-35B-A3B can be used in the Token Factory catalog with pay-per-token. It accep">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Qwen4-35B-A3B is out. A fast model with a million-token context is available in Token Factory</h1>
+    <p>On December 4, Alibaba&#x27;s Qwen team released Qwen4-35B-A3B, the first Qwen4 generation model with open weights under the Apache 2.0 license. While the flagship Qwen4-Max remains closed and only available via API, Qwen4-35B-A3B can be used in the Token Factory catalog with pay-per-token. It accepts text and images, works with a 1 million token context, and is available via an OpenAI-compatible API. More details below. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1117034/?utm_campaign=1117034&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 15:00:22 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/85/d0/43/85d0430209055860abd947edbd039d9f.jpeg"/></figure><p>On December 4, Alibaba's Qwen team released Qwen4-35B-A3B, the first Qwen4 generation model with open weights under the Apache 2.0 license. While the flagship Qwen4-Max remains closed and only available via API, Qwen4-35B-A3B can be used in the <a href="https://selectel.ru/services/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=token-factory_news_ai-qwen4tf_071226_content">Token Factory</a> catalog with pay-per-token. It accepts text and images, works with a 1 million token context, and is available via an OpenAI-compatible API. More details below.</p><h2>What's inside</h2><p>Qwen4-35B-A3B is built using the MoE architecture. It has 35 billion parameters, with about 3 billion active per token, meaning only about one in twelve parameters is used. It also includes a 20 billion parameter n-gram embedding table and a 2 billion parameter multi-token prediction module. In total, the files contain about 57 billion parameters.</p><p>The key innovation in the architecture is a hybrid of linear and sparse attention. Out of 40 layers, 30 use Gated DeltaNet, while sparse attention is only used in 10. These 10 layers store the growing cache, which, according to Qwen, is sharply reduced, allowing the native context to reach 1,048,576 tokens. The reasoning mode can be configured at four levels: xhigh, high, low, and off. High is enabled by default.</p><p>Qwen claims to have improved performance on long-term agent tasks, code for visual results (frontend, 3D, games), and token consumption. The model itself accepts text, images, and video as input.</p><h2>What the tests show</h2><p>According to Qwen's own graph, the new model <a href="https://neurohive.io/en/news/qwen4-35b-a3b-open-model/">outperforms</a> Qwen3.8-27B in 10 out of 12 tests, with one tie and one loss. The loss was in GPQA (86.9 vs. 89.2). Qwen3.8-Flash-Next, another Qwen model from the Token Factory catalog, shows different results, with 6 wins and 6 losses.</p><figure><img alt="Benchmarks. Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/7e/95/36/7e9536c691e4d128251931e2f43dd9b6.png" title="Benchmarks. Source."/><div><figcaption><em>Benchmarks. </em><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B"><em>Source</em></a><em>.</em></figcaption></div></figure><div><div><table><tbody><tr><td><p><strong>Test</strong></p></td><td><p><strong>Qwen4-35B-A3B</strong></p></td><td><p><strong>Qwen3.8-27B</strong></p></td><td><p><strong>Qwen3.8-Flash-Next</strong></p></td></tr><tr><td><p>DeepSWE v1.1</p></td><td><p>61.8</p></td><td><p>42.2</p></td><td><p>58.7</p></td></tr><tr><td><p>Terminal Bench 4.1</p></td><td><p>21.2</p></td><td><p>5.6</p></td><td><p>24.2</p></td></tr><tr><td><p>AutomationBench-AA</p></td><td><p>57.9</p></td><td><p>48.2</p></td><td><p>55.9</p></td></tr><tr><td><p>HealthBench Professional</p></td><td><p>47.4</p></td><td><p>29.8</p></td><td><p>34.8</p></td></tr><tr><td><p>GPQA</p></td><td><p>86.9</p></td><td><p>89.2</p></td><td><p>91.7</p></td></tr></tbody></table></div></div><p><em>Data from Qwen graph; some tests conducted by Artificial Analysis and Mercor.</em></p><p>The Artificial Analysis platform provides an independent evaluation. In its <a href="https://artificialanalysis.ai/models/qwen4-35b-a3b">intelligence index</a>, the model scores 25 points compared to 20 for Qwen3.8-27B, 28 for Qwen3.8-Flash-Next, and 43 for the closed-source Qwen4-Max. Among open-source models in the 4 to 40 billion parameter class, Qwen4-35B-A3B ranks first out of 17. The index task costs $0.55 compared to $3.53 for Qwen3.8-27B, and takes about 15 minutes to complete versus 28.</p><figure><img alt="Source. " loading="lazy" src="https://habrastorage.org/r/w1560/extt/ca/09/b1/ca09b1ef050198bd754c390e2eba0a14.png" title="Source. "/><div><figcaption><a href="https://artificialanalysis.ai/models/qwen4-35b-a3b"><em>Source</em></a><em>. </em></figcaption></div></figure><p>There is also a weakness. The model is very verbose, outputting 175 million tokens for the index task, compared to 128 million for Qwen3.8-27B and a class median of 95.9 million. In HLE-Diamond, the result is 11.1% compared to 15.3% for Qwen3.8-27B. However, when asked questions it cannot answer, it hallucinates less. The rate of non-hallucinated answers in AA-Omniscience was 79.56% compared to 71.4% for Qwen3.8-27B and 53.2% for Flash-Next.</p><h3>What to do with it</h3><p>Qwen4-35B-A3B is a logical choice for scenarios requiring a fast and inexpensive agent with a long context, such as AI functions in products, RAG, or internal assistants. According to Qwen's measurements, it is significantly stronger than Qwen3.8-27B on engineering tasks. For the most demanding terminal tasks and complex code, it's worth comparing it with Qwen3.8-Flash-Next, as the Qwen graph shows they share results about equally.</p><p>Token consumption should be monitored. The model is verbose, and reasoning tokens are billed as output tokens. Therefore, at the 'high' level, a task might be more expensive than the price list suggests. The 'low' and 'off' levels help, but Qwen warns that this doesn't always reduce the overall task completion time in multi-step agent scenarios.</p><h2>How to connect</h2><p>Open the <a href="https://my.selectel.ru/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=myselectel_news_ai-qwen4tf_071226_content">control panel</a>, select Token Factory in the "Products" section, and click "Create API key." Specify a name and validity period. The key is shown only once, so save it immediately. Copy the model alias `qwen4-35b-a3b` from the "Model Catalog" tab. A curl request looks like this.</p><pre><code>curl https://api.tf.selcloud.ru/v1/chat/completions 
+  -H "Authorization: Bearer $SELECTEL_API_KEY" 
+  -H "Content-Type: application/json" 
+  -d '{ 
+    "model": "qwen4-35b-a3b", 
+    "messages": [{"role": "user", "content": "Hello! Tell me what you can do."}] 
+  }'</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The API is compatible with OpenAI, so you only need to change the base URL in your existing client.</p><pre><code>from openai import OpenAI
+client = OpenAI(
+    base_url="https://api.tf.selcloud.ru/v1",
+    api_key="SELECTEL_API_KEY",
+)
+response = client.chat.completions.create(
+    model="qwen4-35b-a3b",
+    messages=[{"role": "user", "content": "Hello! Tell me what you can do."}]
+)
+print(response.choices[0].message.content)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>For the reasoning mode, which is enabled by default, Qwen <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">recommends</a> a temperature of 1.0 and top_p of 0.95.</p><p>Qwen released the weights for Qwen4-35B-A3B on December 4, and the model can already be run on Russian infrastructure in Token Factory. If you need a fast agent with a long context, you can test it on your own data in an evening.</p><blockquote><p>Go to the <a href="https://my.selectel.ru/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=myselectel_news_ai-qwen4tf_071226_content">control panel</a> or the <a href="https://selectel.ru/services/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=token-factory_news_ai-qwen4tf_071226_content">Token Factory catalog</a> and test Qwen4-35B-A3B on your tasks.</p></blockquote><div><figure><img src="https://habrastorage.org/getpro/habr/upload_files/872/b78/ec9/872b78ec933ec8074db743484f4064c9.gif"/></figure><p><strong>Token Factory: inference of open AI models on servers in the Russian Federation</strong></p><p>Connect GLM, DeepSeek, Qwen, and Kimi via an OpenAI-compatible API and pay in rubles only for the tokens you use.</p><p><a href="https://selectel.ru/services/cloud/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=tokenfactory_news_ai-qwen4tf_071226_banner_ord"><strong>Learn more → </strong></a></p></div></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

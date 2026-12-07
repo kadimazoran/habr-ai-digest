@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the A2A Protocol Works in the Context of AI Agents</title>
+  <meta name="description" content="In 2024, getting two agents to work together meant writing a third, tiny one to translate between their dialects. LangGraph uses state graphs, CrewAI routes tasks, and custom agents have a zoo of JSON endpoints. Connecting three systems meant writing three connectors. Five? Ten? How many can a team ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How the A2A Protocol Works in the Context of AI Agents</h1>
+    <p>In 2024, getting two agents to work together meant writing a third, tiny one to translate between their dialects. LangGraph uses state graphs, CrewAI routes tasks, and custom agents have a zoo of JSON endpoints. Connecting three systems meant writing three connectors. Five? Ten? How many can a team handle before half becomes legacy? And that&#x27;s before discussing versions, model changes, or one agent belonging to another company. This problem is deeper than simple incompatibility. Agents are inherently self-contained, each with its own memory, tools, and prompts. No one wants to expose them externally due to security concerns, and it&#x27;s commercially disadvantageous to give away the foundation of a product. This created a need for a common language for agents to agree on tasks while remaining black boxes to each other. Such a &#x27;language,&#x27; or rather a protocol, emerged and quickly became a standard. It&#x27;s called A2A (Agent2Agent), and it&#x27;s supported by over 150 organizations, from Microsoft and AWS to SAP and Salesforce. In this article, we&#x27;ll explore how the protocol is structured internally, including agent discovery, task lifecycle, streaming, and security. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1117054/?utm_campaign=1117054&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 15:35:01 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Back in 2024, getting two agents to work together meant writing a third, tiny one whose sole job was to translate from one dialect to another. LangGraph communicates via a state graph, CrewAI routes tasks through its own router, and custom-built agents have a whole zoo of JSON endpoints. Connect three systems – write three connectors. Five – ten. How many can a team handle before half of it becomes legacy? And this is before even discussing versions, model changes, or the fact that one of the agents belongs to another company.</p><p>And this problem goes deeper than simple incompatibility. Agents are inherently self-contained; each has its own memory, tools, and prompts. No one wants to expose these externally – for security reasons, and it's also commercially disadvantageous to give away what the product is built upon.</p><p>This gave rise to the need for a common language, a way for agents to agree on tasks while remaining black boxes to each other.</p><p>Such a "language," or more accurately, a protocol, emerged and quickly became a standard. It's called A2A (Agent2Agent), and it's already supported by over 150 organizations – from Microsoft and AWS to SAP and Salesforce. In this article, we'll break down how the protocol is structured internally, including agent discovery, task lifecycle, streaming, and security.</p><hr/><p>A2A is an open protocol through which two agents find each other, agree on a task, and exchange results, remaining opaque. A remote bot doesn't care what framework its counterpart is written in, what model it uses, or what's under the hood. A common message format is enough – the protocol handles the rest (<a href="https://a2a-protocol.org">official documentation</a>).</p><p>The story began in April 2025, when at Google Cloud Next, the company announced A2A as an open protocol, with over 50 companies supporting it at launch (<a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability">announcement</a>). The timing was opportune – the pain of inter-agent integration had become a common ailment for everyone building multi-agent systems by then. By the way, about building multi-agent systems on <a href="https://habr.com/ru/companies/bothub/articles/1108762/">AutoGen2</a>.</p><p>Already on June 23, 2025, Google transferred the project to the Linux Foundation (<a href="https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents">press release</a>, <a href="https://developers.googleblog.com/en/google-cloud-donates-a2a-to-linux-foundation">Google Cloud post</a>); at the time of launch, over 100 companies confirmed their support.</p><p>Why would a vendor give a protocol to a neutral foundation? Because no CTO would deploy a standard that could be turned against them by a competitor tomorrow. The foundation mitigates this fear, as everyone becomes an owner. This is exactly what happened with Kubernetes after its move to CNCF, by the way.</p><p>Events then moved quickly. In early 2026, version 1.0 was released – the first stable, production-ready specification. On August 27, 2026, A2A was accepted into the Agentic AI Foundation at the Growth Stage level (<a href="https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/">protocol blog post</a>). By its first anniversary, the project had garnered over 150 participating organizations, 22,000 GitHub stars, SDKs in five languages, and production use cases in supply chains, finance, and insurance (<a href="https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year">Linux Foundation summary</a>). For a one-year-old protocol, these are good numbers (of course, almost all AI technologies are developing rapidly, most will be at most 2-3 years old).</p><p>By the way, if you want to get your hands on all this, you'll need access to models – and preferably several. A convenient option is <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub</a> – a gateway to major LLMs in one account; use the link for 300,000 CAPS to start. There's also an OpenAI-compatible API: <code>https://openai.bothub.chat/v1</code>.</p><h3>Core Concepts</h3><p>The entire A2A construct rests on several concepts.</p><p>Let's start with the Agent Card – an agent's business card. It's a regular JSON file located at <code>/.well-known/agent-card.json</code> on the agent's domain. The idea is reminiscent of how <code>robots.txt</code> and <code>sitemap.xml</code> work. You visit the address and can read the agent's name, what it can do (<code>skills</code> field), where it accepts requests (<code>url</code>), whether it can stream and send push notifications (<code>capabilities</code> block), what authorization is needed (<code>securitySchemes</code>), and what data types it accepts and returns. The specification describes the card in great detail, down to versioning – see chapter 5 of the <a href="https://a2a-protocol.org/latest/specification/">official specification</a>.</p><p>It's important to understand that the card declares what the agent can do but remains silent on how it does it. What model is under the hood, what tools are connected, what memory it has – you can only find out during operation.</p><p>Next is Task, the central entity of the entire protocol. A task is a unit of work with a <code>taskId</code>, a status, a message history, and artifacts. Importantly, a Task in A2A is a full-fledged object with its own lifecycle; it can be queried and referenced later.</p><p>Message is a single turn of communication, from a user or an agent. Internally, it's composed of so-called <code>parts</code> – text, a file, or structured JSON (e.g., a form with parameters).</p><p>And the result of the work is formatted as an Artifact, which you should be familiar with if you've worked with AI agents. A generated image, a PDF report, a data table. An artifact is immutable and attached to a task.</p><p>Speaking of references. Each task has a <code>taskId</code>, and the overall conversation has a <code>contextId</code>. If, for example, you're planning a trip, the entire conversation lives within one <code>contextId</code>, but booking tickets, a hotel, and insurance will be three different tasks with three different <code>taskId</code>s. A subsequent clarification, for instance, to find a cheaper ticket, will create a new task, but within the same context.</p><p>And all these concepts are opaque. An agent only exposes its card, tasks, messages, and artifacts externally. Internal tools, prompts, memory, reasoning chains – all of this remains behind the scenes. If a REST API server isn't required to disclose what it's written in, then an agent isn't either. This adds a layer of security, as the counterparty physically cannot inject a prompt injection into your internal logic because they simply don't see it.</p><h3>How Does It Work?</h3><p>The process is actually not that complicated; it's three-stage. First, the client finds the agent's card at the well-known address and decides if it's suitable for the task. The card also shows error costs – for example, that the agent doesn't support streaming, even though you need it. Here's a possible configuration:</p><pre><code>{ 
+  "name": "flight-search-agent", 
+  "description": "Searches for flight tickets by date and budget", 
+  "url": "https://flights.example.com/a2a", 
+  "capabilities": { "streaming": true, "pushNotifications": false }, 
+  "skills": [ 
+    { "id": "search_flights", "description": "Search flights, sort by price" } 
+  ], 
+  "securitySchemes": { "google": { "type": "openIdConnect", "openIdConnectUrl": "https://accounts.google.com/.well-known/openid-configuration" } } 
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The second step is authentication. The scheme is taken from the same card (<code>securitySchemes</code>); it supports OAuth 2.0 / OpenID Connect, API keys, and mTLS for internal corporate scenarios. The description format is compatible with OpenAPI. Details on corporate scenarios can be found in the <a href="https://a2a-protocol.org/latest/topics/enterprise-ready-features/">Enterprise-Ready Features</a> section.</p><p>The third step is message exchange, using two methods: <code>SendMessage</code> for regular request-response and <code>SendStreamingMessage</code> when you want to receive the response as it's generated, in a stream.</p><p>But wait, why does the protocol need three transport bindings – JSON-RPC 2.0, gRPC, and HTTP+JSON/REST? The answer is prosaic: the ecosystem is too diverse. JSON-RPC is the historical default from version 0.2.x; many deployed integrations rely on it, and they couldn't be discarded. gRPC is the choice for internal networks and high-load systems due to its binary format and bidirectional streams. The REST binding is for the web, using standard HTTP requests, where proxies and caches work, and the client doesn't need any RPC magic.</p><p>And all three are just transport packaging for the same data model. The default definition resides in the file <a href="https://a2a-protocol.org/latest/specification/"><code>spec/a2a.proto</code></a>. As the specification states, the proto file is the "sole authoritative normative definition of all protocol objects." JSON, gRPC, and REST are generated from it.</p><h3>Task Lifecycle</h3><p>A task is a living object and indeed has its own lifecycle, which involves gradually passing through states. The full list includes <code>submitted</code>, <code>working</code>, <code>input-required</code>, <code>auth-required</code>, <code>completed</code>, <code>failed</code>, <code>canceled</code>, and <code>rejected</code>. The terminal states are only four: <code>completed</code>, <code>failed</code>, <code>canceled</code>, and <code>rejected</code>. (<a href="https://a2a-protocol.org/latest/topics/life-of-a-task/">Life of a Task</a>)</p><p>The most interesting are the two intermediate states, which make A2A more convenient than a raw HTTP call.</p><p>The first state is <code>input-required</code>: the agent has paused and is waiting for clarification. For example, you ask to book a table for Friday, and the agent replies, "For how many people?". The task freezes in <code>input-required</code>, the question is in the task history, the client adds the answer – and work continues from the same point. In pure REST, you'd have to build your own solution – a state machine on top of the API.</p><p>The second is <code>auth-required</code>, when the agent needs access to something protected – say, your Google Calendar. It pauses the task and waits for the client to complete OAuth authentication.</p><p>There's one more fact: a task in a terminal state is frozen forever. It cannot be modified. Any clarification results in a new task within the same <code>contextId</code>. Why? Because the client can reliably reference the task and its artifacts. Furthermore, each iteration will have a clear "input → output," and the agent developer won't have to guess whether to restart the task or create a new one.</p><p>Long-running tasks are also handled in two ways. Streaming is the <code>message/stream</code> method over SSE. The agent sends <code>TaskStatusUpdateEvent</code> (state changes) and <code>TaskArtifactUpdateEvent</code> (intermediate artifacts) events, and the client sees progress in real-time. Push notifications are for tasks that might take a long time; here, the agent itself pings your webhook upon completion, configured via <code>setTaskPushNotificationConfig</code>.</p><p>To help the agent remember what clarification is needed, the new message includes <code>referenceTaskIds</code> – references to the original tasks.</p><p>And here's a minimal <code>SendMessage</code> for image generation:</p><pre><code>{ 
+  "jsonrpc": "2.0", 
+  "id": "1", 
+  "method": "message/send", 
+  "params": { 
+    "message": { 
+      "role": "user", 
+      "parts": [ 
+        { "kind": "text", "text": "Draw a vintage poster with a cat astronaut" } 
+      ], 
+      "messageId": "msg-042", 
+      "contextId": "ctx-9f2d", 
+      "taskId": "task-11a7" 
+    } 
+  } 
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The response comes as a task, first with the state <code>working</code>, then <code>completed</code>. And the artifacts already contain the finished image, which can be downloaded via a link.</p><h3>A2A and MCP</h3><p>A2A is often associated with, and sometimes mistakenly confused with, MCP. These protocols operate at different levels.</p><p>MCP is a vertical for external services, for example, to view products in a retailer's online catalog. It enhances a single agent. For instance, it gives it access to tools, files, and databases within a single application.</p><p>A2A, on the other hand, is a horizontal for communication between agents. It connects agents across boundaries. Another agent might belong to a different team, department, or partner company.</p><p>Let's illustrate with an auto repair shop example. A customer (or their assistant agent) uses A2A to contact the "Shop Manager" – the shop's dispatcher agent. It conducts a diagnostic dialogue and then assigns a task to the mechanic agent. The mechanic uses MCP to access its tools, such as the onboard computer scanner, the manual database, or data from the lift. After inspection, it's found that a rare part is needed – it contacts the supplier's agent via A2A. The supplier has its own internal processes using MCP, but it also communicates externally via A2A. Ultimately, the order is placed.</p><p>And on top of this structure, a third layer is built – payments. AP2, the Agent Payments Protocol, works on top of A2A, but that's a topic for another article.</p><h3>Practice</h3><p>Let's finally move from dry theory to real practice. Official SDKs exist in five languages – Python, JavaScript, Java, Go, and .NET (<a href="https://github.com/a2aproject/a2a">github.com/a2aproject/a2a</a>). Python is the most mature, so we'll practice with it.</p><p>A minimal A2A agent consists of a few parts.</p><p>The first is the <code>AgentCard</code> object with a description of its skills. Next is the handler – a class inheriting from <code>AgentExecutor</code>, where you implement the <code>execute</code> method and decide what to do with an incoming message. The third is the server, where the SDK provides ready-made wrappers for Starlette and FastAPI; you just need to mount it to your HTTP application and run uvicorn. That's it, the agent communicates via the protocol.</p><p>The quickest way to grasp the mechanics is through the helloworld example from the <a href="https://github.com/a2aproject/a2a-samples">official samples</a>:</p><pre><code>git clone https://github.com/a2aproject/a2a-samples.git 
+cd a2a-samples/samples/python/agents/helloworld 
+uv run . # terminal 1 - server 
+uv run test_client.py # terminal 2 - client</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>You shouldn't write the client part manually. The <code>a2a-sdk</code> has already handled serialization, SSE streams, and processing of <code>input-required</code>.</p><p>I want to emphasize the importance of boundaries, as A2A pays off precisely with clear distinctions. For different teams or organizations, the card becomes a contract, and parties negotiate through it, bypassing (or not bypassing, meetings are sacred) discussions about "what's your response format." It also allows for independent deployment – each agent is released by its owner with its own cycle, and the counterparty doesn't even notice. Long asynchronous tasks allow for hours of work, along with push notifications. According to the <a href="https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year">Linux Foundation press release from April 2026</a>, the protocol is already in production for financial services, insurance, and IT operations.</p><h4>Creating Your Own A2A Agent</h4><p>And to make the article complete, let's try writing our own agent. We describe the skill and announce the agent to the world:</p><pre><code>from a2a.types import AgentCapabilities, AgentCard, AgentInterface, AgentSkill 
+
+skill = AgentSkill( 
+    id='echo_bot', 
+    name='Echo Bot', 
+    description='Responds with a greeting to any request', 
+    input_modes=['text/plain'], 
+    output_modes=['text/plain'], 
+    tags=['a2a', 'echo-example'], 
+) 
+
+agent_card = AgentCard( 
+    name='Hello World Agent', 
+    description='Just a hello world agent', 
+    version='0.0.1', 
+    default_input_modes=['text/plain'], 
+    default_output_modes=['text/plain'], 
+    capabilities=AgentCapabilities(streaming=True), 
+    supported_interfaces=[ 
+        AgentInterface( 
+            protocol_binding='JSONRPC', # can be GRPC or HTTP_JSON 
+            url='http://127.0.0.1:9999', 
+            protocol_version='1.0', 
+        ) 
+    ], 
+    skills=[skill], 
+)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>By the way, the card has an interesting feature – <code>extended_agent_card</code>. In the <a href="https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/helloworld">official example</a>, there are two – a public one for everyone and an extended one for authenticated users.</p><p>Next, we handle the processors. We inherit from <code>AgentExecutor</code> and run the request through the lifecycle we discussed in section 6: task → working → artifact → completed.</p><pre><code>from a2a.helpers import ( 
+    get_message_text, 
+    new_task_from_user_message, 
+    new_text_message, 
+    new_text_part, 
+) 
+from a2a.server.agent_execution import AgentExecutor, RequestContext 
+from a2a.server.events import EventQueue 
+from a2a.server.tasks import TaskUpdater 
+from a2a.types import TaskState 
+
+class HelloWorldAgent: 
+    async def invoke(self, user_request: str) -> str: 
+        return f'Hello, World! You sent: {user_request}' 
+
+class HelloWorldAgentExecutor(AgentExecutor): 
+    def __init__(self) -> None: 
+        self.agent = HelloWorldAgent() 
+
+    async def execute(self, context: RequestContext, event_queue: EventQueue) -> None: 
+        # get the task from context, or create it if it doesn't exist 
+        task = context.current_task or new_task_from_user_message(context.message) 
+        if not context.current_task: 
+            await event_queue.enqueue_event(task) 
+
+        updater = TaskUpdater(event_queue=event_queue, task_id=task.id, 
+                              context_id=task.context_id) 
+        await updater.update_status( 
+            state=TaskState.TASK_STATE_WORKING, 
+            message=new_text_message('Processing request...')) 
+
+        result = await self.agent.invoke(get_message_text(context.message)) 
+        await updater.add_artifact(parts=[new_text_part(text=result)]) 
+        await updater.update_status(state=TaskState.TASK_STATE_COMPLETED) 
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None: 
+        raise NotImplementedError('Cancel is not supported.')</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Here, <code>self.agent.invoke</code> is where your LangGraph, CrewAI, or simply an LLM call would be placed in a real-world scenario.</p><p>Let's create a server using Starlette and uvicorn:</p><pre><code>from a2a.server.request_handlers import DefaultRequestHandler 
+from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes 
+from a2a.server.tasks import InMemoryTaskStore 
+from starlette.applications import Starlette 
+import uvicorn 
+
+request_handler = DefaultRequestHandler( 
+    agent_executor=HelloWorldAgentExecutor(), 
+    task_store=InMemoryTaskStore(), 
+    agent_card=agent_card, 
+) 
+
+routes = [ 
+    *create_agent_card_routes(agent_card), # /.well-known/agent-card.json 
+    *create_jsonrpc_routes(request_handler, '/'), # or GRPC / HTTP_JSON 
+] 
+
+uvicorn.run(Starlette(routes=routes), host='127.0.0.1', port=9999)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Next, we create a client, also using the SDK. First, the card via <code>A2ACardResolver</code>, then messages via <code>create_client</code>:</p><pre><code>import httpx 
+from a2a.client import A2ACardResolver, ClientConfig, create_client 
+from a2a.helpers import new_text_message 
+from a2a.types import Role, SendMessageRequest 
+
+async with httpx.AsyncClient() as httpx_client: 
+    resolver = A2ACardResolver( 
+        httpx_client=httpx_client, 
+        base_url='http://127.0.0.1:9999', 
+        # agent_card_path='...', # if the card is not at the default path 
+    ) 
+    card = await resolver.get_agent_card() 
+
+    client = await create_client( 
+        agent=card, client_config=ClientConfig(streaming=True)) 
+
+    request = SendMessageRequest( 
+        message=new_text_message('Hello, agent!', role=Role.ROLE_USER)) 
+
+    async for chunk in client.send_message(request): 
+        print(chunk) 
+    await client.close()</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><code>streaming=True</code> is for streaming; if False, it's a regular request-response. All this code is from the <a href="https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/helloworld">helloworld example in a2a-samples</a>; you can just clone and run it.</p><h3>Security and Limitations</h3><p>And of course, like any technology, there are its own limitations and security nuances.</p><p>A2A provides authentication, described in the card via <code>securitySchemes</code>. OAuth 2.0 (with PKCE in v1.0), API keys, mTLS for internal perimeters. Outdated implicit and password flows from the standard have been removed.</p><p>There's also a very powerful feature – <a href="https://a2a-protocol.org/latest/whats-new-v1">signed Agent Cards</a>. The card is signed using JWS with JSON Canonicalization, and the client cryptographically verifies that the declaration it received is unaltered since its publication by the owner. Without this, an attacker intercepting DNS or traffic could present a malicious card with a rogue endpoint to the victim – a classic attack on any well-known discovery mechanism. Push notifications are also authenticated, as the webhook is configured with its own credentials.</p><p>However, the protocol doesn't solve all problems. A2A is a transport layer. Global agent identity (who this agent is in principle, who is responsible for it), auditing of performed actions, delegation of authority, human-in-the-loop policies – all of this is outside the specification. The standard guarantees that messages will arrive and the card is authentic. Whether to trust an agent with money and access is decided by your infrastructure. Add-ons like AP2 with its mandates – cryptographic proof of user consent – handle some of this, but that's a separate layer on top.</p><p>And it's worth considering when using the protocol would be over-engineering. For a small project, this entire architecture with one agent and one client is ballast, future technical debt. Even ordinary HTTP calls can handle this.</p><p>And let's not forget the corporate aspect – the protocol originated at Google, and some companies are habitually wary of anything coming from there. The move to the Linux Foundation and AAIF only partially resolved this issue, as the protocol's opacity might be a drawback for some.</p><h3>Conclusion</h3><p>Google's announcement with fifty partners in April 2025, the Linux Foundation, the stable v1.0, and the Growth Stage project in the Agentic AI Foundation. By 2026, A2A had become the de facto standard for agent communication. It's supported by 150+ organizations, has five SDKs, and is integrated into Azure AI Foundry, Copilot Studio, and Amazon Bedrock AgentCore. However, it's too early to call it a silver bullet – it's just one part of an AI agent system. And perhaps it's for the best that it doesn't try to cover all gaps at once.</p><p>Useful links:</p><ul><li><p><a href="https://a2a-protocol.org/">a2a-protocol.org</a> – documentation and blog</p></li><li><p><a href="https://a2a-protocol.org/latest/specification/">v1.0 Specification</a> – including <code>spec/a2a.proto</code> as the source of truth</p></li><li><p><a href="https://github.com/a2aproject/a2a">github.com/a2aproject/a2a</a> – SDK and project repository</p></li><li><p><a href="https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year">Linux Foundation Press Release</a> – first-year adoption statistics</p></li><li><p><a href="https://github.com/a2aproject/a2a-samples">a2a-samples</a> – examples, including helloworld</p></li><li><p><a href="https://a2a-protocol.org/latest/whats-new-v1">What’s new in v1.0</a> – signed cards and other innovations</p></li></ul><p>You might also be interested in my other articles:</p><ul><li><p><a href="https://habr.com/ru/companies/bothub/articles/1113750/">MCP Servers in Claude, Codex, and OpenCode: Comparing Connections</a></p></li><li><p><a href="https://habr.com/ru/companies/bothub/articles/1113526/">Backup LLM Provider: How to Implement Fallback Without Losing Meaning</a></p></li><li><p><a href="https://habr.com/ru/companies/bothub/articles/1111370/">Building a Harness System in OpenCode: From Provider to Server Autonomous Agents</a></p></li><li><p><a href="https://habr.com/ru/companies/bothub/articles/1108490/">Harness² — The New Generation of AI Agents from Google Research</a></p></li><li><p><a href="https://habr.com/ru/companies/bothub/articles/1116610/">Analyzing How LLM Sees a Response from MCP</a></p></li></ul></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

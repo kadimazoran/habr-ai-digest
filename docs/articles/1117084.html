@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Modern Harnesses Are Useless for Flagship Models</title>
+  <meta name="description" content="Researchers from Microsoft Research have published an article about this and introduced Freehand, a minimalist harness for AI agents. Unlike Codex, Claude Code, and Gemini CLI, it imposes almost no rules on the model, allowing it to independently choose tools and strategies for solving tasks. In tes">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why Modern Harnesses Are Useless for Flagship Models</h1>
+    <p>Researchers from Microsoft Research have published an article about this and introduced Freehand, a minimalist harness for AI agents. Unlike Codex, Claude Code, and Gemini CLI, it imposes almost no rules on the model, allowing it to independently choose tools and strategies for solving tasks. In tests, the approach outperformed the proprietary wrappers of model developers in all 11 configurations. Traditional harnesses predefine a set of tools, rules for their use, timeouts, and methods for managing context. While such limitations are beneficial for weaker models, they can hinder stronger ones from independently finding optimal solutions. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1117084/?utm_campaign=1117084&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 17:16:16 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Researchers from Microsoft Research have written an <a href="https://arxiv.org/abs/2612.02442">article</a> about this and introduced Freehand, a minimalist harness for AI agents <a href="https://microsoft.github.io/FreeHand/">Freehand</a>. Unlike Codex, Claude Code, and Gemini CLI, it imposes almost no rules on the model, allowing it to independently choose tools and strategies for solving tasks. In tests, the approach outperformed the proprietary wrappers of model developers in all 11 configurations.</p><p>The idea is based on Richard Sutton's essay The Bitter Lesson. As early as 2019, the researcher showed that knowledge and rules manually embedded in AI might provide a short-term advantage, but over time they yield to universal methods that scale better with increased computational resources.</p><p>The authors of the new paper, The Bitter Lesson Comes to Agent Harnesses, believe the same principle applies to agent systems. Traditional harnesses predefine a set of tools, rules for their use, timeouts, and methods for managing context. While such limitations are beneficial for weaker models, they can hinder stronger ones from independently finding optimal solutions.</p><p>Freehand is built on three components:</p><ul><li><p>A system prompt of about 200 words, which describes only the environment's structure, without predefined behavior scenarios.</p></li><li><p>A Bash interface: the model writes scripts itself, creates necessary tools, and sets timeouts for commands.</p></li><li><p>Its own memory and resource counter. The model independently edits the dialogue history, decides what to save or delete, and tracks token consumption, cost, and execution time.</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/aa/17/fa/aa17fa13ff99dd43042d4ba2abfa429e.jpeg"/></figure><p>Compared to proprietary harnesses, Freehand showed a 5.1% higher result at an average cost of 49% lower. The system was tested on five benchmarks covering terminal operations, scientific tasks, computer vision, and automation.</p><p>For example, in Terminal-Bench 4, <a href="https://bothub.chat/ru/gpt-6-astra">GPT 6 Astra</a> with Freehand scored 57.1% at a cost of $3.12 per task. Codex with the same model showed 54.6% at a cost of $5.88. For <a href="https://bothub.chat/ru/claude-opus-5.5">Claude Opus 5.5</a>, the results were 66.5% and $1.16 for Freehand versus 54.9% and $4.91 for Claude Code.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/81/51/bf/8151bf3ec4ab75d4a2df508803047f09.jpeg"/></figure><p>However, with lower-level models, the situation is reversed: proprietary harnesses again show better results. The authors believe that the stronger the model, the fewer predefined solutions need to be embedded in its environment.</p><p>Freehand's code is published under the MIT license on <a href="https://github.com/microsoft/FreeHand">GitHub</a>. The project supports OpenAI, Anthropic, and other models through compatible APIs.</p><p>Freehand is currently in Alpha status and lacks a built-in sandbox. Model commands are executed with the current user's privileges, so the authors recommend running it in a container or virtual machine.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

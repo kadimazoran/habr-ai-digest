@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The bot that doesn&#x27;t make up the Labor Code of the Republic of Belarus: how we eliminated hallucinations — and why it sometimes honestly refuses</title>
+  <meta name="description" content="Almost 80,000 appeals to trade unions in a year, over 20,000 violations found — and yet eight out of ten calls are not about complaints, but about requests to explain a norm. I created a bot for labor law in Belarus: a short answer in plain language, a quote of the norm, a link to the article. No fa">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The bot that doesn&#x27;t make up the Labor Code of the Republic of Belarus: how we eliminated hallucinations — and why it sometimes honestly refuses</h1>
+    <p>Almost 80,000 appeals to trade unions in a year, over 20,000 violations found — and yet eight out of ten calls are not about complaints, but about requests to explain a norm. I created a bot for labor law in Belarus: a short answer in plain language, a quote of the norm, a link to the article. No fabrication. Next — how it works, where I made mistakes, and why it sometimes honestly refuses to answer. 80 thousand appeals, most of which just need an answer.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117010/?utm_campaign=1117010&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 14:21:48 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Almost 80,000 appeals to trade unions in a year, over 20,000 violations found — and yet eight out of ten calls are not about complaints, but about requests to explain a norm. I created a bot for labor law in Belarus: a short answer in plain language, a quote of the norm, a link to the article. No fabrication. Next — how it works, where I made mistakes, and why it sometimes honestly refuses to answer.</p><h3>80 thousand appeals, most of which just need an answer</h3><p>In 2025, trade unions in Belarus received almost 80,000 citizen appeals, and in 98.2% of cases, the issues were resolved in favor of the applicants. Legal inspectors found over 20,000 violations of labor legislation in the same year — most often in the оформление of contracts, granting of vacations, and payment of average wages.</p><p>The figures look like a story about protecting rights. But there's a detail within them that led to this project. The Inter-branch Monitoring Center of the Federation of Trade Unions received 5,331 appeals in a year, and in approximately 80% of cases, people needed not reinstatement or a complaint, but an explanation of a legal norm. People weren't calling to sue. They were calling to ask: "What is the correct way?"</p><p>The same is evident in questions posted online. I analyzed an open corpus of appeals from a Belarusian legal aid website — 16,000 real questions. Almost a third of them, 4,873, turned out to be about labor. And about 60% of these questions start the same way: "Hello, please tell me, can I..." A person writes as if they are talking to a lawyer at a table — and in response, they get a page with article wording. This is the gap I wanted to close. Not to replace a lawyer or win money for someone, but to answer the question "What is the correct way?" so that after the answer, it's clear what to do, and there's something to refer to. By the way, few cases reach court: since the beginning of 2026, courts have considered about 4,000 civil cases on labor disputes, and in 60% of cases, workers' claims were satisfied. This means that people who reached court were most often right. The problem isn't that the right doesn't exist. The problem is that people don't know about it.</p><h3>Why I didn't use existing solutions</h3><p>There were two obvious paths, and I explored both before I started writing my bot.</p><p><strong>Ask a neural network.</strong> Fast, free, and almost always plausible — but that "almost" is the problem. A language model always answers: it doesn't have a "I don't know" state, it has a "I haven't started speaking yet" state. If the answer isn't in its data, it will construct it — smoothly, with a link to an article, and only someone who already knows the code can verify it. In a regular chat, this is annoying. In labor law, it costs people money, and sometimes their jobs.</p><p><strong>Search the code text.</strong> The most honest path and the most useless for someone who doesn't know the terminology. To find a norm, you already need to know what to look for: that it's Article 265, not 268, and that there's a Ministry of Labor instruction nearby that clarifies this article. A lawyer does exactly this for money — and that's why they cost money.</p><p>Neither path provides the main thing: a short answer that shows the source.</p><h3>What's at the core</h3><p>I started not from the model, but from the data. There are 643 cards in the database. Each is a ready-made analysis of a real question: the question as people ask it, a short answer, a link to the norm, a separate "trap" field — what people usually don't know — and a separate "what to do" field. The neural network is responsible for understanding the question, not for the content of the answer. The difference is fundamental, and the rest of the article is about how this looks in practice.</p><p>Here's how a card looks, which started the whole story. I've shortened the answer text to show the structure:</p><pre><code>{ 
+  "id": "D-19", 
+  "q": "My child is disabled. Is there an extra day?", 
+  "follow": "Subject to the conditions of Instruction No. 34, a parent or guardian of a disabled child under 18 years of age, upon written request, is granted an additional day per month...", 
+  "act": "TK", 
+  "art": "265", 
+  "trap": "home-based and remote work are different things...", 
+  "url": "https://pravo.by/document/?guid=3871&amp;p0=HK9900296#265" 
+} 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A card is not "text generated once." It's a unit that can be verified: it has an article number, a link, and a test question. Therefore, the discussion will now be about how I looked for errors in these 643 cards, not about prompt engineering.</p><h3>First mistake: two different rights in one article</h3><p>The most unpleasant thing in such a project is not that the bot is silent, but that it answers confidently and incorrectly. I caught it doing this during a regular run of test questions against the database, long before any publication.</p><p>The question was simple: "My child is disabled. Is there an extra day?" The bot provided a card linking to Article 265 of the Labor Code — and the answer was correct in everything except the main point: it mixed two different rights into one.</p><p>Article 265 indeed contains two. The first is one additional free day per month, paid at the average wage rate at the expense of state social security. The second is one day per week, and it's paid by the employer, not the fund:</p><blockquote><p>Mothers (stepmothers) or fathers (stepfathers), guardians (custodians) raising a disabled child under eighteen years of age or three or more children under sixteen years of age, are granted one additional day off per week with payment at the rate of average wages, or by agreement with the employer... the established working hours (shift) are reduced by one hour with salary retention...</p></blockquote><p>This is not "one right that can be taken differently": each has its own conditions, its own documents, and its own exceptions. A person with such a merged answer will come to the employer with a request for something they are not entitled to — and will be refused. A formally correct refusal.</p><p>And here's the detail for which I'm writing this article at all. The bot didn't lie. It carefully retold two norms at once. This is how almost any error in a legal assistant looks: not a fabricated article about aliens, but a plausible mix where everything is correct individually, but harmful together. It is precisely these errors that are not visible in demos because they look like good answers.</p><p>While examining the card, I found another distinction that I didn't know myself. The instruction to Resolution No. 34 of the Ministry of Labor contains an exception: those working from home are not granted a free day per month. And here's a trap that both people and bots fall into: home-based work and remote work are different types of work. If a person works from home under a remote work agreement, it does not deprive them of the right to a day per month. The difference is in one article, but the cost is a real day that a person will not receive if they are explained incorrectly.</p><p>This card started all the subsequent work. In total, we corrected 510 cards out of 643 — this is 1,955 field edits and 301 lines of search index, 1,622 protected database write commands. Each command was executed only if the line in the database still matched the old snapshot entirely, and it changed exactly one line. This way, a failure during an update doesn't leave the database half-rewritten.</p><h3>Second mistake: the bot refused to answer labor questions</h3><p>I found the next mistake when I ran disability-related questions through the database. The bot refused to answer them — politely informing that it was not about labor law.</p><p>The filtering logic was honest but crude: if a medical topic appeared in the question, it was "not our business." As a result, normal work situations were cut off: "what schedule is entitled to an employee with a disability group," "child's disability, is an extra day off entitled." A person was asking precisely about labor law and was turned away.</p><p>I had to separate two different meanings. The topic of disability itself is no longer considered extraneous: refusal remains only where they ask how to obtain or register a disability group, or where the question is not about labor at all — visas, privatization, certificates for embassies. The check for this now lives as a separate test, and it's short because the rule should be short:</p><pre><code>for (const q of [ 
+  'Работнику с группой инвалидности какой положен график?', 
+  'Инвалидность ребёнка, положен ли дополнительный выходной?', 
+]) assert.equal(topicCheck(q), false); // labor question — we answer 
+
+for (const q of [ 
+  'Как оформить инвалидность ребёнка?', 
+  'Как приватизировать квартиру?', 
+]) assert.equal(topicCheck(q), true); // not labor — refuse 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h3>Third mistake: search became more accurate, but answers became fewer</h3><p>The most inconvenient edit was not in the card texts, but in the threshold. The bot decides whether to answer or not based on coverage: how many significant words from the question were actually found in the card. And here there's a temptation to set the threshold lower, to "answer more often."</p><p>Measurement on real questions showed the cost of such a decision: with one threshold of 0.25, the bot refused in 85% of cases — meaning the correct analysis was often nearby but didn't pass the bar. I set two thresholds. Above the upper one — we answer as if it's your case. Between the lower and upper ones — we show the closest analysis and honestly write: read it and see if it matches your situation. Below the lower one — we don't answer at all.</p><pre><code>const COVER_SOLID = 0.40; /* above — "this is your case" */ 
+const COVER_MIN = 0.10; /* below — honest refusal */ 
+const COVER_HITS_MIN = 2; /* minimum significant matching words */ 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Separately, I had to accept that honesty looks like deterioration. Here's a comparison of the old and new search on 592 annotated questions: the correct card was found first in 174 cases, now in 159; in the first three — 283 and 258; refusals were 5, now 14.</p><p>Fifteen questions that previously received a confident answer now get "clarify." Nine of them previously received a confident answer — and some of those answers were incorrect. I chose refusal because in this topic, the cost of a confident error is higher than the cost of an honest "I don't understand, rephrase." But this is precisely where I can be most easily criticized: the numbers have worsened, and I'm not hiding it.</p><p>What these numbers definitely don't prove is that refusal always works. A domain filter by itself doesn't save: everyday questions like "how to cook borscht" or "train ticket" pass the topic check, they are only filtered out by the coverage threshold, and for short questions, it sometimes lets through too much. This is a limitation of the method, not an oversight that can be fixed with a single line.</p><h3>How it's checked</h3><p>There are three types of checks, and they all check different things.</p><p>First — the text of the cards against the text of the law. The project has a local copy of the Labor Code, and 394 fragments of wording are automatically compared against it. This catches typos in article numbers and misquoted deadlines, but says nothing about the meaning.</p><p>Second — the search index. A card is searched not by raw text, but by stemmed words, and if the index diverges from the card in even one field, the search will silently lie. Therefore, 2,572 index fields are compared line by line with the current cards:</p><pre><code>for id, card in cards.items(): 
+    for field, indexed in [('q', 'q_txt'), ('follow', 'follow_txt'), 
+                           ('trap', 'trap_txt'), ('quote', 'quote_txt')]: 
+        assert stemmed(card[field]) == fts[id][indexed], (id, field) 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Third — behavior, not data presence. All 643 cards are run through a renderer: each must turn into a message that fits within Telegram and doesn't break on long text. Separately, it's checked that an update can be rolled back: a scenario with an artificial failure in the middle of writing and returning to the previous version is also a test. Rolling back a production version is one command, and I tested it before it was needed.</p><h3>What this check doesn't prove</h3><p>The most important part of the article, so no softening.</p><p>Technical comparisons do not replace legal expertise. 394 matching fragments mean I haven't misquoted, but they say nothing about whether I understood the norm correctly. There has been no full independent verification of all modified cards. Some subordinate acts could not be obtained in their current version, and where this was discovered, the card has a warning, not quiet confidence.</p><p>The annotation on which I measured the search was done by myself. It contains many repetitions and exact matches with the questions for which I adjusted the thresholds. Therefore, the numbers above are a guideline, not proof. For an honest measurement, an independent set of questions annotated by another person is needed.</p><p>And most importantly: after the release of the new version, the bot has not received a single real message from a live person. An empty queue, a working <code>/health</code>, and synthetic requests prove that the circuit is assembled and responds, but they do not prove that a long answer will reach Telegram entirely, without falling apart. This is the first thing to check, and I'm writing this before, not after, someone encounters a problem.</p><h3>Why "I don't know" is a feature, not a bug</h3><p>In a regular chatbot, refusal is a failure. A person came for an answer and got "I don't understand the question." In a legal context, it's the opposite: refusal costs a person one rephrasing, while a confident incorrect answer costs money, work, and time that will be spent arguing with an employer citing "your own article."</p><p>Therefore, the entire project, if you remove the details, consists of three solutions. The answer lives in the card, not in the model. The card must have a link to the norm. And if the match is weak, the bot says so aloud, rather than making things up. You can't make beautiful demos with this: the bot periodically refuses, and sometimes answers "closest analysis" instead of a ready answer. But it doesn't invent Article 265, which says something different from Article 265.</p><p>The bot lives here: <a href="https://t.me/pravarabotnika_bot">Labor Rights of RB</a> — use it if it's useful; if you find an error, write, it has a feedback button.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Benchmark So That Everyone Believes in Your Super-Duper New Powerful Model That Humanity Has Never Seen Before?</title>
+  <meta name="description" content="I find it quite interesting to observe the release of new large language models. Not so much the models themselves, but the tables that accompany their appearance. One model has 87 points, another has 89. Somewhere in the middle, there&#x27;s always a model that scored 88 points but costs ten times ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to Benchmark So That Everyone Believes in Your Super-Duper New Powerful Model That Humanity Has Never Seen Before?</h1>
+    <p>I find it quite interesting to observe the release of new large language models. Not so much the models themselves, but the tables that accompany their appearance. One model has 87 points, another has 89. Somewhere in the middle, there&#x27;s always a model that scored 88 points but costs ten times less. After some time, all three models become purely of historical interest. Plus, it&#x27;s very beneficial for the large companies that release these closed models to boast about their successes, convincing investors that they are &#x27;about to replace another profession.&#x27; And given that this phenomenon is relatively new to humanity, everyone around is experiencing stress: &#x27;We&#x27;ll all be laid off, there will be nowhere to work, and AI will probably kill us.&#x27; And if it doesn&#x27;t kill us, it will at least enslave us or turn us into bio-batteries, just like in &#x27;The Matrix&#x27;! Perhaps, but often people draw such conclusions solely based on benchmarks. Questions like &#x27;How did we get them?&#x27;, &#x27;What do they evaluate?&#x27;, &#x27;How generalizable are the conclusions from this?&#x27; are not asked. People just love to stress out. And so we entered the era of benchmarkpocalypse, when a benchmark is released, we all laugh at how few points the frontier models have, wait a month, are horrified that &#x27;oh god, they solved it,&#x27; then a new benchmark comes out... You get the idea. Therefore, I offer you a wonderful opportunity to delve deeper into how and with what we evaluate LLMs and verify the results! Let&#x27;s break benchmarks further.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117044/?utm_campaign=1117044&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 15:14:59 GMT
+    </p>
+  </header>
+  <main>
+<div><h3>Benchmarkpocalypse</h3><p>I find it quite interesting to observe the release of new large language models. Not so much the models themselves, but the tables that accompany their appearance.</p><p>One model has 87 points, another has 89. Somewhere in the middle, there's always a model that scored 88 points but costs ten times less. After some time, all three models become purely of historical interest.</p><p>Plus, it's very beneficial for the large companies that release these closed models to boast about their successes, convincing investors that they are 'about to replace another profession.'</p><p>And given that this phenomenon is relatively new to humanity, everyone around is experiencing stress: 'We'll all be laid off, there will be nowhere to work, and AI will probably kill us.' And if it doesn't kill us, it will at least enslave us or turn us into bio-batteries, just like in 'The Matrix'!</p><p>Perhaps, but often people draw such conclusions solely based on benchmarks. Questions like 'How did we get them?', 'What do they evaluate?', 'How generalizable are the conclusions from this?' are not asked. People just love to stress out.</p><p>And so we entered the era of benchmarkpocalypse, when a benchmark is released, we all laugh at how few points the frontier models have, wait a month, are horrified that 'oh god, they solved it,' then a new benchmark comes out... You get the idea.</p><p>Therefore, I offer you a wonderful opportunity to delve deeper into how and with what we evaluate LLMs and verify the results!</p><h4>A Little About How Benchmarks Are Structured</h4><p>Let's assume I've been tasked with developing a benchmark to assess the intellectual capabilities of language models.</p><p>First, I'd like to figure out what exactly we're going to measure as intelligence.</p><p>Let's identify four areas:</p><ul><li><p>General knowledge.</p></li><li><p>Intellectual labor.</p></li><li><p>Programming.</p></li><li><p>Solving scientific problems.</p></li></ul><p>This is not my personal classification. Thanks to the <a href="https://www.youtube.com/playlist?list=PLakGfbKCei80">smart people at Stanford</a> for introducing me to it, who, as part of the CME 295 course, analyzed the structure of the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index</a>.</p><p>In particular, we are interested in <a href="https://www.youtube.com/watch?v=uoSynlTDyMs">the seventh lecture, dedicated to evaluating language models</a>.</p><p>We'll allocate a quarter of the total weight to each area, as was done in <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5">version five of the Artificial Analysis Index</a>. That is, they will contribute equally to the final score.</p><p>Even at this stage, a rather interesting situation arises. If one model is excellent at programming, and another is excellent at creating presentations, then the answer to the question of which one is better will partly depend on the weights we assign to the respective activities.</p><p>Moreover, we determined these weights ourselves. As far as I know, they are not derived from the transformer architecture.</p><p>But let's assume we've decided on the weights. Now we need to somehow evaluate each of these abilities.</p><p>For programming, things seem relatively clear. We provide the agent with an environment, formulate the task, and give it access to the necessary tools. After its intellectual activity, we run pre-prepared tests. For example, this is how the well-known <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> is structured.</p><p>But how will we evaluate the quality of a presentation that a model has prepared based on several dozen emails?</p><p>Or the quality of an analytical note?</p><p>Or an answer to a legal question on which two qualified lawyers have slightly different views?</p><p>In these cases, we can involve another language model to evaluate the results of the first one's work.</p><p>And language models, as we know, can change their minds from one run to another. Plus, some additional troubles arise.</p><p>In the paper <a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a>, the authors, in particular, consider three interesting types of bias:</p><ul><li><p>Position bias - preference for an answer in a certain position during pairwise comparison.</p></li><li><p>Verbosity bias - preference for more verbose answers.</p></li><li><p>Self-enhancement bias - the tendency of a model to prefer its own generations.</p></li></ul><p>This means we could take two answers, swap them, and get a different evaluation.</p><p>And in the paper <a href="https://arxiv.org/abs/2404.13076">LLM Evaluators Recognize and Favor Their Own Generations</a>, the authors specifically investigated the ability of language models to recognize their own generations and the link between this ability and the preference for their own answers.</p><p>Here, it becomes particularly interesting when both generation and evaluation are done by models of the same family.</p><p>This does not mean that anyone is intentionally inflating their models' results. But it would be desirable for the relevant evaluation features to at least be considered during experiments.</p><p>Moreover, LLM-as-a-judge itself is a quite useful tool, provided we have previously determined how well our judge performs its job.</p><p>If you want to delve deeper into this part of the issue, there is a <a href="https://consumora.ru/courses/kurs-po-transformeram-i-bol-shim-yazykovym-modelyam-llm-2026/lessons/l_5bed5632f7e4b6e519c20a16a892ea65">lecture summary on evaluating and diagnosing judge language models and agents</a>.</p><p>Thus, within a single summary rating, we can have side-by-side results from deterministic tests and results from one language model evaluating another.</p><p>And all of this is subsequently turned into one fairly neat number.</p><h4>Let's Write a Bad Benchmark</h4><p>I propose we do a little programming.</p><p>Suppose I want to find out how well language models can extract dates from text.</p><p>I formulate the following task:</p><blockquote><p>Determine the date the contract was signed: the contract was signed by the parties on the fifteenth of March, 2025.</p></blockquote><p>Now let's write a function to evaluate the language model's output.</p><pre><code>def evaluate(answer: str) -&gt; bool: 
+  return answer.strip() ==
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

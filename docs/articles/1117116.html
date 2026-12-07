@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM-addicts will burn out, LLM-phobes will lose. Who will remain?</title>
+  <meta name="description" content="In the article, I analyze why both those who fundamentally don&#x27;t use agents and those who give them features entirely without understanding the result are losing. I explain how I personally decide which part of a task to delegate to a chatbot. And in the end, I write about which developers, in ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LLM-addicts will burn out, LLM-phobes will lose. Who will remain?</h1>
+    <p>In the article, I analyze why both those who fundamentally don&#x27;t use agents and those who give them features entirely without understanding the result are losing. I explain how I personally decide which part of a task to delegate to a chatbot. And in the end, I write about which developers, in my opinion, will be in demand in the market. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117116/?utm_campaign=1117116&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 19:37:46 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Habr, hello! My name is Nikita, I'm a Rust developer.</p><p>I want to start my stream of consciousness with a comment I saw under one of the videos: "LLM-addicts will burn out, LLM-phobes will lose.".</p><p>The author of the comment suggested looking at LLMs as another level of abstraction, and a non-deterministic one at that. You can give an agent the same task twice and get two different solutions. In fairness, a person can also write a service differently for the same technical specification.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/1e/5a/70/1e5a70557d769e982df3dcffe89402c1.jpg"/></figure><p>Suppose all that matters to me is that the service produces the correct result. I can check this without even opening the code. And if the agent writes in its response that it added another dependency for a small fix, I'll open the code and see if it can be avoided.</p><h3>What the LLM-phobe loses at</h3><p>They say you have to write code yourself, otherwise, it's unclear what your LLMs will write. Guys, why do you need a compiler then? What a concept. Write in assembly with your bare hands, otherwise, you've installed compilers, and who knows what they've optimized there with their heuristics and whatnot.</p><p>Of course, I'm exaggerating. I'm not trying to directly compare a compiler to an artificial brain. Both tools save time, they just do it differently. You can test an idea with an agent in an evening that used to take a week. Although I completely understand those who say: "I wanted to write code myself over the weekend. I've read enough of other people's code by Friday." Everyone has different tastes, no complaints here. Some people are interested in coming up with the implementation themselves, while others want to launch their thing as quickly as possible and see how it works. And if the team at work is already using agents, setting up the chatbot is the developer's responsibility, whether the skeptics like it or not.</p><p>Until now, a skeptic could at least decide for themselves how to write their code. But what if management imposes a KPI on token consumption for the entire team? At that moment, the business no longer cares who among us likes to write code manually. Where I could calmly give the agent the entire task, and where it was faster and more reliable to fix two lines myself, is not visible in the report. You have to spend this many tokens per month. That's it. You can be right about AI on every task, but at the end of the month, you'll still be asked why you used it so little.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/69/b6/0b/69b60b936601436badcec670f67a9c54.jpg"/></figure><p>Of course, this is more a question for management than for the skeptic. But if the company has already decided to work with agents, you'll have to learn them sooner or later. And the argument about tokens can backfire. You say that counting tokens is not a good way to evaluate work, and the boss might hear that you just don't want to learn. In the current reality, there's still a queue of people willing to learn.</p><p>It seems to me that businesses are gradually getting used to relying on agents even without such KPIs. This can also play a role in hiring. If both candidates can write code manually, and one also knows which part of the work can be safely delegated to an agent, the company has a reason to choose him.</p><h3>What the LLM-addict burns out on</h3><p>Let's throw some shade at LLM-addicts too.</p><blockquote><p>We had two Claude accounts, 75 API keys, 5 unofficial ChatGPT accounts, half a terabyte of local neural networks, and a whole sea of tokens. It's not that this was a necessary supply for a pet todo-list project, but once you start surrounding yourself with neural networks, it becomes hard to stop. The only thing that gave me pause was GigaChat. I knew that sooner or later we would switch to that garbage too.</p></blockquote><p>First, you want to load up on skills, then build a whole factory out of agents, and when they learn to assign tasks to each other, you'll definitely figure out how to improve it further. Phew, now (after a month) you can definitely start writing your todo-list.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/aa/2a/e9/aa2ae92a3d91bd5cef4cedf4793866f0.jpg"/></figure><p>Suppose I also gave the agent the entire feature at work. I send the code for review, and a colleague asks, "Why did you decide to do it this way?" And if all I can answer is, "Hold on, I'll ask Claude," then what have I done? I'm heroically ready to take on salary and vacation, of course.</p><p>You can understand every line in the review and still not know which services the change will affect. The agent has been walking through the repo every time. The tests are green, but the agent wrote them too. If it misunderstood the requirement, the test will also expect the same incorrect result.</p><p>And if the test fails for the third time in a row, you're tempted to write "try again." While the agent is struggling, I'm still solving the problem. <s>The soldier sleeps, the service goes on</s>. The agent is puffing, the work is going on.</p><p>In one Telegram discussion, a developer shared how he gave a red test to an agent. After a whole day of attempts, it turned out that the case in the test couldn't even be properly expressed in the domain model. As a result, the developer spent a week redesigning the model itself.</p><p>And sometimes the agent succeeds and even suggests: "Let's do it this way now to make it easier to expand later." "Great, that's exactly what we need!" Is there an answer in the chat? Yes! Is there a vibe? Yes! What are we waiting for? Let's start the implementation.</p><p>But who said we're going to expand this feature at all? A colleague spoke with the client yesterday, and I didn't even ask him what they agreed on.</p><p>The hardest and most important thing when working with agents is to get off the "handbrake" in time and ask "why are we doing this, and why in this particular way?"</p><h3>Do you need to know how the crankshaft works?</h3><p>In a podcast, a developer recalled how his father explained to him that a good driver should know how a crankshaft works. What if something breaks? The son now drives a Tesla. If an error light comes on the dashboard, he'll go to the service. That's the whole crankshaft... And then the conversation turned to what a programmer should know, and he suddenly recognized himself in his own father.</p><p>If I tell someone that a developer must understand something, and they ask me "why," what will I answer? I had to learn it myself back then, otherwise, I wouldn't have completed my task. The person now has an agent with whom they've already completed the same task. It's quite reasonable for them to ask why I'm still sending them to read a book.</p><p>Or maybe I'm sending them to read a book for nothing. To solve the task myself, I had to figure it all out back then. But maybe, for starters, a general understanding of how it works is enough for them. They'll delve into the details when they become necessary for a specific task. And at that point, it doesn't matter whether they write code manually or with an agent.</p><p>When I was studying at a military academy, one of the instructors said: "You will go to serve in the troops later. And if someone asks you about something, and you answer: 'Yes, I've heard of it,' that's already good." Now I understand why he said that.</p><p>In my project, I initially configured servers with Bash scripts. I'm not a DevOps person at all, but I had a feeling that it probably shouldn't be done this way. There must be some tool that allows you to do it more easily. Perhaps it's Ansible. I had only heard of it and wasn't sure about my assumption. I asked the agent if it would suit me, and as a result, I moved part of the configuration there.</p><p>When you search for a solution yourself, you also manage to read about things that won't be useful to you at all along the way. With a ready-made answer from an agent, it's easy to miss this. That's why I ask the agent to name a couple more options and explain why it didn't choose them. And sometimes you haven't searched for anything. You heard about some tool in passing on a podcast, and you read about another in a channel or saw a reel. Sometimes even the chapter title is enough when you're flipping through a book. And a month later, you're dealing with a task and remember that someone seems to have already figured out how to do it.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/87/75/7f/87757f0f06e0a9163d71849f54f969bb.jpg"/></figure><p>Sometimes this "heard somewhere" is enough to tackle the task as a whole. I already know how to do one part myself, and for the other, I understand just enough to ask the agent the first question and simultaneously try to figure out how it should be done correctly. I decide what to do myself and what to delegate to the agent based on how well I know each part of the task and what the cost of an error would be. Therefore, the boundary is in a different place for each task. For the <a href="https://habr.com/ru/articles/1090714/">product engineer I wrote about earlier</a>, one feature might require both changing the color of a button and rearranging JSON on the backend.</p><p>It seems to me that the market didn't immediately arrive at such people. The demand changed approximately like this. Previously, specialists who understood one topic were needed. They were called I-shaped. Then projects became more complex, market competition intensified, and employers began to look for developers with a broad outlook who could handle some related areas at a low or medium level of proficiency. They were called T-shaped. Now everyone has agents, competition has intensified again, there are crises again, and hiring 10 people for a team is expensive, there's no money, but you have to hold on. Specialists with a broad outlook who deeply understand two areas at once are needed. They are called <a href="https://uwaterloo.ca/knowledge-integration/resources/what-does-it-mean-be-knowledge-integrator">pi-shaped</a>. For example, a person can write both the backend and the frontend themselves. They can be given an entire feature, and if they also have to set up deployment along the way, they'll call a chatbot for that.</p><p>And ideally, the business needs a person who also has a good understanding of infrastructure. If something breaks after deployment, they'll figure out how to roll it back themselves. When there are three or more such areas, the profile is called comb-shaped. It turns out to be a whole comb, where each tooth is a specialization.</p><p>If you go through these letters like this, you might think that our I-shaped person should change professions. Although, I'll take a task with an agent, where I know how to do half myself, and I've heard something about the other half. This might be enough to notice something strange and ask again. But if the chatbot answered confidently, and I'm still in doubt, who will I go to with this answer? Quite possibly, to that very colleague who has been digging into one topic for ten years.</p><p>It seems to me that people with a broad outlook, to whom an entire feature can be delegated, will stay afloat. And those who know their topic and all its nuances so deeply that they can explain to the chatbot where it made a mistake.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

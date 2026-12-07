@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Full Qwen3.8-Flash-Next on 32GB RAM and 16GB VRAM: Strata fork speeds up prefill 7.6x and decode 4-5.5x</title>
+  <meta name="description" content="TL;DR: PC: RX 7800 XT 16GB + 32GB RAM, full Qwen3.8-Flash-Next UD-IQ3_XXS (83.6GB on disk), context ~90K. Stock Strata - prefill 248 t/s, decode 11-15 t/s and swap. Fork - prefill ~1900 t/s, decode ~63 t/s, swap doesn&#x27;t grow. Laptop: RTX 5060 8GB + 48GB RAM, same model in UD-IQ2_XS. Stock - pre">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Full Qwen3.8-Flash-Next on 32GB RAM and 16GB VRAM: Strata fork speeds up prefill 7.6x and decode 4-5.5x</h1>
+    <p>TL;DR: PC: RX 7800 XT 16GB + 32GB RAM, full Qwen3.8-Flash-Next UD-IQ3_XXS (83.6GB on disk), context ~90K. Stock Strata - prefill 248 t/s, decode 11-15 t/s and swap. Fork - prefill ~1900 t/s, decode ~63 t/s, swap doesn&#x27;t grow. Laptop: RTX 5060 8GB + 48GB RAM, same model in UD-IQ2_XS. Stock - prefill ~250 t/s, decode 52-57 t/s, uses 40-41 GiB. Fork - prefill ~1120 t/s, decode 60-69 t/s, uses 28 GiB. On the laptop, a base of 256 experts plus 44 floating covers over 90% of the routing weight of the full 512-expert model (1.05 million rounds of live operation). Linux only for now, build from source, each change behind its own flag: https://github.com/dzubakin/strata-scoria Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117050/?utm_campaign=1117050&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 15:22:12 GMT
+    </p>
+  </header>
+  <main>
+<div><p><strong>TL;DR</strong>: PC: RX 7800 XT 16GB + 32GB RAM, full Qwen3.8-Flash-Next UD-IQ3_XXS (83.6GB on disk), context ~90K. Stock Strata - prefill 248 t/s, decode 11-15 t/s and swap. Fork - prefill ~1900 t/s, decode ~63 t/s, swap doesn't grow. </p><p>Laptop: RTX 5060 8GB + 48GB RAM, same model in UD-IQ2_XS. Stock - prefill ~250 t/s, decode 52-57 t/s, uses 40-41 GiB. Fork - prefill ~1120 t/s, decode 60-69 t/s, uses 28 GiB. </p><p>On the laptop, a base of 256 experts plus 44 floating covers over 90% of the routing weight of the full 512-expert model (1.05 million rounds of live operation). </p><p>Linux only for now, build from source, each change behind its own flag: <a href="https://github.com/dzubakin/strata-scoria">https://github.com/dzubakin/strata-scoria</a></p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/1b/2d/e1/1b2de16ea6abe0fb66855bf462b5ec1e.png"/></figure><div><div><table><tbody><tr><th><p>Prompt ~90K</p></th><th><p>Stock v0.2.23</p></th><th><p>Fork</p></th><th><p>Gain</p></th></tr><tr><td><p><strong>PC</strong> prefill</p></td><td><p>248 t/s</p></td><td><p>1873–1907 t/s</p></td><td><p>≈7.6x</p></td></tr><tr><td><p><strong>PC</strong> decode</p></td><td><p>11.4–15.2 t/s</p></td><td><p>≈63 t/s</p></td><td><p>4.1–5.5x</p></td></tr><tr><td><p><strong>PC</strong> swap</p></td><td><p>8.5 GiB by 3rd response</p></td><td><p>doesn't grow</p></td><td><p></p></td></tr><tr><td><p><strong>Laptop</strong> prefill</p></td><td><p>247–264 t/s</p></td><td><p>1119–1126 t/s</p></td><td><p>~4.4x</p></td></tr><tr><td><p><strong>Laptop</strong> decode</p></td><td><p>52.2–56.9 t/s</p></td><td><p>60.1–68.7 t/s</p></td><td><p>+19%</p></td></tr><tr><td><p><strong>Laptop</strong> RSS</p></td><td><p>40–41 GiB</p></td><td><p>28 GiB</p></td><td><p></p></td></tr></tbody></table></div></div><h3>Background</h3><p>About six months ago, I started actively using neural networks for work (programming), using Claude Code with the Opus model (version 4.6 at the time, now legendary). And everything was generally fine, except that sometimes fresh releases needed time to settle. But the more I optimized my workflow, the more tasks the AI solved, and at some point, I started hitting limits: first 5-hour, and then weekly. And when you have AI fully integrated into your workflow and you're managing large chunks, working without it is if not like working without a computer, then at least like switching from a powerful IDE to a notepad. This led to acute periods of waiting for the limit to reset. Plus, we all know about the nuances and risks of working with such AI in the Russian Federation.</p><p>Therefore, I became interested in local models to always have a backup option. At the same time, my hardware is quite average by current standards: RX 7800 XT, 32GB RAM, and Ryzen 5 5600X. I tried all the top suitable models, the quality was decent, but the speed was disappointing, and the more context, the lower it got. I didn't want to leave Claude Code either: my entire workflow is built on it. Thus, the requirements for a backup local solution were formed: it must be able to work through Claude Code and support a context of 262K at adequate speeds.</p><p>And then, like everyone else, I heard about the Strata project. Everything was beautiful, except for the nuance that even the 2nd quantization won't fit into 32GB RAM and 16GB VRAM. (UD-IQ2_XS - 75.8GB, UD-IQ3_XXS - 83.6GB.) Fortunately, a working variant of Coder from ISTA-DASLab, consisting of half the experts (256), which fits into my system, was found quite quickly. But nothing comes for free: 2 times fewer experts means fewer solved tasks and longer solutions (more errors in tool calls, weaker reasoning), plus it's tailored for code: a static set of 256 experts essentially only knows how to write in English. And work projects require Russian translation and code comments. Therefore, this option worked, but with nuances.</p><p>Next, I learned about the fine-tuned variation of the base model - Swift, where they achieved less thinking time with similar quality. I wanted to try it, but here's the catch - they don't have a trimmed version of Coder. And this is essentially where my project began: I found out that Swift's expert layers match the base model in purpose, and I tried to create a Coder from Swift, which I named Swift-Coder.)) And, lo and behold, it worked! Moreover, it really took less time to think. Although, later I returned to the updated quantization of the base Qwen3.8-Flash-Next (it seemed better), and all the numbers below are taken from it.</p><h3>Idea: Permanent Base Plus Floating Experts</h3><p>Thinking about this trimming, and also about the fact that I still had some free RAM left - and I wanted to use all the PC resources to the maximum, both for quality and speed - I continued experimenting with expert layers. I studied how the original Strata engine works in general and what provides the main boost: the engine keeps hot experts in VRAM in advance so they are readily available when needed (it's much faster than RAM). As a result, I decided to try to continue this line, but with preloading experts into RAM from disk, while eliminating delays if the required expert is not in place at the time of calculation, to avoid losing speed. Of course, there is some loss of quality compared to the full model with 512 experts, but not that significant in practice.</p><p>The scheme looks like this: 256 "coder" base experts are always loaded, this is the base (which, in fact, performed well in tasks), and there are a certain number of "floating" experts, say 44, which dynamically change depending on the AI's current task. The number of floating experts strictly depends on the amount of free RAM after loading the base 256 and is, of course, configurable. On the laptop (48GB RAM, 8GB VRAM) with UD-IQ2_XS and 44 floating experts, the coverage is 0.911 of the routing weight of the full 512-expert model over 1.05 million rounds of live operation and 0.902 on runs of ~90K tokens.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/a3/7b/96/a37b960ab2e4e72bc6d1daca77da06ef.png"/></figure><p><strong>How it works technically:</strong></p><ul><li><p>the routing mask only allows the router to access loaded experts; for others, it sets a logit of -1e30 - the full model routes like a trimmed one;</p></li><li><p>a shadow router on each token sums the top-10 weights across all 512 experts into a demand table;</p></li><li><p>every 16 tokens, the slots with the lowest demand are swapped with the most requested external experts; a new expert is read from SSD by a background thread and becomes available from the next round - decode never waits for reading;</p></li><li><p>one handle: <code>--float-extras N</code>; one slot per layer costs ≈94 MiB with UD-IQ3_XXS (22 slots ≈ 2.0 GiB, 44 ≈ 4.1 GiB).</p></li></ul><p>What didn't work: the base of top-256 according to our own traces deviated more from the full model (KL +49.6% to Coder base), a base of 128 experts cut off text in 36 out of 127 responses.</p><p>Moreover, the base doesn't have to be a coder base. <code>tools/make_masks.py</code> collects masks from the routing trace of your typical prompts. You can fix any number of experts needed in your specific domains (<code>--base-size B</code>). Or you can keep the Coder base and add top-N experts from your trace, which is the recommended option.</p><p><strong>Speeds</strong> </p><p>A separate topic is prefill and decode speeds: who wouldn't want their local setup to work as fast as a cloud solution.) So I worked on that too. By my rough estimate, cloud Opus delivers about 100 t/s, and on my PC, decoding takes ~85% of the model's processing time for a task, so decode speed is most important. The speed data in the header, of course, refers to the full model. If we take the half-version Coder-256, the difference is not so dramatic.</p><p>PC: RX 7800 XT 16GB, 32GB RAM, ROCm HIP, full UD-IQ3_XXS, prompt ~90K tokens:</p><ul><li><p>stock v0.2.23: loads only with <code>--resident-budget-gib 15</code>, by the third response 8.5 GiB in swap; prefill 248 t/s, decode 11.4–15.2 t/s;</p></li><li><p>fork: prefill 1873–1907 t/s, decode ≈63 t/s, swap doesn't grow;</p></li></ul><p>Result: prefill ≈7.6x, decode 4.1–5.5x. One pair of measurements without interval: stock cannot complete the full run. Why such a gap: stock reads the full model from SSD on each prompt, fork keeps the necessary experts in RAM. With the actual Coder-256, which fits entirely into RAM, on PC the fork ≈ stock (decode ×1.02, prefill ×0.99), the gain there is only in memory: 3.6 GiB less.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/2e/20/38/2e20388a6f8c9f2eeb90da5f5ae2d3d2.png"/></figure><p>From the upstream settings on PC, <code>STRATA_FUSE_CONVAB=1</code> (+4.4%) and <code>STRATA_ROUTE_TAIL_SKIP=5</code> (+5.1%) were selected, and <code>STRATA_VRAM_ONLY_MIB=2300</code> even allows IQ3_XXS to fit into 16GB.</p><p>And a bit about speeds on a laptop with a 5060 and only 8GB VRAM. Here, I managed to achieve really good results. RTX 5060 Laptop 8GB, 48GB RAM, CUDA, full UD-IQ2_XS with dense projections in Q6_K, ~90K:</p><ul><li><p>stock: prefill 247–264 t/s, decode 52.2–56.9 t/s, RSS 40–41 GiB;</p></li><li><p>fork: prefill 1119–1126 t/s (~4.4x), decode 60.1–68.7 t/s (+19%), RSS 28 GiB; 3 pairs of measurements, 95% interval. </p></li></ul><p>What contributed (each is a separate pair of measurements on ~90K):</p><ul><li><p>without RoPE table - prefill +8.7%;</p></li><li><p>draft pack DFlash2 <code>selq4</code> from upstream on <code>--draft-conf 0.7</code> instead of stock 0.8 - decode +2.8%;</p></li><li><p>upstream setting <code>STRATA_POOL_SPIN_US=200</code> - CPU engine per token -44% with the same decode;</p></li><li><p><code>--short-read 32</code> - re-reading 87ms instead of ~520ms;</p></li><li><p><code>STRATA_GDN_TC_ANY_SMS=1</code> - prefill +2.8%. </p></li></ul><p>With the actual Coder-256 on the laptop, the fork is faster than stock: decode ×1.15, prefill ×1.99.</p><h3>How to Try</h3><ul><li><p>Linux only for now, build from source (docs/BUILD-FORK.md), no binaries; SYCL and Metal not tested;</p></li><li><p>each change is enabled by its own flag: without fork flags, the engine behaves like upstream v0.2.23;</p></li><li><p>expert masks - in <code>masks/</code>, configs for both machines - in <code>docs/fork-configs/</code>; your own mask for your tasks is assembled by <code>tools/make_masks.py</code> from the routing trace;</p></li><li><p>repository: <a href="https://github.com/dzubakin/strata-scoria">https://github.com/dzubakin/strata-scoria</a> - <code>main</code> branch (engine is the same as in release <code>v0.2.23-scoria.1</code>, masks and Q6_K script - only on <code>main</code>).</p></li></ul><p>I would be glad to receive any constructive comments!</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giving Claude Code access to my Safari and locking it down</title>
+  <meta name="description" content="Claude Code works great with code and the terminal, but usually, it&#x27;s accessed through a separate Chrome with Playwright: a clean profile, no logins, and no familiar tabs. I wanted something different: for the agent to work directly in my Safari on Mac, where I&#x27;m already logged in. It shou">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Giving Claude Code access to my Safari and locking it down</h1>
+    <p>Claude Code works great with code and the terminal, but usually, it&#x27;s accessed through a separate Chrome with Playwright: a clean profile, no logins, and no familiar tabs. I wanted something different: for the agent to work directly in my Safari on Mac, where I&#x27;m already logged in. It should be able to read pages, click, type, open, and close tabs. Letting an AI into a live browser is scary, so from day one, the focus has been on locks. The result is a small open-source project, Safari Hands: a Safari extension plus an MCP server on Node without dependencies. GitHub: https://github.com/svime85-code/safari-hands (MIT) How Claude Code works ──stdio (MCP)──▶ bridge/server.mjs ──WebSocket 127.0.0.1 + token──▶ Safari extension The bridge is an MCP server that Claude Code launches itself. It only listens on 127.0.0.1:47290 and gets a new token with each launch. It doesn&#x27;t access the internet. The extension receives the port and token from its container application via native messaging. The application can only read one folder: ~/.config/safari-hands/. Chat queue. I have multiple Claude chats open simultaneously. Safari is assigned to the first one that issues a command and is released after 15 minutes of inactivity. If a chat gets stuck, there&#x27;s a &quot;Release Safari from all chats&quot; button in the extension&#x27;s popup. Agent tools: read_page, find, click, click_text, type, scroll, navigate, tab_open/switch/close, screenshot, upload. Arbitrary JavaScript, access to cookies, passwords, and network logs are intentionally excluded. Locks This is the main reason to look at the code. Tabs only by permission. Until I click &quot;Allow Claude on this tab,&quot; the agent can&#x27;t see it. Tabs it opens itself are considered allowed. The extension icon is blue when the agent is on the current tab and pale when it&#x27;s not. Mail and messengers (Gmail, Yandex, Mail.ru, Telegram, WhatsApp, VK, MAX…) are opened only by my button and only on the site I&#x27;ve allowed. Banks, payment services, crypto, password managers, login, and recovery pages are permanently closed. There are no buttons or settings for them. Government websites are closed. They can be opened for 30 minutes with a master password known only to me. The password is stored as PBKDF2-SHA256 (600k iterations). After errors, an exponential backoff is enabled, and after the Mac sleeps, the locks re-engage. Payment, transfer, and purchase buttons are not pressed by the agent on any site. Sensitive fields (passwords, SMS codes, card numbers, documents) are not filled by the agent. File uploads are only from ~/Downloads/SafariHands: up to 5 files, up to 10MB each. The code doesn&#x27;t prohibit sending emails and messages: otherwise, the agent would be useless for email. This rule is for Claude itself, stated in CLAUDE.md: &quot;send only after my &#x27;yes&#x27; in the chat.&quot; Pitfalls encountered \w in JavaScript doesn&#x27;t catch Cyrillic. The regex for &quot;Unread: 5&quot; counters failed silently. Only [а-яё] worked. After reinstalling the extension, its Origin changes. The bridge used to pin the old one and return 403. Now, pinning is updated after a valid token. Long chats in web messengers. I limited the number of elements the agent sees on a page (400), and in a long conversation, the input field and &quot;Send&quot; button fell out of the list. Now, only actual buttons and fields are added beyond the limit. Unread emails. The agent can&#x27;t distinguish read from new emails by the list text. I had to mark unread emails by classes, aria-labels, and font weight relative to neighbors. Apple Signature. For my Mac, a free Apple ID is sufficient: I built it in Xcode, and Safari accepts the extension without the &quot;unsigned&quot; mode. Distributing a ready-made application without Xcode requires a Developer ID and notarization ($99/year) or going through the Mac App Store. Therefore, the project is currently installed by building it yourself.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117064/?utm_campaign=1117064&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 07 Dec 2026 16:13:19 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Claude Code works great with code and the terminal, but usually, it's accessed through a separate Chrome with Playwright: a clean profile, no logins, and no familiar tabs. I wanted something different: for the agent to work directly in <strong>my</strong> Safari on Mac, where I'm already logged in. It should be able to read pages, click, type, open, and close tabs.</p><p>Letting an AI into a live browser is scary, so from day one, the focus has been on locks. The result is a small open-source project <strong>Safari Hands</strong>: a Safari extension plus an MCP server on Node without dependencies.</p><p>GitHub: <a href="https://github.com/svime85-code/safari-hands">https://github.com/svime85-code/safari-hands</a> (MIT)</p><h3>How it works</h3><pre><code>Claude Code ──stdio (MCP)──▶ bridge/server.mjs ──WebSocket 127.0.0.1 + token──▶ Safari extension
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><ul><li><p><strong>The bridge</strong> is an MCP server that Claude Code launches itself. It only listens on <code>127.0.0.1:47290</code> and gets a new token with each launch. It doesn't access the internet.</p></li><li><p><strong>The extension</strong> receives the port and token from its container application via native messaging. The application can only read one folder: <code>~/.config/safari-hands/</code>.</p></li><li><p><strong>Chat queue.</strong> I have multiple Claude chats open simultaneously. Safari is assigned to the first one that issues a command and is released after 15 minutes of inactivity. If a chat gets stuck, there's a "Release Safari from all chats" button in the extension's popup.</p></li></ul><p>Agent tools: <code>read_page</code>, <code>find</code>, <code>click</code>, <code>click_text</code>, <code>type</code>, <code>scroll</code>, <code>navigate</code>, <code>tab_open/switch/close</code>, <code>screenshot</code>, <code>upload</code>. Arbitrary JavaScript, access to cookies, passwords, and network logs are intentionally excluded.</p><h3>Locks</h3><p>This is the main reason to look at the code.</p><ol><li><p><strong>Tabs only by permission.</strong> Until I click "Allow Claude on this tab," the agent can't see it. Tabs it opens itself are considered allowed. The extension icon is blue when the agent is on the current tab and pale when it's not.</p></li><li><p><strong>Mail and messengers</strong> (Gmail, Yandex, Mail.ru, Telegram, WhatsApp, VK, MAX…) are opened only by my button and only on the site I've allowed.</p></li><li><p><strong>Banks, payment services, crypto, password managers, login, and recovery pages</strong> are permanently closed. There are no buttons or settings for them.</p></li><li><p><strong>Government websites</strong> are closed. They can be opened for 30 minutes with a master password known only to me. The password is stored as PBKDF2-SHA256 (600k iterations). After errors, an exponential backoff is enabled, and after the Mac sleeps, the locks re-engage.</p></li><li><p><strong>Payment, transfer, and purchase buttons</strong> are not pressed by the agent on any site.</p></li><li><p><strong>Sensitive fields</strong> (passwords, SMS codes, card numbers, documents) are not filled by the agent.</p></li><li><p><strong>File uploads</strong> are only from <code>~/Downloads/SafariHands</code>: up to 5 files, up to 10MB each.</p></li></ol><p>The code doesn't prohibit sending emails and messages: otherwise, the agent would be useless for email. This rule is for Claude itself, stated in <code>CLAUDE.md</code>: "send only after my 'yes' in the chat."</p><h3>Pitfalls encountered</h3><ul><li><p><code><strong></strong></code><strong> in JavaScript doesn't catch Cyrillic.</strong> The regex for "Unread: 5" counters failed silently. Only <code>[а-яё]</code> worked.</p></li><li><p><strong>After reinstalling the extension, its Origin changes.</strong> The bridge used to pin the old one and return 403. Now, pinning is updated after a valid token.</p></li><li><p><strong>Long chats in web messengers.</strong> I limited the number of elements the agent sees on a page (400), and in a long conversation, the input field and "Send" button fell out of the list. Now, only actual buttons and fields are added beyond the limit.</p></li><li><p><strong>Unread emails.</strong> The agent can't distinguish read from new emails by the list text. I had to mark unread emails by classes, aria-labels, and font weight relative to neighbors.</p></li><li><p><strong>Apple Signature.</strong> For my Mac, a free Apple ID is sufficient: I built it in Xcode, and Safari accepts the extension without the "unsigned" mode. Distributing a ready-made application without Xcode requires a Developer ID and notarization ($99/year) or going through the Mac App Store. Therefore, the project is currently installed by building it yourself.</p></li></ul><h3>What this has enabled in practice</h3><p>Now I can type in the chat, "check my email for unread messages," "open MAX and read new messages," "find so-and-so and write to them..." Claude does this in my Safari, and I see the tabs switching on my screen. It only sends after my "yes."</p><h3>Try it out</h3><p>You'll need macOS, Safari 17+, Xcode, Node 18+, and Claude Code:</p><pre><code>BUNDLE_ID=com.yourname.safari-hands TEAM=&lt;your Team ID&gt; ./tools/install.sh
+claude mcp add safari --scope user -- node /full/path/to/safari-hands/bridge/server.mjs
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The project is a hobbyist effort, provided as-is. You can test the locks without Safari: <code>node test/gate-test.mjs</code>. I'd appreciate feedback, especially on security—in the Issues or Discussions on GitHub.</p><p>Made this with my buddy—Claude.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

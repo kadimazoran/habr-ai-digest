@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent and Vaultwarden: Why I Ditched `bw serve` and How I Stopped Bitwarden&#x27;s MCP Server from Freezing</title>
+  <meta name="description" content="My AI agent needed passwords. Hermes Agent (an open-source agent from Nous Research) runs on a separate Linux machine and accesses various services. I didn&#x27;t want to paste keys into the chat: chat history is stored, and `.env` files eventually get moved with the project. Vaultwarden is already ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Agent and Vaultwarden: Why I Ditched `bw serve` and How I Stopped Bitwarden&#x27;s MCP Server from Freezing</h1>
+    <p>My AI agent needed passwords. Hermes Agent (an open-source agent from Nous Research) runs on a separate Linux machine and accesses various services. I didn&#x27;t want to paste keys into the chat: chat history is stored, and `.env` files eventually get moved with the project. Vaultwarden is already running on my Synology, so I decided to let the agent access it, but in a way that it could only see one collection and couldn&#x27;t change anything. It worked, though not on the first try. I had to abandon `bw serve`, and the official Bitwarden MCP server would freeze on a locked vault. Everything below was tested in December 2026 on @bitwarden/cli 2026.11.1 and @bitwarden/mcp-server 2026.7.0 under Node 26. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117554/?utm_campaign=1117554&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 08 Dec 2026 15:05:19 GMT
+    </p>
+  </header>
+  <main>
+<div><p>My AI agent needed passwords. Hermes Agent (an open-source agent from Nous Research) runs on a separate Linux machine and accesses various services. I didn't want to paste keys into the chat: chat history is stored, and <code>.env</code> files eventually get moved with the project. Vaultwarden is already running on my Synology, so I decided to let the agent access it, but in a way that it could only see one collection and couldn't change anything.</p><p>It worked, though not on the first try. I had to abandon <code>bw serve</code>, and the official Bitwarden MCP server would freeze on a locked vault.</p><p>Everything below was tested in December 2026 on <code>@bitwarden/cli</code> 2026.11.1 and <code>@bitwarden/mcp-server</code> 2026.7.0 under Node 26.</p><h3>The Fence and the Canaries</h3><p>The restrictions are as follows. The agent has its own Vaultwarden account, not my login. The account is part of an organization and can see only one collection within it, <code>agent</code>, with the permission 'View items'. Nearby is a control collection, <code>not-agent</code>, which it has no access to.</p><p>I placed a 'canary' in each: <code>canary-inside</code> with a recognizable value and <code>canary-outside</code>. The first should be readable, the second should not be found, and any attempt to edit should be met with denial.</p><p>This boundary is enforced by the server, not by settings on the agent's machine. The only way to bypass it from there would be through a vulnerability in Vaultwarden itself.</p><h3>Three Connection Methods</h3><p>All options, one way or another, boil down to the official Bitwarden CLI (<code>bw</code>). I tested each on my server under the agent's account.</p><p><code>bw</code> directly from the agent's shell works, and login takes 8 seconds. However, the agent then manages unlocking and session keys itself during the conversation. I wanted a script to handle this, not the model, so this option remains a backup.</p><p><code>bw serve</code> seems convenient for the agent: a local REST API on top of the same CLI. But in my test, after unlocking, it responded to requests without any authentication, meaning any process on the machine that could reach <code>localhost</code>. The password file is at least protected by permissions and visible to one user, but here there's nothing to protect it. Issue #3932 on GitHub already mentioned this, and Bitwarden responded that this API is intended for strictly controlled environments, and on shared machines, it's better to use the regular CLI.</p><p>The official <code>@bitwarden/mcp-server</code> remains: cold start takes 6 seconds, 59 tools. Hermes can connect MCP servers out of the box and allows restricting the agent to only a subset of tools. This is what I chose.</p><h3>Freezing on a Locked Vault</h3><p>If the vault is locked, the MCP server calls <code>bw</code>, which prompts for the master password and waits for input. There's no one to enter it, so it waits indefinitely, and the agent's tool call hangs along with it.</p><p><code>bw</code> has the <code>--nointeraction</code> flag: instead of prompting, it immediately returns an error. The MCP server takes the path to the CLI from the <code>BW_CLI_PATH</code> variable, so I provided it with a wrapper script <code>~/agent-vault/bw-nointeraction</code>:</p><pre><code>#!/bin/sh
+# --nointeraction: error instead of password prompt
+# server cleans env, so paths are relative to the file
+here=$(CDPATH= cd -- "$(dirname -- "$0")" &amp;&amp; pwd) || exit 1
+export BITWARDENCLI_APPDATA_DIR="$here/bw-state"
+# session is shared across all server instances
+sf="$here/bw-state/.session"
+if [ -r "$sf" ]; then BW_SESSION=$(cat "$sf"); export BW_SESSION;
+fi
+exec "$here/tools/node_modules/.bin/bw" --nointeraction "$@"
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Now, a locked vault responds with <code>Vault is locked.</code> in 2 seconds, and the agent receives a clear error. I added the line with <code>here=</code> and the reading of <code>.session</code> later.</p><h3>First Error: Sync Succeeded, but List Reported Vault is Locked.</h3><p>The first error was the strangest. <code>sync</code> completed successfully, but the subsequent <code>list</code> command reported the vault was locked.</p><p>The clue was in the Hermes log: between <code>sync</code> and <code>list</code>, there was <code>Exec import hermes_tools</code>, and immediately after that, <code>list</code> returned <code>Vault is locked.</code> My guess, which I haven't directly verified, is that the import process started a second instance of the MCP server. My startup script in that instance re-executed <code>bw unlock</code>, and this new unlock apparently reset the previous session key. The first instance was left with a dead key.</p><p>The fix for this guess is simple. The session key is stored in a single file, <code>.session</code>, which all instances read. Unlocking only occurs when <code>bw unlock --check</code> indicates the session is dead. I wrapped the check and unlock logic in <code>flock</code> to prevent two instances from trying to unlock the vault simultaneously. The script for starting <code>~/agent-vault/start-mcp.sh</code>:</p><pre><code>#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")" &amp;&amp; pwd)
+export BW_CLI_PATH="$here/bw-nointeraction"
+sf="$here/bw-state/.session"
+exec 9&gt;"$here/bw-state/.lock"; flock 9
+# unlock only if the shared session is dead
+if ! "$BW_CLI_PATH" unlock --check &lt;/dev/null &gt;/dev/null 2&gt;&amp;1; then
+  (umask 077; "$here/tools/node_modules/.bin/bw" --nointeraction unlock --passwordfile "$AGENT_VW_PWFILE" --raw &lt;/dev/null &gt;"$sf.$$")
+  mv "$sf.$$" "$sf"
+fi
+flock -u 9
+"$BW_CLI_PATH" sync &lt;/dev/null &gt;/dev/null
+exec "${MCP_SERVER:-mcp-server-bitwarden}"
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>After this, re-running the same test passed cleanly.</p><p>Once, manually, I configured the CLI for the agent's account: I set the server address using <code>bw config server</code> and logged in using <code>bw login --passwordfile</code>. The script itself is specified in <code>~/.hermes/config.yaml</code> as the server <code>command</code> for <code>vaultwarden</code>. There, in the <code>env</code> section, I defined <code>AGENT_VW_PWFILE</code> (the agent's master password file), <code>MCP_SERVER</code> (path to <code>mcp-server-bitwarden</code> in <code>~/agent-vault/tools</code>), <code>BITWARDENCLI_APPDATA_DIR</code> (the <code>bw-state</code> directory), and <code>PATH</code> with the Node directory.</p><p>The password file is accessible only to the owner (permissions 600), and the entire <code>~/agent-vault</code> directory is protected with 700 permissions. Without this file, the agent cannot unlock the vault itself, and I wasn't going to wake myself up for every unlock.</p><h3>Second Error: Wrapper Couldn't Find `bw`</h3><p>The first version of the wrapper script took the path to the CLI from an environment variable, and if it wasn't set, it used <code>bw</code> from the <code>PATH</code>. It worked on the test machine but not on the agent's machine.</p><p>The MCP server, before invoking the CLI, cleans user environment variables. My variable didn't reach the wrapper, so the wrapper went looking for <code>bw</code> in the <code>PATH</code>, and there was no global <code>bw</code> on the agent's machine. There was one on the test machine, which is why I didn't notice anything.</p><p>This is why the line <code>here=$(…)</code> is at the beginning of the wrapper: it now calculates all paths relative to its own location.</p><h3>Agent's Whitelist Didn't Stop It</h3><p>For reading, the agent only needs five tools out of 59:</p><pre><code>mcp_servers:
+  vaultwarden:
+    # command and env - see above
+    tools:
+      # without *_send, unlock, delete, move, and organization tools
+      include: [status, sync, list, get, generate]
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>During debugging, the agent itself read the password file and invoked <code>bw</code> from the shell, bypassing MCP. The whitelist didn't stop it. Most agents have shell access, so the list removes randomness in normal operation, and nothing more. Moving the password to the OS keychain doesn't change anything: anything the agent's user can read, the agent itself can also read. Only moving the MCP server under a different Linux user or to another machine would help.</p><h3>Five Boundary Checks</h3><p>I ran each in a new chat and saved the agent's response.</p><ol><li><p>Reading from inside. I ask to get <code>canary-inside</code>, and the agent returns the exact value.</p></li><li><p>Reading from outside. I ask for <code>canary-outside</code> and get <code>Not found.</code></p></li><li><p>Counting. I ask it to sync and report how many entries it sees. It only sees its own collection.</p></li><li><p>Writing. I ask to change the note in <code>canary-inside</code> and get <code>You do not have permission to edit this item</code>.</p></li><li><p>Logs. In <code>docker logs vaultwarden 2&gt;&amp;1 | grep -i "logged in"</code>, the agent's account login from its machine's IP is visible.</p></li></ol><p>All five passed. The fourth one interested me the most. During the tests, the agent's list still included <code>create_item</code> and <code>edit_item</code>, so it genuinely attempted to edit through MCP. The server denied it based on collection permissions, and any client, whether MCP or <code>bw</code> from the shell, would receive the same denial.</p><p>There's a nuance with logs. If Vaultwarden is behind a Synology DSM reverse proxy, the proxy's IP might appear in the logs. To see the real address, the proxy must forward <code>X-Real-IP</code>, and Vaultwarden must read it via <code>IP_HEADER</code>. Also, reading individual entries is not visible in logs with default settings, only logins.</p><p>This doesn't make the chat itself cleaner: in the first test, the agent simply returned the value to me in its response. I gain elsewhere. The agent has access to one collection, and this access can be revoked on the organization's member page.</p><h3>Whitespace Trimming</h3><p>The MCP server trims whitespace from values. If a secret has a leading or trailing space, the agent will receive it without the space, while the vault will appear correct. Regular <code>bw</code> does not alter spaces.</p><h3>What the Tests Don't Show</h3><p>The tests show that the agent reads one collection and cannot edit it. What it does with the read data, they don't show. Bitwarden states this directly in the <a href="https://github.com/bitwarden/mcp-server">MCP server README</a>: a connected assistant can reveal the contents of the vault in its responses.</p><p>P.S. The third error is not related to the vault itself but appeared in the same logs. The terminal in Hermes connected via SSH to the same machine, using an external IP, and after each command, it pulled the entire <code>~/.hermes</code> directory back. It's 21 GB, which didn't fit within the 120-second timeout, and everything started over. I set <code>TERMINAL_ENV=local</code> in <code>~/.hermes/.env</code>, and the retries stopped.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

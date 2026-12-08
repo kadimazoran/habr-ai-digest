@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harnessing Obsoletes LLMs</title>
+  <meta name="description" content="This morning, an email newsletter from HF arrived. I usually check the contents if the first three items are of interest. And what did I see today? Find out">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Harnessing Obsoletes LLMs</h1>
+    <p>This morning, an email newsletter from HF arrived. I usually check the contents if the first three items are of interest. And what did I see today? Find out</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1117600/?utm_campaign=1117600&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 08 Dec 2026 16:42:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>This morning, an email newsletter from HF arrived. I usually check the contents if the first three items are of interest. And what did I see today?</p><p><a href="https://huggingface.co/papers/2612.04464">ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments</a></p><h2>Isn't that cool?</h2><p>Just imagine, forcing a poor LLM to work not by prompt, but by meaning, in the format: "You are X, your overall task is Y, don't make mistakes, good luck!". Just like in real life!</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/58/56/a9/5856a99b3c8d729b338203d89d0f0174.png"/></figure><p>But this is the general idea that <a href="https://habr.com/ru/articles/1117364/">I outlined earlier</a>, but there is an absolutely missed point that remained without significant attention.</p><h2>Hermes and Life</h2><p>For those who don't know (I envy you). Hermes is the most popular open-source AI agent (200k+ stars on GitHub, by the way!). It is praised for self-development, it writes its own skills, corrects them in the process of execution. And based on this, everyone concludes that it should work significantly better, albeit with higher token costs.</p><p>But, the authors of this excellent article showed...</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/4b/36/b0/4b36b09d2d46565b6c4434f595f1309c.png"/></figure><p>That Hermes (aka hyped harness) loses!</p><p>And it loses on all three tested models:</p><ul><li><p>Kimi K3.1 Pro: 18 successfully completed workdays out of 30 without Hermes, 10 with Hermes.</p></li><li><p>MiniMax M3.1 Flash: 4 out of 30 without Hermes, none with Hermes.</p></li><li><p>DeepSeek V4.1 Flash: 3 out of 30 without Hermes, none with Hermes.</p></li></ul><p>Disabling the tool search mechanism in Hermes does not fundamentally change the situation.</p><p>To be fair, the experiments were not conducted on top closed models. It would be interesting to see similar results with Claude Fable 5.2, but what we don't have, we don't have.</p><p>By the way, if you are interested in how such systems are evaluated in general, I recommend <a href="https://consumora.ru/courses/kurs-po-transformeram-i-bol-shim-yazykovym-modelyam-llm-2026/lessons/l_5bed5632f7e4b6e519c20a16a892ea65">"Evaluation and Diagnostics of Judge Language Models and Agents"</a>.</p><h3>Then why the harness?</h3><p>This is what really interested me. As a baseline solution, the authors use an almost bare agent loop. The model receives a system prompt, tools, and the ability to call them sequentially.</p><p>At the same time, even DeepSeek V4.1 Flash copes with the work better than the same model, burdened with additional planning, delegation, and tool search mechanisms.</p><p>Have we really reached a point where a language model understands how it should organize its own activities better than the developers of agent systems?</p><p>It's both funny and sad that harness is now being talked about everywhere, even though we have a very poorly developed culture of evaluating it.</p><p>Of course, drawing such a conclusion based on a single benchmark would be somewhat rash (more on this in the lesson <a href="https://consumora.ru/courses/kurs-po-transformeram-i-bol-shim-yazykovym-modelyam-llm-2026/lessons/l_f8b069f2984290c43a1e1d58b6e92da2">"Evaluation of Language Models and Benchmark Reliability"</a>).</p><p>But now I'm very interested in what part of the functionality of modern harnesses actually improves model performance, and what compensates for the shortcomings of models from six months ago and has already become technical debt.</p><p>And isn't it time we evaluated harnesses with about the same scrutiny as we evaluate language models themselves?</p><h3>Additional Materials</h3><ul><li><p><a href="https://arxiv.org/abs/2612.04464">Original ORGWorld paper on arXiv</a>.</p></li><li><p><a href="https://orgworld.2act.ai/blog/results-in-detail/">Detailed experiment results</a>.</p></li><li><p><a href="https://consumora.ru/courses/kurs-po-transformeram-i-bol-shim-yazykovym-modelyam-llm-2026">Open course on transformers and large language models</a> (you can also download for free in PDF and EPUB).</p></li></ul><p>My <a href="https://t.me/goreotml">humble Telegram channel</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

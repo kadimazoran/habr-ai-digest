@@ -6615,6 +6615,70 @@
     "summary": "Digital Replica, a digital womb, and engineering introspection after a year and a half of intensive work with LLMs. A year and a half ago, I thought I was just learning to work with large language models. Now, I have a much stranger feeling: all this time, I've been gradually exploring my own mind. Not in a psychological sense—I wasn't trying to figure out what I feel and why. I was dissecting it like an engineer dissects a working system: by functions, failures, memory, states, feedback loops, and recovery methods. It happened completely unplanned. I led long projects with ChatGPT and other LLMs, wrote books, designed ERP technology, researched enterprises, government, and digital identity. A project could live for weeks and months, move from one chat to another, accumulate documents, databases, rules, and its own language. And the longer the work went on, the clearer it became: the language model itself was only part of the system. Everything else, for a long time, was done by me unnoticed. I remembered where we left off. I knew which decision had already been made and which was just a hypothesis. I remembered tables in MS SQL that the model forgot to open. I maintained connections between books and projects, restored context after moving to a new chat, determined the next step, and decided whether the result was acceptable. It seemed natural because I had been doing roughly the same thing with employees, project teams, and my own tasks my whole life. Then I started transferring these functions outward, one by one. And that's when the question arose, which now seems more important to me than the usual debate about whether artificial intelligence will replace humans. Read more",
     "title": "If the main effect of LLMs is not replacing humans, but the opportunity to engineer and rebuild one's own mind for the first time?"
   },
+  "https://habr.com/ru/articles/1117546/?utm_campaign=1117546&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 15:01:25 GMT",
+    "slug": "1117546",
+    "source_url": "https://habr.com/ru/articles/1117546/?utm_campaign=1117546&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Hi Habr. I write backend in .NET, and in my free time, my family and I create games based on Slavic mythology – for example, Home Haunt, an AR horror game based on \"Viy\" for iPhone. I also occasionally make small apps for iOS and Android. Over three months, my habit of working with agents evolved into an open-source plugin for Claude Code – agentic-sdd-flow. I'll explain how it works, where I stumbled, and how much it costs in tokens. The numbers are my own, measured on the same task, and not all of them favor the plugin. Read more",
+    "title": "My Claude Code Flow: Spec, TDD, Review with Finding Verification. And Why It's More Expensive Than I'd Like"
+  },
+  "https://habr.com/ru/articles/1117554/?utm_campaign=1117554&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 15:05:19 GMT",
+    "slug": "1117554",
+    "source_url": "https://habr.com/ru/articles/1117554/?utm_campaign=1117554&utm_source=habrahabr&utm_medium=rss",
+    "summary": "My AI agent needed passwords. Hermes Agent (an open-source agent from Nous Research) runs on a separate Linux machine and accesses various services. I didn't want to paste keys into the chat: chat history is stored, and `.env` files eventually get moved with the project. Vaultwarden is already running on my Synology, so I decided to let the agent access it, but in a way that it could only see one collection and couldn't change anything. It worked, though not on the first try. I had to abandon `bw serve`, and the official Bitwarden MCP server would freeze on a locked vault. Everything below was tested in December 2026 on @bitwarden/cli 2026.11.1 and @bitwarden/mcp-server 2026.7.0 under Node 26. Read on",
+    "title": "AI Agent and Vaultwarden: Why I Ditched `bw serve` and How I Stopped Bitwarden's MCP Server from Freezing"
+  },
+  "https://habr.com/ru/articles/1117586/?utm_campaign=1117586&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 16:26:06 GMT",
+    "slug": "1117586",
+    "source_url": "https://habr.com/ru/articles/1117586/?utm_campaign=1117586&utm_source=habrahabr&utm_medium=rss",
+    "summary": "First, there was the corporate OmnesBot: Python, OneKE, KAG knowledge graph on OpenSPG, roles, and branches. It remembered everything about work and nothing about my projects. Three months later, I started ob2h - a local brain on Rust: memory, code graph, night dreaming, PC and VPS synchronization. What's inside, live numbers, and where the pitfalls are. Read more",
+    "title": "A corporate knowledge graph bot remembered everything. My projects didn't fit."
+  },
+  "https://habr.com/ru/articles/1117600/?utm_campaign=1117600&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 16:42:08 GMT",
+    "slug": "1117600",
+    "source_url": "https://habr.com/ru/articles/1117600/?utm_campaign=1117600&utm_source=habrahabr&utm_medium=rss",
+    "summary": "This morning, an email newsletter from HF arrived. I usually check the contents if the first three items are of interest. And what did I see today? Find out",
+    "title": "Harnessing Obsoletes LLMs"
+  },
+  "https://habr.com/ru/articles/1117610/?utm_campaign=1117610&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 17:02:47 GMT",
+    "slug": "1117610",
+    "source_url": "https://habr.com/ru/articles/1117610/?utm_campaign=1117610&utm_source=habrahabr&utm_medium=rss",
+    "summary": "The standard Qwen/Qwen3.8-27B checkpoint in BF16 takes up 51 GB of VRAM and physically doesn't fit on an RTX 4090 (24 GB) or a server-grade L40S (48 GB). Most advanced compression schemes only address the size issue, often sacrificing speed compared to basic formats. For instance, on an A100-80GB, standard bitsandbytes NF4 compresses the model from 51 GB to 16.7 GB, but generation speed drops from 11.44 to 9.99 tok/s. Entropy compressors like DFloat11 use Huffman coding for weights but decompress them back into VRAM before matrix-vector multiplication, negating memory bandwidth savings. I decided to test the practical lower bound: can we store a 27B model's weights in entropy-compressed form (< 1 bit per weight, including all metadata) and decode the Huffman stream directly in CUDA core registers, without unpacking dense matrices into memory or using floating-point multiplications in the inner loop? This led to EntroLUT - an .elut format and a set of CUDA/Triton kernels, tested on Qwen/Qwen3.8-27B (64 layers: 48 Gated DeltaNet and 16 Gated Full Attention layers, 24.33 billion linear parameters). The entire prototype, conversion, testing, and distillation cost about $16 on Modal serverless containers. Regarding the project's status: the engine is very promising in terms of system, size, and speed (2.37 GB weights, 6.12 GB active VRAM, kernels up to 7.65x faster than cuBLAS BF16 and up to 4.9x faster than W4A16 Triton, 212.6 tok/s on a single L40S). However, at 0.835 bits/weight with frozen ternary weights, it's currently a research release, not a daily replacement for Q4 (WikiText-2 PPL dropped from ~936 to 23.21 compared to 7.02 for BF16, but complex multi-step math on GSM8K is still weak). Below, I'll detail the format and CUDA kernel, explain why the diagonal Hessian broke after Hadamard transform, why the cheap L40S matched H100 at 0.835 BPW, and the pitfalls encountered during block PV-tuning.",
+    "title": "Compressing Qwen3.8-27B to 0.835 bits/weight: Huffman decoding in CUDA registers and why L40S caught up to H100"
+  },
+  "https://habr.com/ru/articles/1117638/?utm_campaign=1117638&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 18:00:10 GMT",
+    "slug": "1117638",
+    "source_url": "https://habr.com/ru/articles/1117638/?utm_campaign=1117638&utm_source=habrahabr&utm_medium=rss",
+    "summary": "I've been told so many times that ChatGPT is starting to suggest how to apply it for business, etc. I've heard so many of these stories. But today I encountered this: Read more",
+    "title": "AI is the best salesperson for itself"
+  },
+  "https://habr.com/ru/articles/1117646/?utm_campaign=1117646&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 18:07:30 GMT",
+    "slug": "1117646",
+    "source_url": "https://habr.com/ru/articles/1117646/?utm_campaign=1117646&utm_source=habrahabr&utm_medium=rss",
+    "summary": "The beginning is here (it wasn't planned this way, but it turned out that way). Having figured out that the current definition of the term \"artificial intelligence technologies\" in the National Strategy for the Development of Artificial Intelligence for the period up to 2030, approved by Decree of the President of the Russian Federation No. 490 dated 10.10.2019 (as amended by Decree of the President of the Russian Federation No. 124 dated 15.02.2024) (hereinafter referred to as the National Strategy) only lists (groups) technologies and does not reveal the subject that allows distinguishing AI technologies from many other groups or types of technologies, the next step is to try to find and understand which specific technologies, belonging to one group or another, are designated as AI technologies (even if they are not inherently so). Read more",
+    "title": "The Concept of \"Artificial Intelligence Technologies\" in Russian Regulatory Acts: An Addition"
+  },
+  "https://habr.com/ru/articles/1117666/?utm_campaign=1117666&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 20:02:34 GMT",
+    "slug": "1117666",
+    "source_url": "https://habr.com/ru/articles/1117666/?utm_campaign=1117666&utm_source=habrahabr&utm_medium=rss",
+    "summary": "The task of packaging resources for 1C mobile applications led to the creation of a standalone archiver in pure built-in language. Inside: full support for ZIP (Store, Deflate 0..9, ZipCrypto), GZIP, ZLIB, TAR, and TAR.GZ formats; a Cyrillic transcoder (UTF-8, CP866, CP1251, KOI8-R, MacCyrillic); an in-memory virtual file system (VFS); and protection against archive bombs. No external components, COM objects, or PowerShell – a single module that works everywhere: from old 1C 8.0.5 to 8.5, on Windows, Linux, macOS, smartphones, and PDAs. Read more",
+    "title": "Evening Shooter with Google AI Search and Supermium Gave Birth to AlchimickArchiver on 1C's Built-in Language via God-coding"
+  },
   "https://habr.com/ru/companies/1c/articles/1071340/?utm_campaign=1071340&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Thu, 03 Sep 2026 07:18:11 GMT",
@@ -7126,6 +7190,14 @@
     "source_url": "https://habr.com/ru/companies/bothub/articles/1117084/?utm_campaign=1117084&utm_source=habrahabr&utm_medium=rss",
     "summary": "Researchers from Microsoft Research have published an article about this and introduced Freehand, a minimalist harness for AI agents. Unlike Codex, Claude Code, and Gemini CLI, it imposes almost no rules on the model, allowing it to independently choose tools and strategies for solving tasks. In tests, the approach outperformed the proprietary wrappers of model developers in all 11 configurations. Traditional harnesses predefine a set of tools, rules for their use, timeouts, and methods for managing context. While such limitations are beneficial for weaker models, they can hinder stronger ones from independently finding optimal solutions. Read more",
     "title": "Why Modern Harnesses Are Useless for Flagship Models"
+  },
+  "https://habr.com/ru/companies/bothub/articles/1117650/?utm_campaign=1117650&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 18:28:54 GMT",
+    "slug": "1117650",
+    "source_url": "https://habr.com/ru/companies/bothub/articles/1117650/?utm_campaign=1117650&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Google introduced Nano Banana 3, a new version of its AI model for image generation and editing. It can now separate a finished picture into layers, modify individual objects, and export editable SVG files. Read more",
+    "title": "Google released Nano Banana 3: a neural network learned to edit images by layers"
   },
   "https://habr.com/ru/companies/cinimex/articles/1088534/?utm_campaign=1088534&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -8182,6 +8254,14 @@
     "source_url": "https://habr.com/ru/companies/otus/articles/1108096/?utm_campaign=1108096&utm_source=habrahabr&utm_medium=rss",
     "summary": "64 pull requests in two hours is an impressive result of AI agents' work. But the faster agents write and merge code, the more acute the quality control issue becomes: how to ensure that the changes are truly ready for release? We will examine the experience of organizing parallel development with 11 Claude Code agents on three projects, analyze errors, review issues, and the limitations of automated testing. We will also find out why a human can become the main bottleneck in agent-based development. Read about the experiment",
     "title": "[Translation] 64 PRs Before Lunch: How AI Agents Accelerated Development, and I Became the Bottleneck"
+  },
+  "https://habr.com/ru/companies/otus/articles/1115164/?utm_campaign=1115164&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Tue, 08 Dec 2026 19:16:35 GMT",
+    "slug": "1115164",
+    "source_url": "https://habr.com/ru/companies/otus/articles/1115164/?utm_campaign=1115164&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Even if all 10,000 employees in a company get an AI assistant, the company might just end up with 10,000 individual chats. While each person solves tasks in their own chat, a lucky find by one engineer might remain their personal trick. In the article, we analyze four scenarios of collaboration with artificial intelligence and how the role of people changes in each – from a team that teaches the assistant its rules to an expert whom agents themselves call for advice. Compare the four scenarios",
+    "title": "[Translation] Three employees with AI work for an entire department. Why doesn't this make the company more efficient?"
   },
   "https://habr.com/ru/companies/otus/articles/1115682/?utm_campaign=1115682&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",

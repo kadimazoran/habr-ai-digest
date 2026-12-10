@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Antigravity Limits Are Melting, and the Model Is Getting Dumber Before Our Eyes</title>
+  <meta name="description" content="In early December, the Antigravity subscription started melting away in a couple of evenings, and Gemini 4 Neon began responding with placeholders and throwing 503 errors. Instead of guessing based on others&#x27; threads, I downloaded my 45 local client logs from the past two weeks and ran them thr">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Antigravity Limits Are Melting, and the Model Is Getting Dumber Before Our Eyes</h1>
+    <p>In early December, the Antigravity subscription started melting away in a couple of evenings, and Gemini 4 Neon began responding with placeholders and throwing 503 errors. Instead of guessing based on others&#x27; threads, I downloaded my 45 local client logs from the past two weeks and ran them through a parser. The script uncovered a hidden background verification chain bypassing the /usage command and pinpointed the exact day quotas broke. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118164/?utm_campaign=1118164&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 21:39:00 GMT
+    </p>
+  </header>
+  <main>
+<div><p>As recently as late November, the Antigravity and Gemini 4 Neon combination comfortably lasted me a full work week. The model was released on November 18th, confidently handled multi-file edits, and didn't force me to check the consumption scale every two hours.</p><p>In early December, everything broke down within a couple of days. The weekly Google AI Ultra quota for $199.99 started burning through in two intensive evenings, the speed counter in the corner of the window showed wild thousands of tokens per second, and Gemini 4 Neon itself suddenly started economizing on reasoning, leaving lazy placeholders in the code. For developers from Russia and the CIS who purchase Google AI Pro for $19.99 and the higher-tier Ultra through foreign cards and intermediaries with commissions, such a reduction hits the wallet doubly hard.</p><p>There's little point in arguing in the comments about whether Google cut the limits by a third or if it's another client bug. I collected 45 of my own Antigravity local logs for the period from November 25th to December 6th, totaling 48.49 MB, cleaned up paths and keys, and ran all files through the <code>audit_agy_logs.py</code> script. The picture inside turned out to be completely unlike the usual consumption from code.</p><h3>What Was Found in 45 Antigravity Local Logs</h3><p>The first finding is not visible at all in the <code>/usage</code> command. Under the hood of Antigravity, a three-stage security check pipeline runs with every agent step, and its traffic is completely hidden from the user.</p><div><div><table><tbody><tr><th><p>Log Stage</p></th><th><p>Executor</p></th><th><p>Calls</p></th><th><p>Text Volume</p></th><th><p>Result</p></th></tr><tr><td><p><code>agy_tool_safety</code></p></td><td><p>Local Filter</p></td><td><p>48,203</p></td><td><p>20,434 escalations further</p></td><td><p>First Layer Filter</p></td></tr><tr><td><p><code>sir_flash_lite</code></p></td><td><p><code>MODEL_TIER_FLASH_LITE</code></p></td><td><p>20,434</p></td><td><p>281.2 million characters</p></td><td><p>1,750 passed up</p></td></tr><tr><td><p><code>severe_internal_risks_agy</code></p></td><td><p><code>gemini-4-hydrogen-sonar</code></p></td><td><p>1,779</p></td><td><p>475.6 million characters</p></td><td><p><code>triggered=0</code></p></td></tr></tbody></table></div></div><p>The numbers at the third stage look particularly strange. The average request in <code>sir_flash_lite</code> is 4,499 characters by median, reaches 43,685 at p90, and peaks at 48,059. But when the check reaches <code>severe_internal_risks_agy</code> on the <code>gemini-4-hydrogen-sonar</code> model, the client sends up to 300,051 characters in the background per step, with p90 at 301,663 and a maximum of 302,892 characters per call.</p><p>In total, over the active days, my logs recorded 22,213 hidden LLM security calls for 756.8 million characters. Out of 1,779 heavy third-stage checks, the <code>triggered</code> flag did not activate even once. The pipeline did not catch a single real threat, but more than three-quarters of a billion characters went into the background, bypassing the <code>/usage</code> counter. With a closed formula, Google does not disclose what portion of this traffic falls on the subscriber's limit, but background checks have previously been included in the general gateway in reports on bug <code>#1886</code>.</p><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>qwen4-35b-a3b — an example of working with long context</title>
+  <meta name="description" content="Alibaba has done something unusual. A simple test of the quantized qwen4-35b-a3b:udQ4kxl on long contexts is surprising. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>qwen4-35b-a3b — an example of working with long context</h1>
+    <p>Alibaba has done something unusual. A simple test of the quantized qwen4-35b-a3b:udQ4kxl on long contexts is surprising. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118148/?utm_campaign=1118148&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 20:15:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>The "Navibkodil" benchmark collects .c/.h source files (along with filenames) into a single request. For each file, it adds one random define name and value and asks a random question (with an error rate of about 1 in 30 for 300k tokens, and 4 errors out of 24 for 1M tokens). All other tests have 100% correct answers.</p><pre><code>$ python3 longctx_bench.py $((1000*1024*1024)) 10
+
+Context: 1105040 tokens., 218 files, 32 insertions.
+Log: logs/run_seed20261205_20261205_194710.jsonl
+[1/10] OK  "14" (110.5 s) How many generated variables (starting with IPREFFIX_) have a numerical value less than 783674? Answer with a number only.
+[2/10] OK  "IPREFFIX_mike, IPREFFIX_papa, IPREFFIX_zulu, IPREFFIX_echo, IPREFFIX_lima, IPREFFIX_xray, IPREFFIX_foxtrot, IPREFFIX_november" (18.7 s) List all generated variables with an even numerical value, separated by commas.
+[3/10] OK  "IPREFFIX_uniform, IPREFFIX_victor, IPREFFIX_juliett, IPREFFIX_cobalt, IPREFFIX_hotel, IPREFFIX_tango, IPREFFIX_quebec, IPREFFIX_alpha" (22.7 s) List all generated variables with an odd numerical value, separated by commas.
+[4/10] FAIL "5" (16.8 s) How many generated variables (starting with IPREFFIX_) have a numerical value less than 458917? Answer with a number only.
+[5/10] OK  "IPREFFIX_zulu" (17.2 s) Which generated variable (starting with IPREFFIX_) has the smallest numerical value? Answer with its name only.
+[6/10] OK  "543081" (12.9 s) List all values (without quotes for strings) of generated variables defined in the file metal/include/metal_compat/cuda_fp8.h, in alphabetical order, separated by commas.
+[7/10] OK  "string" (11.7 s) Does the variable IPREFFIX_oscar take an integer or a string constant? Answer with one word: integer or string.
+[8/10] OK  "IPREFFIX_mike" (12.4 s) List all generated variables defined in the file include/strata/hip_compat/cuda_fp16.h, separated by commas.
+[9/10] OK  "894487" (13.5 s) What is the largest numerical value among the generated variables? Answer with a number only.
+[10/10] OK  "none" (13.4 s) Which preprocessor variables, starting with IPREFFIX_ and ending with delta, have a value greater than 151426? List them separated by commas.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>That is, the model reads a wall of source code and can answer questions complex enough for an LLM.</p><p><strong>It's even worse!</strong> When I was "Navibkodil"-ing the benchmark script, the model made a mistake and forgot to specify the prefix name when generating some questions, like this:</p><pre><code>What generated variable has the string value "BRAVO-13"? Answer with its name only. </code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>And the model answered correctly, GUESSING that these specific defines were generated (there is NO information about which prefix is in the context, I double-checked). They rightly say that models have learned to understand when they are being tested.</p><p>Later, I corrected the method of forming the define name to prevent the model from guessing this (what's the point of testing if the tested subject understands it's being tested?)</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

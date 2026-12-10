@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[REDACTED] in documents eats up working time: how to safely use AI for working with documents</title>
+  <meta name="description" content="Developers have long learned to get the most out of neural networks; they write code with them, find bugs, and create artifacts. The situation for office employees is different: according to a survey by hh.ru and Kontur.Egisda, every second office employee has tried neural networks for work, but onl">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>[REDACTED] in documents eats up working time: how to safely use AI for working with documents</h1>
+    <p>Developers have long learned to get the most out of neural networks; they write code with them, find bugs, and create artifacts. The situation for office employees is different: according to a survey by hh.ru and Kontur.Egisda, every second office employee has tried neural networks for work, but only every fourth uses them regularly. Most often, people ask neural networks to simply find information, or at most to suggest an idea. However, neural networks can do much more, but almost no one uses this potential, and in some companies, the information security (IS) service even prohibits any AI. This is usually due to employees leaking confidential and personal data, which leads to sensitive data being replaced with [REDACTED] or *** before sending. In this article, we analyze why [REDACTED] and *** slow down work with documents and how to speed it up. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/izimask/articles/1118104/?utm_campaign=1118104&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 17:19:36 GMT
+    </p>
+  </header>
+  <main>
+<div><h3>In offices, AI is used like Google</h3><p>Developers have long learned to get the most out of neural networks; they write code with them, find bugs, and create artifacts. The situation for office employees is different: according to a <a href="https://kontur.ru/press/news/88750-nejroseti_dlya_raboty">survey by hh.ru and Kontur.Egisda</a>, every second office employee has tried neural networks for work, but only every fourth uses them regularly. Most often, people ask neural networks to simply find information, or at most to suggest an idea.</p><p>However, neural networks can do much more, but almost no one uses this potential, and in some companies, the information security (IS) service even prohibits any AI.</p><p>This is usually due to employees leaking confidential and personal data, which leads to sensitive data being replaced with [REDACTED] or *** before sending. In this article, we analyze why [REDACTED] and *** slow down work with documents and how to speed it up.</p><h3>Let's look at a real case</h3><p>A contractor missed the deadline for a contract and did not agree to a settlement, meaning the company's lawyer is tasked with preparing a claim. To do this, they gather information from various sources:</p><ul><li><p>the contract and additional agreements</p></li><li><p>correspondence via email and messengers</p></li><li><p>notifications and acts</p></li><li><p>payment orders</p></li></ul><p>Next, they need to extract dates, calculate the delay days and penalties, refer to contract clauses and relevant emails, and in general, formulate the essence of the claim. This is a long and painstaking job, which modern neural networks can do in a few minutes, and even faster if there is a clear template.</p><p>But before sending, personal data (PDn) in all these documents is replaced with *** or [REDACTED]. More than 4 people might be involved in a correspondence, and after replacement, they all become the same ***. In such a scenario, the neural network itself has to guess who is who, which usually leads to several typical problems:</p><p>Firstly, the neural network starts guessing based on endings, pronouns, and the context of the correspondence. It might guess correctly, or it might confuse the contractor with their manager. As a result, the lawyer receives a document where the neural network might mix up the promises and obligations of the parties. The time saved by the neural network has to be spent on providing it with the entire context or part of it and praying that it will now figure it out correctly.</p><p>If the neural network is smarter, instead of a finished document, you'll get a draft with questions like "clarify who is the author of these emails." To answer, the lawyer will again have to provide context.</p><p>Secondly, the prepared claim will contain ***, which will have to be replaced manually before sending anywhere. This is routine work, which can also lead to errors in long documents, as the eye can get tired. </p><p>How to avoid this problem? Use labels like [NAME_1], [PASSPORT_1], [BIK_1] instead of ***. Each person and other data fragment in the document now has a unique ID, which is usually enough for the neural network to compile the document correctly and without unnecessary questions.</p><p>It turns out that with asterisks, the neural network works at half capacity, and the lawyer has to do the other half of the work. With labels, you only need to check the document without spending time on additional clarifications.</p><p>The same problems await the HR manager who is reviewing the explanations from several employees, the manager who is responding to a customer complaint or working with data from the CRM. Often, these tasks require working with phone numbers, addresses, passports, and other data formats. Their completion can easily be accelerated in the same way – by converting all personal data into labels like [PHONE_1], [ADDRESS_1], [ACCOUNT_1] and then assigning the task to an AI agent.</p><h3>How to correctly mask personal data when working with AI</h3><h4>1. The label should clearly indicate the type of data</h4><p>This method provides the neural network with the context that it would otherwise have to figure out. It accurately understands who said what, who represents which party, what types of data are contained in the provided documents, and can even use this data correctly to complete the task, for example, by filling in the details of the parties.</p><h4>2. One label – one entity</h4><p>One person should receive one label, regardless of how they are recorded. Smirnova Olga Viktorovna in the contract, Smirnova O.V. in the signature, and Smirnova in the correspondence should be labeled in such a way that the AI can always understand that it is the same person. Labels should match not only within a single file but also between files that you send for task completion. After anonymization, the surname is no longer in the text, so the neural network will not guess that [NAME_1] in the contract and [NAME_5] in the correspondence refer to the same person.</p><h4>3. Do not hide important context unless disclosure is prohibited</h4><p>The neural network needs the main content of the document: amounts, deadlines, dates, contract clauses, roles of the parties. By themselves, they do not refer to a specific person, so you are not obliged to hide them under Federal Law 152. However, check what data the company considers a trade secret and what is included in a non-disclosure agreement (NDA). You are obliged to hide such data for obvious reasons.</p><h4>4. The format of the labels must remain unchanged</h4><p>The neural network must rewrite the label in its response without changes so that the masker can return the data. Therefore, the label is written in square brackets, in capital letters, and with a number. A common word like "client" will not work, as the neural network will either decline it, rephrase it, or confuse it with a role from the contract. In such a case, the masker will not be able to return the data.</p><h4>5. Explain to the neural network what labels are in the text</h4><p>For example: "Personal data has been replaced with labels like [NAME_1]. In your response, use these labels exactly as they are, in square brackets." Without this prompt, the neural network may not understand that the label format should not be changed, and it will be impossible to return the data from the original source.</p><h3>It's not that simple with anonymization</h3><h4>Cases</h4><p>In Russian, a name changes according to grammatical cases, but a label does not. The neural network will write in the header of the claim: "To the individual entrepreneur [NAME_2]". If the name is substituted as is, it will become "To the individual entrepreneur Petrov Igor Sergeevich," and the claim will have to be edited manually.</p><p>There is a solution – ask the neural network to append the case to the label. In the prompt, it's one phrase: "If the name is not in the nominative case, add the case: [NAME_1_GEN] of whom, [NAME_1_DAT] to whom, [NAME_1_ACC] whom, [NAME_1_INST] by whom, [NAME_1_PREP] about whom." Neural networks handle this well, as the case is understood from the context. It remains to decline the name during substitution. For Russian full names, there are ready-made open libraries, such as Petrovich, which take into account gender and rare endings.</p><h4>Dictionaries</h4><p>The correspondence between labels and actual values is stored in a separate table called a dictionary. Dictionaries are unique and tied to the files and texts that were anonymized using them. This means that within different tasks with different inputs, [NAME_1] might refer to two different people. Substituting the correct dictionary is important for returning data, so it is necessary to provide a way to designate the dictionary and the document so that they cannot be confused during work. The dictionary itself should be stored separately and in accordance with company regulations, as it contains personal data.</p><h3>How to automate these rules</h3><p>Doing all this manually is feasible, but monstrously slow, and on long documents, the eye quickly gets tired. Therefore, anonymization should be automated, and there are already ready-made services for this. Look for those that can:</p><ul><li><p>Find passports, INNs, SNILS, and account numbers;</p></li><li><p>Recognize names and addresses. Rules are not enough here, there are too many ways to write them, so light neural network models like ruBERT work best. They can easily run on an office laptop;</p></li><li><p>Recognize the same person in any case and spelling and assign them a single label;</p></li><li><p>Clean metadata (which includes the document author and revision authors, considered personal data);</p></li><li><p>Show the result before sending, to avoid jumping between files for verification.</p></li></ul><p><em>❗</em><strong><em>For those who do not yet work with AI, all this may seem complicated and scary, but you don't need to memorize any of it: just choose a suitable masker, and all recommendations will be followed automatically.</em></strong></p><h3>How to understand which masker to choose?</h3><p>To figure this out, answer a few simple questions.</p><ol><li><p>What documents do you work with most often? Word, Excel, PDF, scans, or photos. Maskers are made for different tasks and formats, so look for one that suits yours.</p></li><li><p>Does the masker work locally? If the masker uploads the file to a third-party server, you are still transferring personal data to another company. This leads to the need for IS approval and is usually a paid corporate solution. For simple tasks, those that work locally are suitable.</p></li><li><p>Is the data return function required? Some tools only hide data, which is not suitable for everyone.</p></li><li><p>Can it be used on a work computer? Office laptops often lack powerful graphics cards, so a solution that doesn't require significant resources is most convenient.</p></li><li><p>How many documents do you need to process? If you anonymize documents in batches, it's worth looking for batch processing, because without it, you'll spend longer uploading documents than anonymizing them.</p></li></ol><h3>Conclusion</h3><p>It turns out that neural networks can already relieve offices of a large part of document-related routine, but the current approach to data masking hinders this. Neural networks have not yet become a common practice in offices, so few people think about masking while preserving context. Those who figure this out now will work with documents significantly faster. The main thing is not to forget about quality control:)</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

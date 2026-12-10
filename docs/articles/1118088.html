@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Properly Delegate Tasks to AI Agents. My Three Rules</title>
+  <meta name="description" content="Before a new feature, I might spend an hour on code/studying others&#x27; solutions without asking an agent to change a single line. I open similar implementations, read documentation, and see how others have solved the same problem. Only when I have my own answer do I start delegating. If I skip th">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to Properly Delegate Tasks to AI Agents. My Three Rules</h1>
+    <p>Before a new feature, I might spend an hour on code/studying others&#x27; solutions without asking an agent to change a single line. I open similar implementations, read documentation, and see how others have solved the same problem. Only when I have my own answer do I start delegating. If I skip this part, the agent&#x27;s first edit forces me to make a decision on the fly that I haven&#x27;t fully thought through. I&#x27;ve had about seven small pet projects and two large ones. Gradually, my three rules have emerged from this practice, helping me achieve ideal results. In my previous article, I wrote about how the developer profession is changing. Here, I&#x27;ll break down my daily work with agents. Will programmers be needed in the future? My perspective after two years of solo development. Get tips</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118088/?utm_campaign=1118088&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 16:24:29 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Before a new feature, I might spend an hour on code/studying others' solutions without asking an agent to change a single line. I open similar implementations, read documentation, and see how others have solved the same problem. Only when I have my own answer do I start delegating. If I skip this part, the agent's first edit forces me to make a decision on the fly that I haven't fully thought through.</p><p>I've had about seven small pet projects and two large ones. Gradually, my three rules have emerged from this practice, helping me achieve ideal results. In my previous article, I wrote about how the developer profession is changing. Here, I'll break down my daily work with agents. <a href="https://habr.com/ru/articles/1117768/">Will programmers be needed in the future? My perspective after two years of solo development.</a></p><h3>1. The human is responsible for the solution. The agent is the executor.</h3><p>During the research phase, I always ask the agent questions. Where in the project is there already similar behavior? What are the ways to change it? What will the user see in each case? I can answer all these questions myself, but I need to ensure the agent understands the task. Research, system design, and detailed task definition save a lot of time. If the agent suggests an unfamiliar mechanism, I look into the documentation and search for how other developers have applied it.</p><p>Let me show you with an example of an article editor. A user opened one draft in two tabs. In the first, they edited the title; in the second, they added a paragraph. What text should they see? The agent will have arguments for several solutions. You can accept the last entry entirely, try to merge changes, or save the second version as a separate copy.</p><p>And here, a decision needs to be made, which an AI agent, in most cases, chooses foolishly. I analyze, see how other companies and teams have done it, and make a decision: The first edit is saved. In the second tab, the author sees a warning; the added paragraph remains in front of them. They can click "Save a copy" and get a separate draft. Now I have an instruction for the agent.</p><p>At the core of any language model is <strong>predicting the next token</strong>. An agent can access tools, read files, run tests, and refine answers. All this is useful when you already know what to check and what to base your work on.</p><h3>2. I show the agent where in the project the change should be made</h3><p>I work with FastAPI on the backend and Next.js on the frontend. On the client, I use the Feature-Sliced Design methodology, and on the server, a modular monolith with Dependency Injection. From FSD, I borrowed the idea of grouping code around a subject task because it's convenient for me to keep the entire scenario in mind and trace it from the button in the browser to the rule on the server.</p><p>On the frontend and backend of my platform, there are about 280,000 lines of application code combined, including comments and blank lines, excluding tests and migrations. I strongly advise against keeping this entire context in a conversation with an agent. When an AI agent has to shorten the context of a long conversation history, it's easier to open a new chat and show it the relevant module in the conversation.</p><p>In the case of the draft, I show the agent <code>features/article-editor</code>. There, you can see how the interface sends the edit and displays the result. Next, I open the server-side save handler. In FastAPI, it receives the article service via <code>Depends</code>. This service is what compares the draft version. This can be explained in one sentence. We ensure overwrite protection for any client on the server, and show the author the choice of further action in the editor.</p><p>I would also advise choosing an architecture for yourself where you can find your own changes tomorrow. A simple way to check this is to try explaining to a colleague/girlfriend/cat where an error message would come from or how data moves/a process is structured. If you can't explain it, spaghetti code can engulf your project like a snowball.</p><h3>3. I delegate one task at a time that I can accept separately</h3><blockquote><p><em>“If you have a big task, break it down, delegate it into many small tasks.”</em></p></blockquote><p>For me, the size of a task is determined by the check at the end. The task "Finish the editor" is difficult to complete, even if you tell it to a colleague who understands your codebase. You can already type on the screen, the save button is there, but the author still loses a paragraph. Therefore, I would give even a single agent this work in three sequential instructions.</p><div><div><table><tbody><tr><th><p>What to delegate</p></th><th><p>How to accept</p></th></tr><tr><td><p>Check the version upon saving on the server.</p></td><td><p>Both tabs opened version 7. The first saved version 8. The second request with number 7 receives <code>409 Conflict</code>. The corrected title remains in the database.</p></td></tr><tr><td><p>Show the conflict in the editor.</p></td><td><p>In the second tab, there is a warning, the added paragraph, and a "Save a copy" button. Until clicked, there is no extra draft in the list.</p></td></tr><tr><td><p>Save the text and images as a separate copy.</p></td><td><p>After reopening, the original has the new title. The separate draft has the paragraph from the second tab, and the cover image and illustrations open.</p></td></tr></tbody></table></div></div><p><strong>I would formulate the first instruction like this.</strong> "Open the existing draft save handler. Check the case where the author sends version 7, and version 8 is already on the server. In case of conflict, save version 8 and return code 409 to the client. Show a test that, after the second request, reads the article from the database and checks its title." This task already makes it clear where to work, what decision I made, and what I will ask to show.</p><p>With multiple agents, I have the exact same responsibility. After agreeing on the 409 code, one can handle the server, and another can handle the warning in the editor. Until this coordination is achieved, they can easily write two neat implementations that understand successful saving differently. Adding a third executor here won't help me at all; it might even worsen the situation and multiply the confusion.</p><p>I practically don't edit code after AI. This article is about my way of working. If, after checking, I still feel like rewriting half the function, I go back to the first instruction. Did I myself know what should have resulted? It's often more useful to rephrase one missed point in the task definition than to ask the agent "do it again, make no mistakes."</p><p>P.S. I'll also give one piece of advice: when asking a question, know most of the answer. This will be useful in absolutely any area of life.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

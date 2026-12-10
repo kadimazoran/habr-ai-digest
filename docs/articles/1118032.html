@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HappyWan from Alibaba — a video model with clips up to 45 seconds</title>
+  <meta name="description" content="The feed is full of AI videos about relationships, cat dramas, and mini-series, and you still don&#x27;t know how to create such a video? It seems the task has become simpler: Alibaba has released the HappyWan video model, which generates clips up to 45 seconds long in one pass and immediately adds ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HappyWan from Alibaba — a video model with clips up to 45 seconds</h1>
+    <p>The feed is full of AI videos about relationships, cat dramas, and mini-series, and you still don&#x27;t know how to create such a video? It seems the task has become simpler: Alibaba has released the HappyWan video model, which generates clips up to 45 seconds long in one pass and immediately adds sound. In the announcement, the company even calls it the &quot;world&#x27;s first&quot; (in terms of video length). It sounds like ordinary marketing, but by the numbers, competitors are indeed lagging behind: Seedance 2.5 creates a maximum of 30 seconds, and Veo 3.1 only eight. Here&#x27;s what&#x27;s inside the new model and whether it&#x27;s worth incorporating into your projects. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1118032/?utm_campaign=1118032&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 16:30:16 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/89/ba/fc/89bafc72a4a737fd0270bc0d6af333fb.jpeg"/></figure><p>The feed is full of AI videos about relationships, cat dramas, and mini-series, and you still don't know how to create such a video? It seems the task has become simpler: Alibaba <a href="https://technode.com/2026/12/08/alibaba-launches-happywan-video-model-with-45-second-generation-and-70-reference-inputs/">released</a> the HappyWan video model, which generates clips up to 45 seconds long in one pass and immediately adds sound.</p><p>In the announcement, the company even calls it the "world's first" (in terms of video length). It sounds like ordinary marketing, but by the numbers, competitors are indeed lagging behind: Seedance 2.5 creates a maximum of 30 seconds, and Veo 3.1 only eight. Here's what's inside the new model and whether it's worth incorporating into your projects.</p><h2>Can it be downloaded?</h2><p>No, at least not yet. The model is only available via API — no links to GitHub, Hugging Face, or ModelScope. They don't mention open weights in the release, as was the case with the previous version, Wan 3.0. Compared to the recent Qwen4-35B-A3B, which was released under the Apache 2.0 license, this is a noticeable contrast, so don't expect a free release "out of habit" yet.</p><figure><img alt="Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/e8/51/f3/e851f3f102d6eaba6945919b91975a27.png" title="Source."/><div><figcaption><a href="https://www.scmp.com/tech/big-tech/article/3377248/alibabas-happywan-model-stretches-ai-video-clips-45-seconds-topping-rivals"><em>Source</em></a><em>. </em></figcaption></div></figure><p>By the way, the model is often called "Wan 4.0" online — this was its working nickname before launch. The new model was assembled in the ATH lab, which combined the Wan (Tongyi Wanxiang) and HappyHorse teams.</p><h2>How to call</h2><p><a href="https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference">Alibaba's documentation</a> describes a unified model for text-to-video, image-to-video, working with references, editing, and extending. There are three identifiers: happywan is the standard version, happywan-prime is a faster version with the same capabilities, and happywan-prime-us for the US region. Six regions are available, from Singapore and Beijing to Virginia and Frankfurt. The key, endpoint, and model must be from the same region, and the dashscope-intl domain is not supported.</p><p>Operation is asynchronous only. You send a request with the header X-DashScope-Async: enable, receive a task_id, then poll for status; the documentation recommends doing this approximately every 15 seconds. The task ID lives for 24 hours, as does the link to the finished video. The default limit for status requests is 20 requests per second.</p><h2>What it can do</h2><ul><li><p><strong>Length and format.</strong> From 2 to 45 seconds, 24 frames per second by default, resolutions 480P, 720P, and 1080P (1080P by default). Aspect ratios are adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, and 9:16.</p></li><li><p><strong>References.</strong> Up to 70 pieces, including 50 images, 10 videos, and 10 audio clips. Videos and audio combined should not exceed 45 seconds each, images up to 30 MB, videos up to 200 MB, and audio up to 15 MB. In the prompt, they are referenced in order: "Image 1", "Video 1", "Audio 1".</p></li><li><p><strong>Editing and extending.</strong> The editing mode requires an adaptive format and duration chosen by the model. Extending returns only a new segment or a whole clip when extending in both directions; both input and output are charged.</p></li><li><p><strong>Sound.</strong> Included by default; the price is the same with or without it. <a href="https://www.alibabacloud.com/help/en/model-studio/happywan-video-generation-api-reference">The price is the same</a>.</p></li></ul><h2>Weaknesses</h2><p>The model currently struggles with the geometry of space between planes and the placement of characters in complex scenes — even the developers admit this. There are no independent benchmarks yet. The only open signal, according to xiaohu, is the first place of an anonymous model, "Black Falcon," in the Higgsfield blind arena before its launch.</p><figure><img alt="Higgsfield Arena blind test results: HappyWan is in first place with 1,192 points (before release, the model was hidden under the name Black Falcon). Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/21/69/56/216956e793a2aba2835ce2c02446b47a.png" title="Higgsfield Arena blind test results: HappyWan is in first place with 1,192 points (before release, the model was hidden under the name Black Falcon). Source."/><div><figcaption><em>Higgsfield Arena blind test results: HappyWan is in first place with 1,192 points (before release, the model was hidden under the name Black Falcon). </em><a href="https://www.yottalabs.ai/post/black-falcon-happywan-wan-4-0-specs-pricing"><em>Source</em></a><em>. </em></figcaption></div></figure><p>HappyWan is worth testing on one or two scenarios with a large number of references where a long continuous shot is truly needed, such as in advertising and short series. For regular work of five to eight seconds, the advantage of length disappears, while the price and the 12-minute queue remain. It's worth watching for the appearance of independent comparisons with Veo and Seedance and whether Alibaba will release the weights.</p><blockquote><p><strong>Would you switch to 45-second generations for a cohesive shot, or is it easier and cheaper to stitch short clips the old-fashioned way?</strong> Write in the comments.</p></blockquote><div><figure><img loading="lazy" src="https://habrastorage.org/getpro/habr/upload_files/dbd/50d/bb6/dbd50dbb6316408a3d20c62b3ced3f3c.gif"/></figure><p><strong>AI Router — access to 400+ models from a single panel</strong></p><p>Connect an OpenAI-compatible gateway with a single API key. Configure end-to-end analytics, track limits, and quota resources.</p><p><a href="https://promo.selectel.ru/ai-router/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=airouter_news_ai-happywan_091226_banner_ord"><strong>Launch AI Router →</strong></a></p></div></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

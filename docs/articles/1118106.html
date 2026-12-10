@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I Solve the Problem of AI Bugs</title>
+  <meta name="description" content="400 people have signed up for Beat Flow by invitation, and soft launch is one day away. I explain how I&#x27;m fighting bugs in a project with 300,000 lines of code: a testing stand with 650,000 lines, AI agents with computer vision and hearing, a cultural code matrix, and a built-in &quot;Red Pen.&">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I Solve the Problem of AI Bugs</h1>
+    <p>400 people have signed up for Beat Flow by invitation, and soft launch is one day away. I explain how I&#x27;m fighting bugs in a project with 300,000 lines of code: a testing stand with 650,000 lines, AI agents with computer vision and hearing, a cultural code matrix, and a built-in &quot;Red Pen.&quot; Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118106/?utm_campaign=1118106&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 17:14:54 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Currently, 400 people have signed up for Beat Flow by invitation (thank you). And honestly, I'm horrified, because that's a lot for a soft launch. If something goes wrong (and something will definitely go wrong), it will affect many people at once.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/90/4e/03/904e0343b69fa728d137eabcbf179db5.png"/></figure><p>Beat Flow is a complex project. In terms of architectural complexity, it has already approached that of Skazbuka, which has been developed for decades.</p><p>BF has hundreds of use cases, a full-fledged billing system, a synchronization system that is a product in itself, integration with AI agents, and a canvas library (local App Store). Plus servers, performance, security, encryption, Russian legislation, certificates, two operating systems, several color schemes, architecture for a "second brain," a mailing and notification system, and onboarding. And on top of all this, my obsession with interface design, which has gone beyond all reasonable limits.</p><p>I'll show this obsession with an example compared to Figma:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/e2/85/59/e28559da86683159f1228fdaa1d11514.jpg"/></figure><p>The lines are routed automatically by a special algorithm. It prevents lines from overlapping, teaches them to avoid obstacles, and dynamically changes their curves. In general, it finds the optimal path so that the lines are quickly readable, do not create visual noise, and look beautiful. I spent a week on this alone. And perhaps no one in the world cares if the lines look beautiful, but it's important to me.</p><p>In short, the project is complex, and there will be bugs. And it's not about the AI; human developers would create no less. I know this from experience managing a product team. And this same experience helps me deal with bugs now. Below, I will describe my pipeline for this part of the product.</p><p>Firstly, I have not one product, but two. The first is Beat Flow itself. It has about 300,000 lines of code. The second is the Beat Flow testing stand. And it has over 650,000 lines of code. Carl! This is a full-fledged quality control system. It has several levels:</p><ol><li><p>Each completed task undergoes quality control on the stand in the affected code area. This is a quick check: architecture, performance, UX, security, and a dozen other points.</p></li><li><p>Every few days, a comprehensive check of the entire application is performed. Moreover, I have expanded the agents' senses. They not only read code but also use computer vision and computer hearing to see and hear the interface. That is, they check not only the code but also the user experience.</p></li><li><p>Finally, there is the Cultural Code of the application. To create Beat Flow, I have already written over 5000 messages. That is, I have told the agent more than five thousand times what and where needs to be done or fixed. All these comments were collected and analyzed to create a matrix of the author's vision for the product. This matrix is embedded in both the testing stand and the agents' instructions.</p></li></ol><p>Secondly, in addition to the stand, there are regular application audits. They are performed by two independent agents: Neon in the Antigravity environment and Opus 5.5 in the Claude environment. For complex parts, Fable and Carbon are involved. The complete list of all audits looks like this:</p><p>Design and visuals, animations and motion, cultural code, onboarding, email and mailing servers, auto-update, synchronization, login and account, payment, cross-platform compatibility, data storage and compatibility, speed and memory, canvases, AI features, editors, import, export and publishing, sound, keys, security and privacy, testing stands, pipeline and inventory, data zones, accessibility, interface texts, dependencies, licenses, policies and terms of service, server operations.</p><p>One run of all audits burns through the weekly limit of a $200 Claude subscription to zero.</p><p>Thirdly, I myself spend hours daily in Beat Flow. Firstly, it is currently my primary work application. I created it to have a unified work environment instead of a scattering of applications. Secondly, I am trying to think through all the use cases better. And to provide feedback to the agents faster, I have integrated the "Red Pen" directly into Beat Flow.</p><p>The pen works simply: you click the icon, circle the problems in the interface, and write what's wrong. The task immediately goes to the agent and is added to the roadmap. This system allows me to issue hundreds of comments per day without opening a chat. It allows me to polish the little things. It allows me to achieve that delightful feeling – the sensation that the program is pleasant to work with.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/1f/f0/d0/1ff0d0d25cc13cdbb7b103df20755924.png"/></figure><p>All of this, of course, bears little resemblance to the vibe coding we see on YouTube. All these ready-made Photoshop designs in a day. Developing Beat Flow took almost six months.</p><p>It's much more similar to how I managed product development in my company or at Yandex. It's just that before, I had to make 10 decisions a day, and now it's hundreds. And it's hard. You really feel your brain shutting down after the hundredth decision.</p><p>So why am I horrified? Because soft launch is one day away. And I'm still not happy with the interface, and I'm still catching bugs. And the last audit found a hundred problems. I'll fix them by launch, but bugs will definitely remain.</p><p>Therefore, I decided to leave the red pen mode enabled for everyone who signed up for the invite. You can send a problem with one button. No need to write to support; the problem will go to the roadmap of the next version in seconds. This will help quickly polish the product for everyone.</p><p>All user feedback is anonymized. When sending a bug, the window content is hidden. You can curse me out all you want; I still won't know who you are and won't see your data. In general, all user data is anonymized and encrypted. I pay great attention to security and anonymity. Even if you enable synchronization via the server, I won't have access. The data is encrypted.</p><p>This concludes the part about bugs. I discuss all of this in more detail in video tutorials for <a href="https://t.me/skirnevsky/707">Shtab</a>. If you only needed useful information, you can stop reading here. Because I want to discuss the digital product market in the AI era a bit.</p><p>I understand well that copying Beat Flow with AI will be easier than creating it. Therefore, I am making it free right away so that a duplicate simply makes no sense. Paid features only concern synchronization between devices. They are paid because they would also be paid for whoever copies it. To support synchronization, servers, hosting, and other infrastructure are needed.</p><p>But there is also a free synchronization option, which works similarly to Obsidian – via Google Drive or Yandex Disk. It's just less reliable and secure.</p><p>But there is also the other value of the original. Beat Flow is my main project. I plan to support and develop it for years. I have many plans. Copies will always remain frozen in time. If, for some reason, I decide to stop development, I will immediately make it Open Source so that users can continue independently.</p><p>Everyone says that digital products are dead. I still cautiously suggest that this is not the case. They have simply changed. They have become authorial, not corporate. Their monetization model has changed – you can no longer charge just for features; other values are needed. Their scope has narrowed significantly – you cannot do what giants like GPT or Claude will absorb.</p><p>But at the core of the giants is chat. This is their primary user interface – their strength and weakness. They try to build all other use cases around the chat, but it doesn't work very well. And not because they don't know how. But because it contradicts the logic of their main interface.</p><p>For many tasks, a different interface is needed. People continue to use Obsidian, Miro, Figma, and Xmind simply because they are more convenient for a range of tasks.</p><p>Yes, I am well aware that the audience that needs an Obsidian with high-quality modern design is small. But I don't need a large one. I no longer need to support a large staff, I don't need a large market segment. A very small audience will be enough for me to keep the product alive. Something like that.</p><p>The invitation mailing will start tomorrow. It will be gradual. On Friday, I will close the invites to handle incoming requests from current users. If you want to be among the first wave and participate in development, you're welcome. And the intro price for the subscription will only be available at the beginning. There are a couple of days to join: <a href="https://beatbrain.ru/flow">beatbrain.ru/flow</a></p><p>Or you can just wait for the polished release version. In any case, thank you.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

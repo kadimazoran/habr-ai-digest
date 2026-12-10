@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ryntar — An Elasticsearch-compatible search server in Rust, 2.75x faster</title>
+  <meta name="description" content="It all started with a simple experiment. I asked Claude Code to take standard query sets from Elasticsearch Rally and write a search database in Rust that would respond like Elasticsearch but run faster and consume fewer resources. I wanted a compatible server: the same REST API, the same responses,">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ryntar — An Elasticsearch-compatible search server in Rust, 2.75x faster</h1>
+    <p>It all started with a simple experiment. I asked Claude Code to take standard query sets from Elasticsearch Rally and write a search database in Rust that would respond like Elasticsearch but run faster and consume fewer resources. I wanted a compatible server: the same REST API, the same responses, the same client. So that for the application, it would be enough to just change the address. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118080/?utm_campaign=1118080&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 09 Dec 2026 16:07:47 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/e9/e7/f1/e9e7f18efa2138f93ac131d53ee6cb07.png"/></figure><p>It all started with a simple experiment. I asked Claude Code to take standard query sets from Elasticsearch Rally and write a search database in Rust that would respond like Elasticsearch but run faster and consume fewer resources. I wanted a compatible server: the same REST API, the same responses, the same client. So that for the application, it would be enough to just change the address.</p><p>And then it took off. AI agents began to concurrently write the engine, storage format, indexing, geospatial search, vector search, and aggregations. I acted as the client and reviewer: setting tasks, making architectural decisions, and verifying results with tests and benchmarks. From the first commit to the release took about a week: December 1–9. During this time, about 177 thousand lines of Rust code and 316 commits were produced. Almost all the code was written by AI.</p><p>Thus, ryntar 1.0 was born. It is an Elasticsearch-compatible search server with its own storage format and no Java. Compatibility is checked against 498 queries with reference responses from Elasticsearch 9.5.7 — all 498 match currently. In Rally tests, ryntar showed results no worse than Elasticsearch in 143 out of 157 operations. A typical search query takes 1.8 ms versus 5.1 ms. At the same time, there are operations where it still lags, especially during data loading. This is not a complete replacement for Elasticsearch, but a project supporting a significant portion of its capabilities.</p><div></div><p>The most interesting thing in this whole story is not even the performance numbers, but the fact that such a project could go from idea to the first version in a week with the help of AI agents. Of course, without a human who sets the direction, checks the results, and does not accept promises as real measurements, nothing would have happened. But the development speed is impressive.</p><p>You can try ryntar with one command:</p><pre><code>docker run -p 9200:9200 -v ryntar-data:/data ryntar/ryntar:1.0.0</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The Docker image weighs only 31 MB. After starting, you can use any Elasticsearch client by simply specifying the address <code>localhost:9200</code>. Source code, documentation, and details: <a href="https://github.com/ryntar/ryntar">https://github.com/ryntar/ryntar</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

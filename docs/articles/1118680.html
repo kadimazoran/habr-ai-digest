@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Log Analysis: How an LLM Parses a Week&#x27;s Worth of Logs Without Creating Junk Tasks</title>
+  <meta name="description" content="How we taught an LLM to parse a week&#x27;s worth of production logs without feeding it a single raw record: aggregation in Elasticsearch, fingerprinting, scoring, deduplication via Jira, and rate limiting. Read more.">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Log Analysis: How an LLM Parses a Week&#x27;s Worth of Logs Without Creating Junk Tasks</h1>
+    <p>How we taught an LLM to parse a week&#x27;s worth of production logs without feeding it a single raw record: aggregation in Elasticsearch, fingerprinting, scoring, deduplication via Jira, and rate limiting. Read more.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118680/?utm_campaign=1118680&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 10 Dec 2026 22:43:49 GMT
+    </p>
+  </header>
+  <main>
+<div><p><em>Fingerprinting, scoring, rate limiting, and fail-safes: a pipeline where the model never sees a raw record.</em></p><p>The first dry-run identified eleven candidates. Three of them were junk: <code>429 request rate limit</code> from an external API we expected daily, and typical noise—a normal business event someone once logged as <code>WARN</code>.</p><p>Another candidate turned out to be real: a payment transfer timeout, with forty-seven retries in a day, which nobody knew about.</p><p>The report was useful, but if it had gone straight to Jira, we would have flooded the tracker with limit-related tasks within a week. That's why the bot ran in dry-run mode for the first month, while we carefully tuned the noise filter. Since then, we have a rule: any change that affects task creation is first run without actually creating tasks.</p><p>Next, we'll cover how it works: architecture, configurations, prompts, and costs. Everything is anonymized—hosts, keys, project identifiers, and real logs have been replaced, fragments shortened, but the logic is genuine.</p><h3>The Task</h3><p>Once a week, we need to process production logs: filter <code>ERROR</code> and <code>WARN</code>, find recurring errors, check if a task already exists, and create a new one if it doesn't. Manually, this is done irregularly and depends on who is available.</p><p>The requirements were: find recurring problems within a time window, avoid creating duplicates, detect the re-emergence of a closed issue, send a summary to a channel, do not send personal data to the model, and have predictable costs and understandable behavior during failures.</p><p>A disclaimer upfront: this is not "AI reads logs." The model doesn't see a single raw record. It receives a pre-grouped set of issues and formulates a hypothesis. Everything else—regular expressions, aggregations, and thresholds—is handled by code.</p><p>This pipeline evolved from these requirements.</p><h3>The Pipeline</h3><pre><code>Schedule
+  → Analysis window
+  → Aggregation in Elasticsearch
+  → Normalization and fingerprinting
+  → Grouping, noise filter, scoring
+  → Known incidents from Confluence
+  → Jira task index (single query)
+  → LLM for candidates
+  → Task creation / comment / skip
+  → Report to channel
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The process runs once a week. The window starts from the end of the last successful run, with a depth of no more than 14 days: after a long pause, we don't process old data, but we also don't lose everything at once.</p><p>Grouping is done in Elasticsearch. The response contains groups by logger and exception type, with one example per group.</p><pre><code>{
+  "size": 0,
+  "query": { "bool": { "filter": [
+    { "range": { "@timestamp": { "gte": "...", "lte": "..." } } },
+    { "terms": { "log.level.keyword": ["ERROR", "WARN"] } }
+  ]}},
+  "aggs": {
+    "loggers": {
+      "terms": { "field": "log.logger.keyword", "size": 100, "min_doc_count": 3 },
+      "aggs": {
+        "types": {
+          "terms": { "field": "error.type.keyword", "missing": "none" },
+          "aggs": {
+            "first": { "min": { "field": "@timestamp" } },
+            "last":  { "max": { "field": "@timestamp" } },
+            "sample": { "top_hits": { "size": 1, "_source": ["message", "error.message"] } }
+          }
+        }
+      }
+    }
+  }
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>All records within the window are analyzed, not just the last N. The model receives dozens of groups instead of a stream of logs—hence the difference in input volume.</p><p>Logs in different environments vary: some are JSON with <code>logger_name</code>, some are ECS with <code>log.level</code>, and some are plain-text Spring Boot. We normalize them to a single format by checking known field paths.</p><pre><code>const logger = pick(src, ['logger_name', 'logger', 'log.logger', 'log_name', 'source']);
+const level  = normalizeLevel(pick(src, ['level', 'log.level', 'severity', 'loglevel']));
+const ts     = pick(src, ['@timestamp', 'timestamp', 'time', 'log.timestamp']);
+
+// plain-text Spring Boot:
+// 2026-11-05T10:00:00.123+03:00 ERROR 1 --- [thread] [mdc] com.foo.Bar : message
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>However, aggregation by logger and exception type is only the first level. The same error can occur with different order numbers, and without normalization, it would split into dozens of groups.</p><h3>One Error — One Group</h3><p>The most costly error in such a task is treating different records of the same problem as distinct. Order numbers, UUIDs, emails, and lists of identifiers make each line unique. Therefore, before grouping, all variable parts are replaced with placeholders.</p><pre><code>const UUID_RE  = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+// hex — only if there's at least one letter a-f, otherwise it's a regular number
+const HEX_RE   = /\b(?=[0-9a-f]*[a-f])[0-9a-f]{16,}\b/gi;
+const NUM_RE   = /\b\d+\b/g;
+// EMAIL_RE, IP_RE, PHONE_RE, QUOTED_RE, TOKEN_RE — follow the same principle
+
+function canonical(text) {
+  return text
+    .replace(UUID_RE, '&lt;uuid&gt;')
+    .replace(HEX_RE, '&lt;hex&gt;')
+    .replace(EMAIL_RE, '&lt;email&gt;')
+    .replace(IP_RE, '&lt;ip&gt;')
+    .replace(PHONE_RE, '&lt;phone&gt;')
+    .replace(QUOTED_RE, '&lt;str&gt;')
+    .replace(NUM_RE, '&lt;n&gt;')
+    // list of identifiers of different lengths — the same problem
+    .replace(/&lt;n&gt;(?:
+*,
+*&lt;n&gt;)+/g, '&lt;n&gt;')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 400);
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The group key is a short logger name plus the exception class; if the class is missing, the canonical text is appended. The hash is FNV-1a, computed in two passes, resulting in ten hex characters. Cryptographic strength isn't needed here; a stable identifier is sufficient.</p><pre><code>const fp = hash10([shortLogger(entry.logger), exceptionClass(entry)].join('|'));
+// ru.example.app.orders.OrderLoader$Inner -&gt; OrderLoader
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A separate pass merges groups that have the same canonical exception text but different loggers: the exception text is more stable than the message. One problem results in one group, and other loggers are collected in <code>alsoLoggers</code>.</p><p>Personal data masking happens at this same step, before the LLM and Jira:</p><pre><code>function redact(text) {
+  return text
+    .replace(UUID_RE, '&lt;uuid&gt;')
+    .replace(TOKEN_RE, '&lt;token&gt;')   // eyJ..., Bearer ...
+    .replace(EMAIL_RE, '&lt;email&gt;')
+    .replace(IP_RE, '&lt;ip&gt;')
+    .replace(PHONE_RE, '&lt;phone&gt;');
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Groups are merged, but there are still dozens of them. Next, we need to determine which ones are important.</p><h3>Scoring Instead of Intuition</h3><p>The code ranks issues, not the model; otherwise, the agent would choose based on its mood each time.</p><pre><code>module.exports = {
+  levels: ['ERROR', 'WARN'],
+  thresholds: {
+    minOccurrences: 3,    // fewer than this many occurrences is not a problem
+    minScore: 45,         // threshold on a 0..100 scale
+    maxCandidates: 15,    // how many groups go to the LLM
+    maxIssuesPerRun: 5,   // regular tasks per run
+    maxCriticalPerRun: 10,
+    maxPerLogger: 2,      // one noisy logger doesn't occupy the entire top list
+  },
+  criticalPatterns: ['оплат', 'не удалось передать', 'потерян', 'OutOfMemory', 'Duplicate key'],
+  noisePatterns: ['rate limit', '429.*request rate limit', 'Ожидается RESERVED'],
+  llm: { maxOutputTokens: 700, temperature: 0 },
+};
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The score is a product of five multipliers:</p><pre><code>const raw = 100
+  * LEVEL_WEIGHT[g.level]            // ERROR 1.0, WARN 0.35
+  * Math.min(freq, 1.5)              // log10(1+count) / log10(1+maxExpected)
+  * (isCriticalLogger  ? 1.5 : 1)    // logger from the critical list
+  * (isCriticalPattern ? 2.0 : 1)    // pattern from the critical list
+  * (isKnown ? 0.6 : 1.3);           // novelty: a known fingerprint is cheaper
+return Math.round(Math.min(raw, 100));
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Then, filtering by <code>minScore</code>, sorting, and limiting per logger. Without a limit, one noisy class could occupy the entire top list and displace real problems—we've encountered this before.</p><p>A Confluence page with known incidents is read separately. Matching is deterministic: fragments in quotes are taken from table cells, numbers and <code>%placeholders%</code> are converted into a template. Confluence is used by analysts and support, so we didn't change the source of truth.</p><pre><code>function needlePattern(needle) {
+  const escaped = needle.replace(/[.*+?^${}()|[\\]/g, '\\$&amp;');
+  const source = escaped
+    .replace(/%[^%]{1,40}%/g, '.*')
+    .replace(/(?:\\*)+/g, '.*')
+    .replace(/\d+/g, '\\d+');
+  return new RegExp(source, 'i');
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A matched group doesn't go to the LLM and doesn't create a task; instead, it's listed in the report with an incident number. If the page cannot be read, suppression is disabled, the run continues, and a warning appears in the report.</p><p>The top candidates are ready. But before creating anything, we need to check if a task already exists.</p><h3>Jira Index and Deduplication</h3><p>Before the loop, the bot reads its own tasks with a single query:</p><pre><code>project = PROJ AND labels = "ai-log-analysis" ORDER BY created DESC
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The fingerprint is stored in the task description, so matching is done locally, without a query for each group. There's no separate label for each error: the label dictionary in Jira is shared and would quickly become cluttered.</p><div><div><table><tbody><tr><th><p>Status</p></th><th><p>Action</p></th></tr><tr><td><p>No task</p></td><td><p>Creates a task</p></td></tr><tr><td><p>Task open</p></td><td><p>Adds a comment with the retry count</p></td></tr><tr><td><p>Closed as "Done"</p></td><td><p>LLM determines: fixed or closed as "not a problem"</p></td></tr><tr><td><p>Closed without fix</p></td><td><p>Skips</p></td></tr><tr><td><p>Marked as "known noise"</p></td><td><p>Skips</p></td></tr></tbody></table></div></div><p>When an error re-emerges after being fixed, a new task is created with a link to the previous one. If the LLM determines that the problem was closed as "won't fix," the task gets a label and is no longer processed.</p><p>Analyzing a closed task is a separate, short prompt: status, resolution, description, and the last five comments. The response is <code>fixed</code> or <code>not_a_problem</code>, along with a one-line explanation. If the response cannot be parsed, the task is not reopened: in our case, it's better to skip a week than to create a false regression.</p><p>The index is read up to 1000 tasks. If this limit is exceeded, a "truncated index" warning appears in the report—this is more honest than silently searching duplicates in an incomplete list.</p><p>After deduplication, only candidates that truly require model analysis remain.</p><h3>Calling the LLM</h3><p>One call per candidate, with <code>temperature: 0</code>, <code>max_tokens: 700</code>, and the response in JSON format. The prompt is concise: role, input description, expected output, and what to avoid.</p><pre><code>const system = [
+  'You are an SRE engineer who analyzes logs for the marketplace integration service.',
+  'You will receive ONE grouped error pattern, not a stream of logs.',
+  'Determine: is this a software error, an external API degradation, or an expected event.',
+  'Respond strictly in JSON without markdown:',
+  '{"summary":string,"probable_cause":string,"severity":"HIGH"|"MEDIUM"|"LOW",',
+  ' "recommendation":string,"is_noise":boolean}',
+  'summary is a single line up to 120 characters, suitable as a Jira task title.',
+  'Data has already been cleared of personal information. Do not invent facts not present in the input.',
+].join(' ');
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The input includes the logger, exception class, level, number of occurrences, window boundaries, a sample message, the exception text, a truncated stack trace, and a couple of trace IDs. The output includes a summary, cause, severity, recommendation, and a noise flag.</p><pre><code>{
+  "summary": "PaymentService: timeout during payment transfer, 47 retries per day",
+  "probable_cause": "The external payment gateway responds slower than the client's timeout; retries do not reduce the load.",
+  "severity": "HIGH",
+  "recommendation": "Check timeouts and backoff strategy, move retry logic to a queue.",
+  "is_noise": false
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The response is parsed tolerantly: markdown fences are removed, and if necessary, the first JSON object is extracted. If parsing fails, the group is skipped rather than becoming a junk task.</p><p>Rate limits are checked after the response: <code>created &lt; maxIssuesPerRun</code>, or a critical group exceeding the limit, as long as <code>maxCriticalPerRun</code> is not exhausted. Excess issues are reported as "deferred."</p><p>The LLM's response is not yet a task. It needs to be converted into text that an on-call engineer can read.</p><h3>Task and Report</h3><p>The task body is assembled from the model's response and the group's data:</p><pre><code>Fingerprint: 1a2b3c4d5e
+
+Cause: The external payment gateway responds slower than the client's timeout.
+Severity: HIGH
+Retries during period: 47
+First occurrence: 2026-11-02T08:14:00Z
+Last occurrence: 2026-11-05T19:02:00Z
+traceId: 3f9c..., a71d...
+
+Recommendation: Check timeouts and backoff strategy, move retry logic to a queue.
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A concise summary is sent to the channel. It should be useful even if Jira or the LLM fails.</p><pre><code>AI Log Analysis, window 2026-11-01 → 2026-11-08
+Problems found: 12
+Tasks created: 4
+  PROJ-101 PaymentService: timeout during payment transfer
+  PROJ-102 StockRefresh: Duplicate key during stock update
+  ...
+Deferred due to limit: 3
+Known incidents suppressed: 5
+Errors: LLM timeout for 1 group, will process next run
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>This turned out to be more important than we initially thought. The list of found problems is always visible, so "bot found nothing" and "bot failed" are different messages.</p><p>So far, all external systems are responding. Next, we'll cover what happens when they don't.</p><h3>Fail-safe</h3><p>Failures are handled with the principle: "better to skip than to create junk."</p><ul><li><p>Jira index not read—no new tasks are created.</p></li><li><p>LLM did not respond—the group will be processed in the next run.</p></li><li><p>Verdict for a closed task could not be parsed—it's not reopened.</p></li><li><p>Known incidents page could not be read—suppression is disabled, the run proceeds, and a warning is issued in the report.</p></li></ul><p>External calls are retried: Elasticsearch 2×5 sec, Jira 3×3 sec, LLM 2×5 sec. There's a dry-run mode: the bot calculates and shows results but doesn't write to Jira. For changes affecting task creation, it's mandatory.</p><p>Where this pipeline runs is a separate question.</p><h3>Why Configuration in Git</h3><p>The bot runs on n8n. The community edition doesn't version workflows in Git and keeps history for only 24 hours. Therefore, the source of truth is the repository; n8n is the execution environment.</p><p><code>workflow.json</code> is generated and not manually edited. CI checks that the artifact matches the build. Tests run node code on fixtures without network access. Edits in the n8n UI are permissible for verification, but the next synchronization will overwrite them.</p><p>Now, let's talk about the cost.</p><h3>How Much Does It Cost</h3><div><div><table><tbody><tr><th><p>Criterion</p></th><th><p>Result</p></th><th><p>Level of Evidence</p></th></tr><tr><td><p>Cost per run</p></td><td><p>25–40k tokens</p></td><td><p>Estimate based on limits</p></td></tr><tr><td><p>LLM input</p></td><td><p>1–2 orders of magnitude less</p></td><td><p>Estimate based on architecture</p></td></tr><tr><td><p>Jira requests</p></td><td><p>One per run instead of one per group</p></td><td><p>By design</p></td></tr><tr><td><p>Manual analysis time</p></td><td><p>~2 hours → 15 minutes per week</p></td><td><p>Subjective estimate</p></td></tr></tbody></table></div></div><p>We calculated it as follows: 15 candidates, 1–2k tokens input per candidate, up to 700 tokens output. Total 25–40k tokens per run.</p><p>For comparison, two thousand recent log entries would be tens or hundreds of thousands of tokens, and a full week's window would be millions. This is arithmetic based on limits, not a billing statement.</p><p>What else we noticed: fewer duplicates, more context in tasks (summary, cause, severity, retries, window, traceId), regressions are visible, and noise is filtered before the model. The team less often asks to "look at the logs" and more often comes with an already created task.</p><p>All figures above are estimates. What might be inaccurate follows.</p><h3>Limitations</h3><p>The main weakness is the lack of an evaluation set. We change the prompt and cannot definitively say if it has improved or just changed. Historical logs are available for this, but we haven't gotten around to it.</p><p>The second is fingerprinting. It relies on an algorithm: if you change normalization rules, old tasks will no longer be found. A migration with a suffix marker or a new series of tasks is needed. This is the price of simple hash-based deduplication, and it must be remembered when you want to "improve the regex."</p><p>The third is that the cost is not fully visible. We know the number of calls, but not the tokens and latency. Plus, access: read-only and service accounts help, but they still need to be reviewed.</p><p>And comparing our figures directly with other teams is not possible: this is internal experience, not a study.</p><h3>Conclusion</h3><p>The main conclusion is simple: the model is useful where data is already compressed to a single problem. Anything that can be calculated by code should be calculated by code—then even an expensive model has a predictable cost. This tool is not a replacement for others, but a pleasant addition.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

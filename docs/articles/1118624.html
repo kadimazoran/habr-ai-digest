@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>32 GB HBM2 for 32 thousand rubles: A 35B MoE model at 60 tokens/s on two AMD Instinct MI50s</title>
+  <meta name="description" content="Heavy local neural networks at home always run into the same problem: video memory capacity and its bandwidth. Gaming cards with 8-16 GB are insufficient for serious tasks – models with long contexts don&#x27;t fit, and offloading layers to RAM via PCIe turns generation into agonizing waiting. A pai">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>32 GB HBM2 for 32 thousand rubles: A 35B MoE model at 60 tokens/s on two AMD Instinct MI50s</h1>
+    <p>Heavy local neural networks at home always run into the same problem: video memory capacity and its bandwidth. Gaming cards with 8-16 GB are insufficient for serious tasks – models with long contexts don&#x27;t fit, and offloading layers to RAM via PCIe turns generation into agonizing waiting. A pair of used RTX 3090s with 48 GB costs around two hundred thousand rubles. On the secondary market, there&#x27;s an old but still capable workaround: AMD server accelerators based on the Vega 20 architecture (gfx906) – Instinct MI50 / MI60 and Radeon Pro VII. Two MI50s with 16 GB each provide 32 GB of HBM2 with 1 TB/s bandwidth per card. The catch is that AMD has officially removed gfx906 from current ROCm versions, and modern inference engines in ready-made builds don&#x27;t support this chip. I decided to test: is it possible to get this hardware working with a fresh Ubuntu 26.04, run the Qwen4-35B-A3B MoE model with a 131K context, native speculative decoding, and GPU image recognition – and how much it costs in rubles and hours. Spoiler: 61 tokens/s median generation, the entire model fits into video memory. At the end – five places where the configuration silently breaks. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118624/?utm_campaign=1118624&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 10 Dec 2026 18:21:50 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/26/2e/03/262e037a136d3a2b487d28a0ab7f73de.jpg"/></figure><p>Heavy local neural networks at home always run into the same problem: video memory capacity and its bandwidth. Gaming cards with 8-16 GB are insufficient for serious tasks – models with long contexts don't fit, and offloading layers to RAM via PCIe turns generation into agonizing waiting. A pair of used RTX 3090s with 48 GB costs around two hundred thousand rubles.</p><p>On the secondary market, there's an old but still capable workaround: AMD server accelerators based on the Vega 20 architecture (<code>gfx906</code>) – Instinct MI50 / MI60 and Radeon Pro VII. Two MI50s with 16 GB each provide 32 GB of HBM2 with 1 TB/s bandwidth per card.</p><p>The catch is that AMD has officially removed <code>gfx906</code> from current ROCm versions, and modern inference engines in ready-made builds don't support this chip. I decided to test: is it possible to get this hardware working with a fresh Ubuntu 26.04, run the Qwen4-35B-A3B MoE model with a 131K context, native speculative decoding, and GPU image recognition – and how much it costs in rubles and hours. Spoiler: 61 tokens/s median generation, the entire model fits into video memory. At the end – five places where the configuration silently breaks.</p><p>To save you some Googling: Qwen4-35B-A3B is a Mixture-of-Experts (MoE) model: 35 billion total parameters, but only ~3 billion are active per token; 40 layers with 256 experts each, totaling 10,240. Strata is the inference engine on which the entire setup is built: a C++/HIP project with a Strata Manager GUI wrapper. Strata's pre-built releases do not contain kernels for <code>gfx906</code>, so the engine will need to be compiled from source with a small patch.</p><h3>Hardware and Economics: The Cost of the Build</h3><p>The base was already available: an Intel Core i7-13700HX engineering processor, an MSI PRO B760-P DDR4 II motherboard, and 64 GB of DDR4-2400 RAM. Only the graphics cards were purchased additionally.</p><p>On Avito, I found two AMD Instinct MI50 16 GB cards for 16,000 ₽ each – totaling 32,000 ₽. The previous owner had prepared them for a home PC:</p><ul><li><p>Instead of the standard passive heatsinks for server airflow, compact turbines were installed on the cards, powered by the motherboard and controlled from the BIOS.</p></li><li><p>The BIOS of a desktop Radeon VII was flashed. This removes the main headache of server accelerators: the cards boot on standard consumer motherboards and correctly support Resizable BAR.</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/b7/f4/71/b7f471567e98feeae8ce8b6784623491.jpg"/></figure><p><em>(If you opt for stock passive MI50s at 10–12 thousand and handle the cooling yourself, the 32 GB video subsystem would cost 20–24 thousand.)</em></p><p>For scale – a comparison with the used NVIDIA market:</p><div><div><table><tbody><tr><th><p>Used Market Option</p></th><th><p>Memory</p></th><th><p>Approximate Price</p></th><th><p>LLM Performance in Practice</p></th></tr><tr><td><p><strong>2 × AMD Instinct MI50 (Radeon VII BIOS)</strong></p></td><td><p><strong>32 GB HBM2</strong> (1 TB/s × 2)</p></td><td><p><strong>~32,000 ₽</strong> <em>(from 20,000 ₽ without cooling)</em></p></td><td><p>Large MoEs fit entirely in VRAM with a 131K context</p></td></tr><tr><td><p>1 × RTX 3060 12 GB</p></td><td><p>12 GB GDDR6</p></td><td><p>25,000 – 34,000 ₽</p></td><td><p>Insufficient memory: requires quantization and context reduction</p></td></tr><tr><td><p>1 × RTX 4060 Ti 16 GB</p></td><td><p>16 GB GDDR6</p></td><td><p>55,000 – 68,000 ₽</p></td><td><p>16 GB vs 32 GB for the same price, plus a narrow bus</p></td></tr><tr><td><p>2 × RTX 3090 24 GB</p></td><td><p>48 GB GDDR6X</p></td><td><p><strong>210,000 – 280,000 ₽</strong></p></td><td><p>Excellent option, but 6–8 times more expensive</p></td></tr><tr><td><p>RTX 2080 Ti 22 GB (re-soldered)</p></td><td><p>22 GB GDDR6</p></td><td><p>35,000 – 50,000 ₽</p></td><td><p>A gamble on chip lifespan and quality of amateur BGA work</p></td></tr></tbody></table></div></div><h3>How Not to Break a Fresh Ubuntu with Old ROCm</h3><p>ROCm 6.0.2, the last branch with proper <code>gfx906</code> support, requires Ubuntu 22.04. Installing it directly on Ubuntu 26.04 is a sure way to break system dependencies.</p><p>I opted for isolation: Distrobox on top of <code>podman</code>. The Ubuntu 22.04 container automatically forwards <code>/dev/kfd</code> and <code>/dev/dri</code> inside without manual permission handling, and the home directory remains shared with the host:</p><pre><code>distrobox create --name rocm6-ubuntu22 --image docker.io/library/ubuntu:22.04 
+`distrobox enter rocm6-ubuntu22 
+`</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Inside the container, I install <code>rocm-hip-sdk 6.0.2</code> – and <code>rocminfo</code> immediately sees both cards as <code>gfx906</code>. ROCm is not installed on the host at all: it resides solely within the container.</p><p>Next – compiling Strata from source. It wouldn't compile for <code>gfx906</code> out of the box: I applied a patch to five files, which is located in the guide's repository under <code>patches/</code>:</p><pre><code>git clone https://github.com/Niko1221/Strata.git "$HOME/ai/Strata-qwen4" 
+git -C "$HOME/ai/Strata-qwen4" apply "$PWD/patches/gfx906-qwen4-build.patch" 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>I compile only the target binaries, inside the container:</p><pre><code>cd "$HOME/ai/Strata-qwen4" 
+
+cmake -G Ninja -S engine -B build-hip \ 
+  -DCMAKE_BUILD_TYPE=Release \ 
+  -DSTRATA_HIP_GFX906=ON \ 
+  -DCMAKE_HIP_ARCHITECTURES=gfx906 \ 
+  -DCMAKE_C_COMPILER=/opt/rocm-6.0.2/llvm/bin/clang \ 
+  -DCMAKE_CXX_COMPILER=/opt/rocm-6.0.2/llvm/bin/clang++ \ 
+  -DCMAKE_HIP_COMPILER=/opt/rocm-6.0.2/llvm/bin/clang++ \ 
+  -DCMAKE_PREFIX_PATH=/opt/rocm-6.0.2 
+
+cmake --build build-hip --target strata strata-device -j"$(nproc)" 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>An important detail: it's not advisable to run the full <code>cmake --build</code> without <code>--target</code> – on the tested machine, the build fails during the linking of the test binary <code>native_moe_gated_test</code>. The <code>strata</code> and <code>strata-device</code> targets are sufficient.</p><p><strong>What exactly does the patch for gfx906 fix (5 files):</strong></p><ol><li><p><code>engine/include/strata/kernels/kv_fp8.hpp</code> — explicit <code>#include &lt;hip/hip_runtime.h&gt;</code> for building under HIP.</p></li><li><p><code>engine/include/strata/platform/hip_compat/strata_hip.h</code> — four <code>cuda* -&gt; hip*</code> mappings for P2P exchange between cards and working with the PCI bus.</p></li><li><p><code>engine/src/inkling2/CMakeLists.txt</code> — disabling the <code>cuda/</code> subdirectory when <code>STRATA_HIP_GFX906=ON</code>: the native CUDA subgraph does not compile for Vega 20.</p></li><li><p><code>terminal/tools/vision/own/cpu_caps.h</code> — forced <code>c.f16c = 1;</code> for FP16 conversions in the vision encoder.</p></li><li><p><code>terminal/tools/vision/own/vit_</code><a href="http://gpu.cu"><code>gpu.cu</code></a> — <code>#define HIPBLAS_V2 1</code> for building the GPU encoder (<code>strata-vision-hip</code>) via hipBLASLt v2.</p></li></ol><p>To avoid manually entering the container on each launch, I created a short bash wrapper over the compiled <code>strata.bin</code>: it automatically enters Distrobox, picks up <code>LD_LIBRARY_PATH</code>, and forwards flags from Strata Manager.</p><h3>Evolution of the Setup: How PCIe Swapping Was Eliminated and Speed Doubled</h3><p>Initially, the setup worked with Qwen3.8-Flash-Next (<code>IQ3_XXS</code>, ~70 GB). Thanks to MoE, only a part of the model is active during token generation: 15,251 out of 24,576 experts fit into 32 GB of HBM2 (VRAM utilization 88–94.5%), with the rest being swapped from RAM. Over a distance of 3.7 thousand real requests, the setup delivered 33–35 tokens/s, with peaks up to 48 tokens/s during speculative decoding by the external DFlash2 drafter.</p><p>But the goal was to eliminate PCIe accesses altogether. The release of Qwen4-35B-A3B in <code>UD-Q4_K_XL</code> quantization (GGUF quantization from Unsloth, repacked into Strata engine format using <code>iq_pack.py</code>) helped: ~36 GB including the native MTP drafter (Multi-Token Prediction – a layer for predicting multiple tokens ahead, built into the model itself) and vision encoder weights. With KV cache quantization (<code>--kv q4_0</code>), the model occupied 26.5 GB of HBM2 – 12.7 GB on the first card (GPU 0) and 13.9 GB on the second (GPU 1). All 10,240 experts resided in video memory at 100% utilization, with a context of 131,072 tokens.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/31/e7/ef/31e7ef2827675e4c5b8a49a1352ece64.png"/></figure><p>The speed difference is twofold:</p><div><div><table><tbody><tr><th><p>Metric</p></th><th><p>Qwen3.8-Flash-Next (IQ3_XXS)</p></th><th><p>Qwen4-35B-A3B (UD-Q4_K_XL)</p></th></tr><tr><td><p><strong>Experts in VRAM</strong></p></td><td><p>88–94.5%, PCIe swapping</p></td><td><p><strong>100%</strong> (10,240 / 10,240)</p></td></tr><tr><td><p><strong>Generation (P50 / P95)</strong></p></td><td><p>33.1 / 48.6 tokens/s</p></td><td><p><strong>61.3 / 80 tokens/s</strong></p></td></tr><tr><td><p><strong>Prefill (P50 / P95)</strong></p></td><td><p>181.4 tokens/s</p></td><td><p><strong>502.3 / 1,148.6 tokens/s</strong></p></td></tr><tr><td><p><strong>Context</strong></p></td><td><p>64K</p></td><td><p><strong>131K</strong> (<code>--kv q4_0</code>)</p></td></tr><tr><td><p><strong>Speculative Decoding</strong></p></td><td><p>External DFlash2</p></td><td><p><strong>Native MTP</strong> (~70% draft token acceptance)</p></td></tr><tr><td><p><strong>Vision</strong></p></td><td><p>On CPU (CPU AVX2)</p></td><td><p><strong>On GPU (HIP)</strong></p></td></tr></tbody></table></div></div><p>All figures in the table are from Strata Manager telemetry: 2,606 requests, median generation 61.3 tokens/s from 2,475 measurements.</p><h3>How It Works in Real-World Tasks</h3><p>The setup isn't just for synthetic benchmarks: it works in conjunction with Hermes Agent and Hermes Desktop for everyday development – parsing codebases, backend services, infrastructure scripts.</p><p>Prefill at 500–1,100 tokens/s means loading a large context takes a couple of seconds, and generating 60+ tokens/s feels faster than reading. 92.9% of input tokens are reused from the prefix cache (133.1 million out of 143.5 million) – for agent scenarios with a long system prompt, this is the most cost-effective accelerator.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/42/9c/65/429c650f378cd0b31d07b12726d611a4.png"/></figure><p>Moreover, the cards turned out surprisingly cool for server hardware: average power consumption under load is around 150 W with a hard limit of 190 W per card, temperatures during long agent sessions do not exceed 53–67 °C, and at idle – 38–44 °C and 40 W for the entire setup. Energy consumption telemetry: ~0.01 Wh per thousand processed tokens, meaning a day of active agent work costs about half a kilowatt-hour.</p><p>My primary profession for 10 years has been repairing and diagnosing ATMs, and I only recently started using Ubuntu. But the habit of methodically troubleshooting by logs and documentation worked perfectly here too.</p><h3>Five Non-Obvious Pitfalls That Consumed the Most Time</h3><p>If you decide to replicate the build on Vega 20, here's where the configuration breaks silently, without clear errors:</p><ol><li><p><strong>String instead of an array in the GPU config.</strong> <code>"gpu": "0,1"</code> – the engine silently activates only the first card. A JSON array is strictly required: <code>"gpu": [0, 1]</code>.</p></li><li><p><strong>Desynchronization of </strong><code><strong>args</strong></code><strong> and </strong><code><strong>args_written</strong></code><strong>.</strong> Strata Manager configs have two fields for launch flags. The server reads only <code>args_written</code> – edits to <code>args</code> are ignored.</p></li><li><p><strong>Default context truncation.</strong> Without the <code>--max-context 131072</code> flag, the engine silently cuts the window to 32,768 tokens on the first launch.</p></li><li><p><strong>302 auxiliary tensors in the Unsloth build.</strong> When packing the model with the <code>iq_pack.py</code> utility, the <code>--compat-bf16</code> flag is mandatory – otherwise, the converter crashes on tensor types <code>hc_attn_down</code> and <code>ssm_beta</code> (they are stored in Q8_0 instead of BF16).</p></li><li><p><strong>The "Repair" button in the GUI.</strong> If you press "Repair" or "Update Engine" in Strata Manager, the panel will overwrite the wrapper with the stock binary without <code>gfx906</code> support. The compiled <code>strata.bin</code> itself is not affected: simply restore the wrapper script.</p></li></ol><h3>Conclusion and Links</h3><p>All the code – C++/HIP patches for <code>gfx906</code>, the expert profile generator, config setup scripts – is available in an open repository. If you have spare Instinct MI50 / MI60 or Radeon VII cards, you can set everything up step-by-step:</p><ul><li><p><strong>Current guide for Qwen4-35B-A3B</strong> (100% VRAM, 61–80 tokens/s): <a href="https://github.com/stopcrim007-dot/strata-qwen4-gfx906-ubuntu26-guide">https://github.com/stopcrim007-dot/strata-qwen4-gfx906-ubuntu26-guide</a></p></li><li><p><strong>First version of the guide for Qwen3.8-Flash-Next</strong>: <a href="https://github.com/stopcrim007-dot/strata-gfx906-ubuntu26-guide">https://github.com/stopcrim007-dot/strata-gfx906-ubuntu26-guide</a></p></li></ul><p>I welcome comments and questions from other owners of <code>gfx906</code> cards.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Question Pipeline Between Me and Ten Claude Code Sessions</title>
+  <meta name="description" content="I have about ten Claude Code sessions on a single codebase: a coordinator and agents, each with their own area. No more than three work simultaneously. The hardest part turned out to be not the code, but the questions. Initially, each agent asked me in their own chat. I answered the same branching p">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The Question Pipeline Between Me and Ten Claude Code Sessions</h1>
+    <p>I have about ten Claude Code sessions on a single codebase: a coordinator and agents, each with their own area. No more than three work simultaneously. The hardest part turned out to be not the code, but the questions. Initially, each agent asked me in their own chat. I answered the same branching point in three chats, and the answers diverged. Now a pipeline is working: Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118678/?utm_campaign=1118678&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 10 Dec 2026 22:27:57 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I have about ten Claude Code sessions on a single codebase: a coordinator and agents, each with their own area. No more than three work simultaneously. The hardest part turned out to be not the code, but the questions.</p><p>Initially, each agent asked me in their own chat. I answered the same branching point in three chats, and the answers diverged. Now a pipeline is working:</p><ol><li><p>An agent encounters a branching point that it is not authorized to resolve on its own (architecture, public behavior, breaking changes, anything related to production) and sends it to the coordinator, not to me.</p></li><li><p>The coordinator first tries to resolve the question without me: using a previously recorded decision or by verifying an assertion in the code and on the staging environment. By its own assessment, more than half of the issues are resolved here. Many "questions" turn out to be unverified assumptions.</p></li><li><p>The rest go into a single file of open questions. Each entry includes: the fact, one analyzed example, options (a), (b), (c) with the cost of each, a recommendation, and an empty line for "Answer:".</p></li><li><p>I write the answer in the file manually. The question leaves the file, and my words are verbatim entered into the decision log and shared with all agents affected by the decision.</p></li></ol><p>The rules this relies on:</p><ul><li><p>The file only contains open questions. Resolved questions are moved to another file; otherwise, they get lost among the open ones.</p></li><li><p>There are no questions without the coordinator's own position.</p></li><li><p>No one waits idly: an agent continues with tasks that do not depend on the answer.</p></li><li><p>Decisions made by the coordinator alone are recorded in a list, and I can override any of them.</p></li><li><p>Irreversible and public actions require my explicit approval in the chat of the session that is taking action. "The owner approved" as retold by another agent is not accepted.</p></li></ul><p>This is not tied to Claude: the pipeline consists of two files and a few rules; any tool with agents that can read and write files will work.</p><p>In twelve days, the decision log has accumulated 67 sessions of answers. The largest: six questions in one evening.</p><p>What still breaks. A question asked before verifying the fact invalidates the answer: I had to overturn one decision the same evening when a test showed more. And a decision recorded in one place but not transferred to the plan quietly discards work. Now, a decision is first entered into all documents where this task is tracked, and only then is the next step taken.</p><p>How do you handle questions from agents?</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

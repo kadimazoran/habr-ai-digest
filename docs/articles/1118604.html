@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Turn a Local LLM from a Student into an Engineer: Qwen4, Freehand, tmux, and Sub-agents</title>
+  <meta name="description" content="Many are now running the Qwen4-35B-A3B model on their laptops and gaming PCs, not just as chatbots but also as coding agents. The model performs well, delivering 200-100-50 tokens per second depending on GPU power, RAM, and SSD speed. However, subjectively, its coding ability is like that of a good ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to Turn a Local LLM from a Student into an Engineer: Qwen4, Freehand, tmux, and Sub-agents</h1>
+    <p>Many are now running the Qwen4-35B-A3B model on their laptops and gaming PCs, not just as chatbots but also as coding agents. The model performs well, delivering 200-100-50 tokens per second depending on GPU power, RAM, and SSD speed. However, subjectively, its coding ability is like that of a good student. There&#x27;s a strong desire to elevate its coding quality to at least a technical university graduate&#x27;s level, and ideally, to that of an experienced IT engineer. To address this, I propose using Microsoft&#x27;s minimalist Freehand coding agent, which has a 200-word system prompt and only one built-in tool: bash. Its philosophy is: why burden an LLM with unnecessary tools and system prompts when it already knows all bash commands to do anything? This works great if the LLM is cutting-edge and highly intelligent. In our case, with something less powerful running on a local GPU, I want to offer my approach to solve this problem. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1118604/?utm_campaign=1118604&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 10 Dec 2026 17:53:00 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Many are now running the Qwen4-35B-A3B model on their laptops and gaming PCs, not just as chatbots but also as coding agents. The model performs well, delivering 200-100-50 tokens per second depending on GPU power, RAM, and SSD speed. However, subjectively, its coding ability is like that of a good student. There's a strong desire to elevate its coding quality to at least a technical university graduate's level, and ideally, to that of an experienced IT engineer. To address this, I propose using Microsoft's minimalist Freehand coding agent, which has a 200-word system prompt and only one built-in tool: bash. Its philosophy is: why burden an LLM with unnecessary tools and system prompts when it already knows all bash commands to do anything? This works great if the LLM is cutting-edge and highly intelligent. In our case, with something less powerful running on a local GPU, I want to offer my approach to solve this problem.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/3d/bd/5e/3dbd5e18b5782b175cb4ca8a6f75ee2e.png"/></figure><p>One of the best ways to improve task completion quality with a coding agent is to ask it not to solve the task immediately, but to first form a plan on how to do it, and then ask it to execute that plan. Usually, you're asked to create a plan.md file and then start a new session with the coding agent, saying, "Do what's described in the plan.md file." This separation of planning and execution significantly improves task quality. This approach has one major drawback: you need to request the plan in one prompt, then verify that the plan has been created, and only then start executing the plan in a new session. This is very inconvenient. Remember how we used to confirm every action of a coding agent? Now, everyone just runs coding agents with full access because the quality of models has improved, and confirming and approving every little thing no longer makes sense. It's easier to just let it finish on its own, and then you check the result. For this reason, sub-agents managed by an orchestrator have become popular. How is this better than a plan file? You define the task, the orchestrator breaks it down into subtasks and formulates what the sub-agents need to do. You launch sub-agents, each with its own clean context and clearly defined task. As a result, all sub-agents complete their clearly defined and thought-out subtasks and return the results to the orchestrator, which then checks and corrects everything to ensure it all works together.</p><p>But Freehand has a fundamental architectural difference. The developers of this agent believe that built-in sub-agents should not be included to avoid imposing their use on the LLM. However, they do impose skills, MCP, and AGENTS.md. And here, they decided not to impose. They also didn't provide a plugin or extension system to allow adding various capabilities to Freehand as desired. What can be done? The only option is to create a skill for working with sub-agents. I've tried to create the most minimalist skill possible that uses tmux to launch sub-agents and even to have sub-agents send a signal to the main tmux session when they finish their work. As a result, I ended up with a skill of only 447 words.</p><p>After installing the skill, I tested it with Freehand using the following prompt:</p><blockquote><p>We need to build a server in Rust. <br/>It should be a REST API that functions as an in-memory key-value cache. <br/>Implement this using sub-agents: <br/>The first sub-agent writes integration tests. <br/>The second sub-agent writes unit tests. <br/>The third sub-agent writes the server code.<br/>The sub-agents should be invoked sequentially.</p></blockquote><p>How did it work? After this prompt, the coding agent reported that it had launched the first sub-agent for writing integration tests and was waiting for a signal to launch the next one. After a few minutes, it received the signal and reported that it had launched the next agent in the chain, and so on. In the end, all sub-agents completed their work, and the result was a working product of quite high quality, significantly better than what a student would write offhand.</p><p>Skill text:</p><pre><code>--- 
+name: tmux-subagent
+description: Launch an interactive Freehand subagent in tmux, send it a prompt through tmux, and receive its result in the main session.
+---
+
+# Freehand tmux subagent
+
+## 1. Find the main session
+
+```bash
+my_session="$(tmux display-message -p '#{session_name}')"
+if [[ -z "$my_session" ]]; then
+  printf 'Run from the main Freehand tmux session\n' &gt;&amp;2
+  exit 1
+fi
+```
+
+Run this in the main Freehand pane. Keep `my_session` as the report destination;
+continue once it contains the main session name.
+
+## 2. Build the prompt file
+
+Save the task as `subagents/prompt-&lt;slug&gt;.md`. Append this reporting
+instruction, replacing `&lt;MY_SESSION&gt;` and `&lt;slug&gt;` with their values:
+
+&gt; When the work is finished, run
+&gt; `tmux send-keys -t &lt;MY_SESSION&gt; "SUBAGENT-DONE &lt;slug&gt;: &lt;short result&gt;" Enter`
+&gt; Use a short, single-line result.
+
+The prompt file is ready when it contains both the requested task and this
+report destination. Give each worker a unique slug.
+
+## 3. Launch Freehand, then send the prompt through tmux
+
+Start the interactive Freehand UI in the worker session and wait until its
+`Ask anything` input is visible. If a folder-trust screen appears, confirm only
+after its displayed path matches the intended project directory. Then paste
+the prompt file into the Freehand input and submit it. Run from the project
+directory so the worker can edit the project.
+
+```bash
+slug="&lt;slug&gt;"
+worker="subagent-$slug"
+prompt_path="$PWD/subagents/prompt-$slug.md"
+if [[ ! -f "$prompt_path" ]]; then
+  printf 'Prompt file not found: %s\n' "$prompt_path" &gt;&amp;2
+  exit 1
+fi
+tmux new-session -d -s "$worker" -c "$PWD" freehand
+
+expected_path="$(pwd -P)"
+ready=0
+attempt=0
+while [[ "$attempt" -lt 50 ]]; do
+  pane="$(tmux capture-pane -pt "$worker" -p)"
+  if [[ "$pane" == *"Ask anything"* ]]; then
+    ready=1
+    break
+  fi
+  if [[ "$pane" == *"Do you trust the files in this folder?"* ]]; then
+    pane_path="$(tmux display-message -t "$worker" -p '#{pane_current_path}')"
+    if [[ "$pane_path" == "$expected_path" ]]; then
+      tmux send-keys -t "$worker" Enter
+    else
+      printf 'Freehand is asking to trust an unexpected path: %s\n' "$pane_path" &gt;&amp;2
+      exit 1
+    fi
+  fi
+  attempt=$((attempt + 1))
+  sleep 0.2
+done
+if [[ "$ready" != 1 ]]; then
+  printf 'Freehand input did not become ready in %s\n' "$worker" &gt;&amp;2
+  tmux capture-pane -pt "$worker" -p &gt;&amp;2
+  exit 1
+fi
+
+buffer="prompt-$slug"
+tmux load-buffer -b "$buffer" "$prompt_path"
+tmux paste-buffer -d -b "$buffer" -t "$worker"
+tmux send-keys -t "$worker" Enter
+```
+
+After the prompt is submitted, report `Subagent started: &lt;slug&gt;` and end your
+turn. Let the worker send its completion message to `my_session`; do not poll
+or tail its pane while waiting for that message.
+
+## 4. Handle the result when it arrives
+
+The Freehand worker sends `SUBAGENT-DONE &lt;slug&gt;: &lt;result&gt;` to the main tmux
+session. When that message arrives in a later turn, review the result and decide
+whether to start the next subagent.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The repository with the skill is <a href="https://github.com/evgenyigumnov/freehand-subagents">here</a> if anyone is interested in improving it via pull requests.</p><p>P.S.</p><p>By the way, use English when formulating tasks for a local LLM. This still improves the quality of the result, as the model is trained primarily on English-language data.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

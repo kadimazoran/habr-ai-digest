@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From (Neural Network) Cannons to a 3D Printer. Part 1 — Listening</title>
+  <meta name="description" content="Task: monitor the stability of a 3D printer in real-time. This is an academic project for a coursework. What do we have? An old Ender 3 with a Klipper board and an inference server with five P104-100 GPUs. This article covers the audio monitoring part of the project. We&#x27;ll listen to how the 3D ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>From (Neural Network) Cannons to a 3D Printer. Part 1 — Listening</h1>
+    <p>Task: monitor the stability of a 3D printer in real-time. This is an academic project for a coursework. What do we have? An old Ender 3 with a Klipper board and an inference server with five P104-100 GPUs. This article covers the audio monitoring part of the project. We&#x27;ll listen to how the 3D printer works. Resource cost: one less GPU. Read on if you&#x27;re interested.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119094/?utm_campaign=1119094&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 11 Dec 2026 17:35:39 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Task: monitor the stability of a 3D printer in real-time.</p><p>This is an academic project for a coursework. What do we have? An old Ender 3 with a Klipper board and an inference server with five P104-100 GPUs.</p><p>In this article, we will cover the audio monitoring part of the project. That is, we will listen to how the 3D printer works. Resource cost: one less GPU.</p><h3>What are we listening to and why?</h3><p>A stably operating 3D printer has its own set of characteristic sounds: movement along axes, fan operation, extruder, and so on. If the printer starts making sounds uncharacteristic of normal operation, it's a reason to pay attention to it.</p><p>One could collect a dataset of all sorts of printer malfunctions and train a model to recognize them. But there is a simpler and more concise solution. If we go the other way around: collect the sounds of normal printer operation and see how much the current sounds differ from them.</p><p>This means the system doesn't necessarily need to know exactly what went wrong. It's enough to understand that something is wrong.</p><figure><img alt="The main auditory organ of the system. A microphone that listens to the printer" loading="lazy" src="https://habrastorage.org/r/w1560/extt/67/3f/aa/673faa51c0f86d482ed1416f1fa5d32f.jpg" title="The main auditory organ of the system. A microphone that listens to the printer"/><div><figcaption>The main auditory organ of the system. A microphone that listens to the printer</figcaption></div></figure><h3>Firing the Cannon</h3><p>The inference of neural networks acts as the cannon: Qwen 3.8 and for audio, Dasheng-base — a universal audio encoder that converts sound into embeddings (vector representations of sound).</p><p>The model is deployed on the inference server as an OpenAI-compatible service and occupies one P104-100. The remaining GPUs are used for Qwen 3.8 inference, which already looks at the printing process. But we'll cover that in the second part.</p><figure><img alt="The GPU running Dasheng-base is highlighted" loading="lazy" src="https://habrastorage.org/r/w1560/extt/88/cb/07/88cb070b09172502717aed05d2c3d410.png" title="The GPU running Dasheng-base is highlighted"/><div><figcaption>The GPU running Dasheng-base is highlighted</figcaption></div></figure><details><summary>Every housewife should have a rack of 3D printers and an inference server at home.</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/b8/2c/ff/b82cffc0767c2f57cd5a31f76eabad31.jpg"/></figure><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/a5/28/60/a52860b84c25c9e2a6de8261466084f6.jpg"/></figure></div></details><p>During the testing phase, pre-recorded two-minute audio files were fed into the system, but in actual operation, audio is processed in a stream.</p><figure><img alt="System workflow diagram" loading="lazy" src="https://habrastorage.org/r/w1560/extt/ef/3b/82/ef3b8244fb3321ee558de5b3227cd19e.png" title="System workflow diagram"/><div><figcaption>System workflow diagram</figcaption></div></figure><p>Every second, we get an audio fragment, convert it to 16 kHz, mono. Then we send it to the neural network, and get vectors as output.</p><p>We don't train anything additionally; we use a pre-trained model.</p><h3>Where is everything stored?</h3><p>PostgreSQL + pgvector. Postgres is already used in the project, so we'll use it.</p><p>We have two tables:</p><ul><li><p>Embeddings of normal printer operation (reference).</p></li><li><p>Embeddings of current audio recordings and the results of their analysis.</p></li></ul><p>One hour of normal printer operation sounds was used as the reference — that's 3600 vectors. Uniqueness procedures are not used, so the reference database may contain practically identical vectors.</p><p>There's a nuance: if you want to change the model, you'll have to recalculate the entire reference as well.</p><h3>How do we know if something is wrong with the printer?</h3><p>We use the good old k-Nearest Neighbors (kNN) method.</p><p>For each vector obtained for every second being checked, we find the five nearest vectors from the reference database and calculate the average cosine distance to them. The larger the distance, the less familiar the sound is for the printer.</p><p>The search for the five nearest vectors and the calculation of the average cosine distance are performed directly on the Postgres side. I'm not using approximate search via HNSW yet, because with 3600 reference vectors, exact search is quite feasible.</p><p>Currently, the parameters are as follows:</p><pre><code>K_NEIGHBORS = 5
+THRESHOLD = 0.538267</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>If the threshold is exceeded, we consider the second anomalous.</p><p>When an anomaly is detected, the printer is not stopped — the system simply sends an alert.</p><p>The THRESHOLD value was chosen experimentally on recordings of printer operation. In the future, it will need to be adjusted based on the number of false positives.</p><p>I will also monitor the noisiness of alerts. If false positives become too frequent, I will analyze their causes and update the dataset of normal sounds. As the printer is used and observations accumulate, I will gradually supplement the reference database.</p><h3>What do we have as a result?</h3><p>A dashboard where you can view overall statistics, the state of the reference database, and so on.</p><p>You can see at what point in the recording the system heard something suspicious and how much that sound differed from the reference.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/61/6c/93/616c93e318f4ee4303be60a63c9e5f63.png"/></figure><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/30/ec/ed/30eced1815b7ab317be3da88305b26b4.png"/></figure><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/ba/40/cb/ba40cb715649b840ecec2452141505f2.png"/></figure><h3>What are the limitations?</h3><p>This approach has obvious limitations.</p><p>Firstly, the reference database describes not an abstract, working Ender 3, but a specific printer under specific operating conditions. The microphone's position, ambient noise, and even a fan replacement can affect the character of the recorded sound.</p><p>Secondly, an unusual sound doesn't necessarily mean a malfunction. For example, the printer might switch to an operating mode that is practically not represented in the reference database. The system will mark such a change as an anomaly, even though everything might actually be fine.</p><h3>What's the conclusion?</h3><p>A working prototype is already running on a real Ender 3.</p><p>For the reference, one hour of normal printer operation was recorded — 3600 audio fragments, which the system compares the current sound against. During testing, the prototype shows sufficient effectiveness of the chosen approach for anomaly detection.</p><p>The system does not stop the printer; it only reports deviations.</p><p>In the next part, we will not only listen but also look at the 3D printer.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giga Pisar Learned English</title>
+  <meta name="description" content="Hello, Habr! In this article, I&#x27;ll explain how Pisar learned to understand English and what else happened over the month, briefly and without fluff. For those seeing Pisar for the first time: it&#x27;s a free, open-source dictation tool for Mac, Windows, Android, and Linux. Press the button, sp">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Giga Pisar Learned English</h1>
+    <p>Hello, Habr! In this article, I&#x27;ll explain how Pisar learned to understand English and what else happened over the month, briefly and without fluff. For those seeing Pisar for the first time: it&#x27;s a free, open-source dictation tool for Mac, Windows, Android, and Linux. Press the button, speak, release, and the text appears in the field. It recognizes speech directly on your device; your audio never leaves. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/gigapisar/articles/1119096/?utm_campaign=1119096&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 11 Dec 2026 17:30:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p><strong>And what else happened over the month</strong></p><p>Hello, Habr!</p><p>The previous article about Pisar was published in early November. I haven't abandoned the project, and over the month, 14 versions were released across four platforms. I'll tell you what's new in them, briefly and without fluff.</p><p>For those seeing Pisar for the first time, it's a free, open-source dictation tool for Mac, Windows, Android, and Linux. Press the button, speak, release, and the text appears in the field. It recognizes speech directly on your device; your audio never leaves.</p><h2>Sber Released GigaAM v4</h2><p>The main news of the month isn't mine. On November 27th, Sber released a new version of its open-source speech recognition model, GigaAM v4. A week later, it was already working in Pisar on Mac, Windows, and Linux, and two weeks later, on Android.</p><p>What's new: it understands English speech and correctly writes English words within Russian text. This was the number one complaint since the very first article. You'd speak for work, insert an English word, and it would come out garbled; now it's written correctly.</p><p>I tested it on my recordings: errors with English and IT slang have decreased significantly, regular Russian speech remains just as good, and the speed is the same.</p><p>Two peculiar issues had to be fixed.</p><p>The first. In loud noise without words, v4 confidently writes "Okay." or "Yeah.". You slam a door, and the field shows "Okay.". The old model remained silent in such cases. I've set a volume threshold: if there's no speech, recognition doesn't start at all.</p><p>The second. The new model liked long dashes; I don't like them, so in Pisar, they are converted into commas.</p><p>I'm not forcing anyone. If you already have Pisar installed, you'll see a prompt to try the update once. The previous model remains on disk; you can switch back in the settings with a single click. New installations will download v4 immediately.</p><h2>Android: I'm building it for myself</h2><p>In the last article, I mentioned switching from iPhone to Samsung to use Pisar on my mobile device too. A month has passed, and this is what it led to: the Android version has changed the most because I use it every day, and I fix anything that personally bothers me right away. I hope this makes it more convenient for you too.</p><h2>What's New</h2><p>A glass floating button. It's semi-transparent, you can see the text underneath, and it no longer looks like a patch over another application.</p><p>Buttons after dictation. You speak a phrase, and a column appears next to the button: "Send," "Tidy Up," "Shorten," "Translate," "Cancel." You dictate a minute of rambling, tap "Shorten," and get one coherent message in the field. If you don't like it, tap "Cancel.".</p><p>Custom buttons, up to three. You type in words what the button should do with the text. For example, a "Beloved" button: "Gently and warmly." You dictate "I'll be late, have dinner without me," tap the button, and the field now shows "Sunshine, I'll be late today, please have dinner without me. Kisses." The neural network will even ask: "Did you mean this?" and suggest a clearer wording.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/73/03/7b/73037bf383ab16f8125367263186ca97.png"/></figure><p>Translation. Speak in Russian, and English appears in the field. Or any other language you specify.</p><p>Consecutive dictations are edited as a single text. I dictate in chunks with pauses, and now "Tidy Up" or "Shorten" processes everything spoken as a whole.</p><p>Volume buttons are configured separately. The lower button dictates, the upper one, for example, translates or tidies up what has already been said. Two quick presses enable recording without holding the button.</p><p>"Context." You can tell the neural network about yourself: the names of colleagues, your work-related terms. Then it stops mangling them.</p><p>All changes work within your neural network, using your key, and are optional. Pisar simply dictates as before and doesn't send anything anywhere.</p><h2>Mac and Windows</h2><p>Mac. "History" has appeared in the settings: the last 20 dictations, each can be re-listened to, corrected by the neural network, and copied. It was submitted as a ready pull request, for which many thanks. It's stored only in memory while Pisar is running. Close the program, and nothing remains.</p><p>Pisar on Mac and Windows has also learned to cut out "uh" and "um" directly on the computer, without the internet. This appeared on Android a little earlier.</p><p>Windows. This month was marked by two crashes, both of which we found solutions for. On Windows 10 with new processors, Pisar would close on startup without even showing a window. On Windows 11, it crashed after dictation in Chrome and programs using its engine. Both times, people who weren't too lazy to install a trial build and write in helped, thank you.</p><h2>Numbers</h2><p>Pisar has been downloaded over 15,000 times, up from 10,000 a month ago. Almost half are for Windows. The Mac repository has 132 stars.</p><h2>What's Next</h2><p>Users are asking for dictation history on the phone, on-device neural network processing without the cloud, and other languages. With v4, English is now covered; it turned out to be the easiest: Sber did the work for me.</p><p>Please report bugs and ideas in the issues; I read everything. If Pisar has been useful to you, a rating on Google Play helps others find it.</p><blockquote><p><a href="https://gigapisar.github.io">Website</a> — <a href="https://github.com/moznoazachem/giga-pisar">Code</a> — <a href="https://play.google.com/store/apps/details?id=ru.gigapisar">Google Play</a></p></blockquote></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

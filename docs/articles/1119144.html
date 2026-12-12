@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web-search-mcp based on DeepSeek Search API</title>
+  <meta name="description" content="Local AI infrastructure rarely goes without web search: models need fresh data, not just what was in training. RAG covers some tasks, but web search and deep search are more complex: we depend on search engine providers. Yandex offers good capabilities and is easy to pay for, but the prices are stee">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>web-search-mcp based on DeepSeek Search API</h1>
+    <p>Local AI infrastructure rarely goes without web search: models need fresh data, not just what was in training. RAG covers some tasks, but web search and deep search are more complex: we depend on search engine providers. Yandex offers good capabilities and is easy to pay for, but the prices are steep; Google, DuckDuckGo, and others cost about the same, but payment from Russia is problematic. In this article, we build web-search-mcp: an MCP server that wraps the DeepSeek Search API and provides models with a web search tool. The stack is local: LibreChat as the web interface, vLLM as the inference server, Docker Compose to set everything up. In the end, we connect the server to LibreChat and test it with a live query. It should be emphasized that today we are building an MVP. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119144/?utm_campaign=1119144&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 11 Dec 2026 22:55:12 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Local AI infrastructure rarely goes without web search: models need fresh data, not just what was in training. RAG covers some tasks, but web search and deep search are more complex: we depend on search engine providers. Yandex offers good capabilities and is easy to pay for, but the prices are steep; Google, DuckDuckGo, and others cost about the same, but payment from Russia is problematic.</p><p>In this article, we build <code>web-search-mcp</code>: an MCP server that wraps the DeepSeek Search API and provides models with a web search tool. The stack is local: LibreChat as the web interface, vLLM as the inference server, Docker Compose to set everything up. In the end, we connect the server to LibreChat and test it with a live query. <strong>It should be emphasized that today we are building an MVP.</strong></p><h3>Cost and Quality of Search APIs</h3><h4>DeepSeek Search API</h4><div><div><table><tbody><tr><th><p>API</p></th><th><p>Price per 1000 requests</p></th></tr><tr><td><p>Search API</p></td><td><p><strong>$0.75</strong></p></td></tr><tr><td><p>Fetch API (page reading)</p></td><td><p><strong>$0.75</strong></p></td></tr></tbody></table></div></div><p>Billing is per number of <strong>successful</strong> requests: HTTP 200 and a non-empty result. Failed attempts are not charged, and the <code>count</code> parameter does not affect the price. And this is a big plus.</p><h4>Yandex Search API</h4><div><div><table><tbody><tr><th><p>Request type</p></th><th><p>₽ per 1000 requests</p></th></tr><tr><td><p>Synchronous, daytime</p></td><td><p><strong>488</strong></p></td></tr><tr><td><p>Synchronous, nighttime (00:00-07:59 MSK)</p></td><td><p><strong>366</strong></p></td></tr><tr><td><p>Deferred / async (approx. 16 times cheaper)</p></td><td><p><strong>30.5</strong></p></td></tr></tbody></table></div></div><p>There are nuances: a limit on the number of requests per hour, and we periodically saw 403 errors in the logs for reasons unclear from the provider.</p><h4>Quality Comparison</h4><p>DeepSeek Search API covers a wide range of queries and shows good results for questions from various fields. Yandex is stronger in the Russian internet segment, but with the honest caveat about limitations that persist at the moment. For a local assistant, this means that ideally, there should be several providers, but you can start with one.</p><h3>DeepSeek Provider: First API Call</h3><p>As a base:</p><ul><li><p>MAIN_MODEL=huihui-ai/Huihui-granite-4.1-3b-abliterated</p></li><li><p>GPU_ID_GF_RTX_3050=NVIDIA GeForce RTX 3050</p></li><li><p>WEB_APP=LIBRECHAT (we usually work with open-webui, but as an experiment, we are trying LibreChat)</p></li><li><p>VLLM=vllm/vllm-openai:v0.22.1-cu129</p></li></ul><p>The entire microservice AI infrastructure is set up with a single <code>docker-compose.yml</code>:</p><pre><code>include:  - ./web-ui/web-ui.yml  - ./vllm-main/vllm-main.yml  - ./dozzle/dozzle.yml  - ./web-search-mcp/web-search-mcp.ymlnetworks:  default:    name: service    external: true</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

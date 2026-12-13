@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yearly Recap for Vibecoders</title>
+  <meta name="description" content="I was working this week when I received a notification from Yandex Music with the year&#x27;s recap. I got stuck in it for about 15 minutes and decided it would be cool to see my vibecoder year recap. I started googling to see if there were any interesting solutions where I could upload my prompt lo">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Yearly Recap for Vibecoders</h1>
+    <p>I was working this week when I received a notification from Yandex Music with the year&#x27;s recap. I got stuck in it for about 15 minutes and decided it would be cool to see my vibecoder year recap. I started googling to see if there were any interesting solutions where I could upload my prompt logs. The best I found was https://www.viberank.app/wrapped/2026. It only has 4 screens and shows very default things like how many tokens you spent and your token distribution by day. I&#x27;m fundamentally unhappy with this approach; I know for a fact that a lot of cool information can be extracted from agent logs. So, I created my own service that displays much more information. For example, it will show what percentage of vibecoders spent more tokens than you, or how much you swore in your chats. And most importantly, all information will remain local to you; logs will not be uploaded to any server. Just give your agent a prompt, and it will do everything for you: download the necessary scripts, prepare the data, and display the report. In this article, I will write about how I vibecoded this product and what difficulties I encountered. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119282/?utm_campaign=1119282&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 12 Dec 2026 16:44:57 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I was working this week when I received a notification from Yandex Music with the year's recap. I got stuck in it for about 15 minutes and decided it would be cool to see my vibecoder year recap. I started googling to see if there were any interesting solutions where I could upload my prompt logs. The best I found was <a href="https://www.viberank.app/wrapped/2026">https://www.viberank.app/wrapped/2026</a>. It only has 4 screens and shows very default things like how many tokens you spent and your token distribution by day. I'm fundamentally unhappy with this approach; I know for a fact that a lot of cool information can be extracted from agent logs. So, I created my own service that displays much more information. For example, it will show what percentage of vibecoders spent more tokens than you, or how much you swore in your chats. And most importantly, all information will remain local to you; logs will not be uploaded to any server. Just give your agent a prompt, and it will do everything for you: download the necessary scripts, prepare the data, and display the report. In this article, I will write about how I vibecoded this product and what difficulties I encountered.</p><h3>Overview of the Product</h3><p>What happens after you feed your agent a prompt from the landing page? The agent will download scripts that will collect all logs from the system from which you launched the agent. Then, the agent will analyze the consistency of this data and build a dashboard from the scripts the agent received. Your agent logs will not leave your machine. The report will show the following data:</p><p>1) Basic data: how many messages were sent, how many API equivalents were spent. The image visualizes this data.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/45/27/9b/45279b9964023cc0929f712056d14662.png"/></figure><p>2) Profanity index. How often you swore when writing a message to the agent.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/20/8f/b5/208fb5eebc8cdfef13fabf0c6f660f41.png"/></figure><p>3) Your rank among all vibecoders who have publicly shared information about how much they vibecode. Honestly, I thought I vibecoded much more in relative terms. But here, of course, it should be noted that on average, people who vibecode a lot tend to publicly share information about their vibecoding activity.)</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/37/91/1f/37911fd86cb983ded48a89f92fbdb0e0.png"/></figure><p>4) A list of tools that your agents use most often.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/86/65/2c/86652c7722b1efaa5fa8f74c4a3bff61.png"/></figure><h3>Briefly on How I Vibecoded This</h3><p>At first glance, it seems that the product is as simple as possible and can be implemented with 3 prompts. But in reality, achieving the processing of all tokens on your machine into the final dashboard is quite difficult. Motion animations also created difficulties – the codex did them very poorly (I vibecoded this product before the release of Astra 6.3, perhaps the situation has improved), but I had to disable almost all animations because of this (I couldn't win the battle with LLMs for a proper animation implementation). Another difficulty was the correct linking of data, as there were multiple sources. It was necessary to correctly normalize and aggregate this data, and to my surprise, the codex had problems with this.</p><p>Additional complications were caused, in my opinion, by the nature of the software. A rather rare user experience. When you need to download a script that will process the agent and build data visualizations for you.</p><h3>Fighting Slop</h3><p>There is one major pain point inherent in all vibecoder products – a sloppy interface. I haven't found an adequate solution for this yet, especially when the interface language is planned to be Russian. This brings another problem – LLMs themselves write very poorly in this language. They use Russian letters, but still use English semantics – this is the impression I've formed over all my time interacting with language models. Specifically in this product, I used a combination of two skills: <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill">ui-ux-pro-max</a>, and <a href="https://t.me/superduperaichannel/20">my own humanization skill</a>. The first skill removes sloppiness from the interface, the second skill removes sloppiness from the text. As always, it's not perfect, but it's better than nothing.</p><h3>Development Approach</h3><p>After all, the project is small in scope. My agent implemented it in 2841 lines. I think if you chase development speed, you can vibecode it in about an hour and a half from idea to deployment. But I spent 4.5. Why? I decided to try spec-driven development. Of course, I've tried this approach to vibecoding before, but it wasn't serious. I watched one tutorial on how SDD works, copied one prompt, and tried to implement a pet project. Such spec-driven development doesn't work. This time I decided to conduct an experiment: write the specs entirely by hand. As a result, I got a document tree that fully describes the application's logic, from the logic of operation and the rules for writing code by the LLM to the interface implementations. While designing these specs, I noticed an unusual feeling of nostalgia: I remembered the times when I was involved in writing code, because writing specs in this format is very similar to it: you define the architecture yourself, create the folder structure, monitor quality. Only now I implement specs instead of code. Of course, this development format is excessive and takes more time than vibecoding, but you understand the system you are developing much better. As a result, I even decided to vibecode a small plugin for visualizing the specs I wrote, it turned out like this:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/d4/28/c0/d428c052b95d68a2d4c777b36af983bf.png"/></figure><p>So far, I am convinced once again that programming large systems on diagrams is impossible. Even such a small project has such a large diagram that it's easy to get lost in it. Nevertheless, I think that spec-driven development has its place, especially when you need to design a large system and then maintain it.</p><h4>Conclusion</h4><p>You can try to generate your year-end recap <a href="https://vibeyear.com/">here</a>. Write your results in the comments: how many tokens you burned in a year, what the API equivalent is.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personalized Adaptive Audio Lessons from Technical Books: A Pipeline with an LLM Agent and Local CPU-Only TTS</title>
+  <meta name="description" content="This article details an experience of studying technical literature by converting it into personalized audio lessons. The complexity and content of these lessons adapt to the listener&#x27;s level and needs from one lesson to the next. The pipeline automates the routine technical aspects of the proc">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Personalized Adaptive Audio Lessons from Technical Books: A Pipeline with an LLM Agent and Local CPU-Only TTS</h1>
+    <p>This article details an experience of studying technical literature by converting it into personalized audio lessons. The complexity and content of these lessons adapt to the listener&#x27;s level and needs from one lesson to the next. The pipeline automates the routine technical aspects of the process, while an LLM agent provides feedback through dialogue. Audio quality is checked automatically, without manual listening. Links to the pipeline scripts, a master instruction for the agent, and a sample result are provided. This setup is suitable for fully local operation.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119336/?utm_campaign=1119336&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 12 Dec 2026 20:09:15 GMT
+    </p>
+  </header>
+  <main>
+<div><p>This article presents an experience of studying technical literature by converting it into personalized audio lessons, the complexity and content of which are adapted to the listener's level and needs from lesson to lesson. The pipeline automates the routine technical part of the process, and feedback is provided through dialogue with an LLM agent. The quality of the voiceover is checked automatically, without manual listening. The pipeline was tested on "Beyond BIOS" (Intel Press, 427 pages, English, DjVu without a text layer) on a standard server with four cores and 32 GB of RAM. It is suitable for fully local operation. Links to the pipeline scripts, a master instruction for the agent, and a sample result are provided.</p><h3>Introduction</h3><p>Goal: To obtain an additional tool for mastering a skill through audio lessons based on a chosen book, such that the complexity and content of the lessons adapt to the listener's level and draw upon their working materials: notes, task solutions, personal code, and even their resume/profile.</p><p>Constraints:</p><ul><li><p><strong>Locality and relatively simple hardware.</strong> In my case, a server with 4 cores and 32 GB of RAM was used; no GPU is required for the synthesis stage. There are no strict requirements for the LLM: the agent does not invent the material but takes it from the book and the listener's own sources.</p></li><li><p><strong>Human-in-the-loop.</strong> The pipeline is not fully automated: the content of the lessons must adapt to the listener, so constant feedback is necessary. Otherwise, it will be either uninteresting or too difficult.</p></li></ul><p><a href="https://github.com/RomanBashmakov/book2lessons">The combination of "software + LLM instructions"</a> in my case yields a result that covers approximately 90-95% of the stated goal. It allows one to first become familiar with the material at an accessible pace, and then delve deeper once some understanding has been gained. Lessons are built around gaps in a specific person's understanding, rather than around the book's table of contents. This is especially useful for review: one doesn't want to read the same thing ten times, but here it's seemingly the same thing, just from a slightly different angle.</p><h3>Method</h3><p>The pipeline is structured as a master instruction for the agent: project documents describe the stages, templates, and tools. It is sufficient for the agent to be given the project folder and the book file.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/53/06/67/530667c4b38944e4fb8b842c8397e2db.png"/></figure><h3>Stages</h3><ol><li><p><strong>Calibration.</strong> A short dialogue: what book, the reader's level, what cases have already been solved. This determines the depth of the summaries and the selection of topics.</p></li><li><p><strong>Digitization</strong> of DjVu without a text layer using Tesseract. The output is a txt file with page markers and chapter indices for navigation.</p></li><li><p><strong>Summaries.</strong> Extraction, detailed summary, and progress table.</p></li><li><p><strong>Dialogue per chapter.</strong> The summary captures what the person has understood.</p></li><li><p><strong>Conversational learning.</strong> Understanding graph: topic connections and gaps + question log. Lesson topics are chosen based on identified gaps.</p></li><li><p><strong>Lesson.</strong> Content is formed half from the book and half from the reader's artifacts. Format: text, self-quiz with pauses, visual aids (graphs) for comprehension.</p></li><li><p><strong>Voiceover.</strong> Local TTS (xVibe, CPU-only) + EQ + automatic quality control. Output is mp3.</p></li></ol><p><strong>Audio quality control without listening:</strong></p><ul><li><p>speech rate in characters per second (if above 13-20, it means the model has swallowed words)</p></li><li><p>round-trip: synthesized audio is processed by ASR (GigaAM), WER against the source</p></li><li><p>cross-check of stress marks by two accentuators; discrepancies form a list of risky words</p></li><li><p>point re-synthesis of problematic segments (determinism by seed)</p></li></ul><h3>Experiment</h3><p><a href="https://github.com/RomanBashmakov/book2lessons.git">Code and full pipeline instructions with an example</a>.</p><p>The pipeline is structured as a master instruction for the agent: project documents describe the stages, templates, and tools; it is sufficient for the agent to be given the project folder and the book file.<br/><br/>Tested on the book "Beyond BIOS, 2nd ed." (Intel Press, 427 pages, djvu without a text layer, 21 chapters). Server: Intel Xeon E-2334 (4 cores / 8 threads, 3.4 GHz), 32 GB RAM, all in docker.</p><p>Timings by stage:</p><div><div><table><tbody><tr><th><p>Stage</p></th><th><p>Time</p></th><th><p>Note</p></th></tr><tr><td><p>OCR, 427 pages</p></td><td><p>3 min 38 s</p></td><td><p>tesseract 5, parallel by physical cores, OMP_THREAD_LIMIT=1; the same OCR on a 2019 MacBook took ~35 min</p></td></tr><tr><td><p>Summary, one chapter</p></td><td><p>15–40 min</p></td><td><p>dialogue; 10 chapters per evening</p></td></tr><tr><td><p>Conversational learning</p></td><td><p>~2 weeks</p></td><td><p>episodic sessions, in parallel with reading</p></td></tr><tr><td><p>Lesson (text)</p></td><td><p>~1 h</p></td><td><p>~16,000 characters (~1300 words) per lesson</p></td></tr><tr><td><p>Voiceover for one lesson</p></td><td><p>~20 min</p></td><td><p>xVibe CPU-only, seed=42</p></td></tr><tr><td><p>Result</p></td><td><p>audio lesson ~11 min</p></td><td><p>~14 chars/s, WER round-trip ~0.05</p></td></tr></tbody></table></div></div><h3>Limitations</h3><ul><li><p><strong>Stress marks.</strong> TTS sometimes ignores explicit stress marks (U+0301): a word with incorrect stress passes all automatic checks and is only caught by ear. Cross-checking with two accentuators reduces the proportion of such words but does not eliminate them.</p></li><li><p><strong>Numbers and Latin characters.</strong> Russian TTS pronounces numbers in English and mangles English terms. Both cases are handled by pre-rendering text normalization: numbers and abbreviations are written in Russian letters in the correct case. The LLM handled this excellently in my case.</p></li><li><p><strong>Cuts in long segments.</strong> Long paragraphs are sometimes cut off mid-sentence. This is fixed by splitting the text into short segments, checked by speech rate (chars/s).</p></li><li><p><strong>One book.</strong> The pipeline is parameterized for any book but was tested on one.</p></li></ul><h3>Conclusions</h3><p>Subjectively, the result already provides qualitative assimilation of the material, but there are no objective metrics for assimilation other than the self-quiz. There is a feeling that the result could be much better in terms of audio synthesis, but various engines were tried, and it is always with the Russian language that some bugs are associated, so I would welcome suggestions and/or ready-made solutions in the same direction.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Omalauncher Works: An Android Launcher with Arch Linux and AI Agents</title>
+  <meta name="description" content="I dove into the Omalauncher APK to see how its terminal works, and ended up counting lines in a file with pixel carp. The author used only 12 lines for the terminal tile, but 325 for the carp. The terminal has a ready-made component `Terminal { }` that just needs a place on the screen. The fish, how">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How Omalauncher Works: An Android Launcher with Arch Linux and AI Agents</h1>
+    <p>I dove into the Omalauncher APK to see how its terminal works, and ended up counting lines in a file with pixel carp. The author used only 12 lines for the terminal tile, but 325 for the carp. The terminal has a ready-made component `Terminal { }` that just needs a place on the screen. The fish, however, needed someone to explain how to turn on the fly and swim to where a person just tapped. Simon Schubert explained it. These two files share the same extension: `.owl`. In Omalauncher, OWL is used to describe what appears on the desktop. Files can be edited directly on the phone. And since the launcher can run Arch Linux alongside Android, the owner, or even Claude Code or Codex, can make edits. I wanted to understand what the agent is actually tasked with and how much work it would be to create the same widget manually. I examined version 1.19.0. The carp live under the weather. At the very bottom is the input line. Claude Code is connected to it in the screenshot. Arch on the phone starts with a single checkbox. Upon first launch, Omalauncher prompts you to choose a theme. The author took the palettes and design from Omarchy. Slightly below is the option &#x27;also install Arch Linux&#x27;, which is off by default. I like this &#x27;also&#x27;. You can choose your favorite wallpaper, arrange apps, and use your phone as usual. Linux will come later. If you check the box, a list of AI agents for installation will appear on the same screen. According to the installer, you&#x27;ll need to download about a gigabyte, and free up about three on your phone. The environment runs within Android via PRoot, so root access is not required. The initial installation already includes Bash, Git, Micro and Neovim editors, file search via ripgrep, and the btop system monitor. Others can be installed via pacman. The terminal tile is conveniently designed for quick commands. You tap it, type a command, and then press &#x27;Back&#x27;, and the desktop responds to gestures as usual again. If you need to work on a file, you can open the terminal in a separate window. Linux windows get their own cards in Android&#x27;s recent apps list. From the editor to the browser for documentation and back – a familiar route, even if the editor is running in Arch.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119462/?utm_campaign=1119462&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 10:31:39 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I dove into the Omalauncher APK to see how its terminal works, and ended up counting lines in a file with pixel carp. The author used only 12 lines for the terminal tile, but 325 for the carp. The terminal has a ready-made component <code>Terminal { }</code>, which just needs a place on the screen. The fish, however, needed someone to explain how to turn on the fly and swim to where a person just tapped. Simon Schubert explained it. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/assets/widgets/45-terminal.owl">Terminal</a> · <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/assets/widgets/50-koi.owl">Carp</a></p><p>These two files share the same extension: <code>.owl</code>. In Omalauncher, OWL is used to describe what appears on the desktop. Files can be edited directly on the phone. And since the launcher can run Arch Linux alongside Android, the owner, or even Claude Code or Codex, can make edits. I wanted to understand what the agent is actually tasked with and how much work it would be to create the same widget manually. I examined version 1.19.0. <a href="https://github.com/SimonSchubert/omalauncher/tree/v1.19.0">Omalauncher Repository</a> </p><figure><img alt="Omalauncher home screen with system summary, weather, and two pixel carp" loading="lazy" src="https://habrastorage.org/r/w1560/extt/42/ab/f8/42abf8c35b65e08405057a6317172c1e.png"/><div><figcaption>Omalauncher home screen with system summary, weather, and two pixel carp</figcaption></div></figure><p><em>The carp live under the weather. At the very bottom is the input line. Claude Code is connected to it in the screenshot.</em></p><h3>Arch on the phone starts with a single checkbox</h3><p>Upon first launch, Omalauncher prompts you to choose a theme. The author took the palettes and design from Omarchy. Slightly below is the option 'also install Arch Linux', which is off by default. I like this 'also'. You can choose your favorite wallpaper, arrange apps, and use your phone as usual. Linux will come later.</p><p>If you check the box, a list of AI agents for installation will appear on the same screen. According to the installer, you'll need to download about a gigabyte, and free up about three on your phone. The environment runs within Android via PRoot, so root access is not required. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/kotlin/dev/omalauncher/ui/settings/Setup.kt">Setup screen</a> · <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/res/values-ru/strings_linux.xml">Installer prompts</a></p><p>The initial installation already includes Bash, Git, Micro and Neovim editors, file search via <code>ripgrep</code>, and the <code>btop</code> system monitor. Others can be installed via <code>pacman</code>. The terminal tile is conveniently designed for quick commands. You tap it, type a command, and then press 'Back', and the desktop responds to gestures as usual again. If you need to work on a file, you can open the terminal in a separate window. Linux windows get their own cards in Android's recent apps list. From the editor to the browser for documentation and back – a familiar route, even if the editor is running in Arch. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/kotlin/dev/omalauncher/linux/Bootstrap.kt">Included programs</a> · <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/docs/ARCHITECTURE.md">How windows are structured</a></p><figure><img alt="Omalauncher terminal displaying fastfetch output and the Arch Linux ARM aarch64 prompt" loading="lazy" src="https://habrastorage.org/r/w1560/extt/56/b3/a0/56b3a0cfd24daad83ceac6ffd9ad07d6.png"/><div><figcaption>Omalauncher terminal displaying fastfetch output and the Arch Linux ARM aarch64 prompt</figcaption></div></figure><p><em>Separate terminal window. Below the fastfetch logo, it shows the Bash version, memory usage, and the number of installed packages.</em></p><h3>What an agent receives when asked to create a widget</h3><p>At the bottom of the desktop, there's a search bar. Start typing an app name, and matches appear. You can also type a task for the selected agent there. Widgets are even more convenient. Hold your finger on an empty spot on the desktop, and in the 'create with...' menu, select 'widget'. 'App' and 'Panel' are also nearby. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/kotlin/dev/omalauncher/ui/home/PromptBar.kt">Input bar</a> · <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/kotlin/dev/omalauncher/ui/home/HomeMenu.kt">Desktop menu</a></p><p>I looked at what the launcher passes to the agent at that moment. Omalauncher opens a directory with widgets, and then the instruction is roughly as follows: First, read the OWL documentation. Then, ask what the user wants to do. And when you're done, run <code>owl-check</code> and look at the picture. By 'picture', I mean a snapshot of the finished tile with the data it currently displays. I would borrow this last point for other tools as well. The phrase 'Until the next train' could perfectly compile and end mid-sentence at the right edge of the screen. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/kotlin/dev/omalauncher/widgets/WidgetPrompts.kt">Agent instructions</a></p><figure><img alt="Omalauncher voice mode with a dialogue about train schedules" loading="lazy" src="https://habrastorage.org/r/w1560/extt/32/94/18/32941885ae47a5213220b1cb0cafb3d3.png"/><div><figcaption>Omalauncher voice mode with a dialogue about train schedules</figcaption></div></figure><p><em>In the author's demo screenshot, a person asks for a widget of upcoming trains, and then specifies when the departure time should turn red.</em></p><h3>Two edits in the memory widget</h3><p>For my test, I chose a more modest example than train schedules. The APK includes a RAM widget – just 24 lines, the whole file fits on a laptop screen. Every five seconds, it reads the output of <code>free</code>, calculates the percentage of occupied memory, and adds a point to the graph. I liked the line <code>onTap: terminal("btop")</code> the most. The graph started to rise, I got curious why – I tapped it and opened the system monitor. <a href="https://github.com/SimonSchubert/omalauncher/blob/v1.19.0/app/src/main/assets/widgets/examples/20-system.owl">Widget file</a></p><p>I decided I wanted to see the warning a bit earlier. The author's number and the bar below it turn red when more than 85% of memory is occupied. I changed the threshold to 75%. It turned out that the number 85 appears twice in the file – the text and the bar have their own color conditions. If only one is changed, they will conflict at 80%. I changed both conditions and ran both the original and new versions through the official OWL compiler. Both compiled. I tested on a computer, so I didn't evaluate the appearance of the modified tile on the phone.</p><p>On a laptop, I would have made these two edits manually. But on a phone, where it's already difficult to place the cursor precisely between the eight and the five, I would gladly tell the agent, 'Make both the number and the bar turn red after 75 percent.' And I would need it only for the duration of this task. Then I could close the session, and the small file would remain with me. A week later, if I change my mind, I'll open it again.</p><p>The launcher requires Android 10 or newer and a 64-bit ARM processor. <a href="https://play.google.com/store/apps/details?id=dev.omalauncher">Google Play</a> · <a href="https://github.com/SimonSchubert/omalauncher/releases/tag/v1.19.0">APK version 1.19.0</a></p><p><em>All three screenshots are taken from the <a href="https://github.com/SimonSchubert/omalauncher/tree/v1.19.0/store/screenshots/raw/ru">official Omalauncher repository</a>.</em></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

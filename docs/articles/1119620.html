@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&quot;We Burn Tons of Coal, and It&#x27;s Still Cold&quot;: An Engineer vs. AI on Two Real Heating Problems</title>
+  <meta name="description" content="Habr is increasingly featuring articles about people with no programming experience using neural networks to create calculators, services, and other useful tools. I recently shared one such article with my friend Max, an engineer who was once the chief engineer at a factory and dealt extensively wit">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>&quot;We Burn Tons of Coal, and It&#x27;s Still Cold&quot;: An Engineer vs. AI on Two Real Heating Problems</h1>
+    <p>Habr is increasingly featuring articles about people with no programming experience using neural networks to create calculators, services, and other useful tools. I recently shared one such article with my friend Max, an engineer who was once the chief engineer at a factory and dealt extensively with heating systems. His reaction was predictable: &quot;This is all nonsense. Calculating heating with AI based on radiator models and types is absolute garbage. You need on-site intuition.&quot; The debate quickly turned practical. Max proposed: &quot;Here are two real problems I solved myself. Try solving them with AI, and then I&#x27;ll tell you how it was actually done.&quot; I agreed, and below is an honest breakdown of what happened: where the neural network succeeded, where it failed, and what it says about knowledge and experience. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119620/?utm_campaign=1119620&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 21:01:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Habr is increasingly featuring articles about people with no programming experience using neural networks to create calculators, services, and other useful tools. I recently shared one such article (<a href="https://habr.com/ru/articles/1119416/">this one</a>) with my friend Max, an engineer who was once the chief engineer at a factory and dealt extensively with heating systems. His reaction was predictable: "This is all nonsense. Calculating heating with AI based on radiator models and types is absolute garbage. You need on-site intuition."</p><p>The debate quickly turned practical. Max proposed: "Here are two real problems I solved myself. Try solving them with AI, and then I'll tell you how it was actually done." I agreed, and below is an honest breakdown of what happened: where the neural network succeeded, where it failed, and what it says about knowledge and experience.</p><h3>Problem 1. A Workshop, a 250 kW Boiler, and Perpetual Cold</h3><h4>The Condition</h4><p>A factory workshop is heated by air-to-water heat exchangers (fan coil units). According to the specifications, the total capacity of the fan coil units is 250 kW, and the coal boiler is also 250 kW. Everything is calculated correctly, and the specifications have been personally verified. Yet, the workshop isn't heating up. They burn tons of coal, and it's still cold. Everyone is shrugging their shoulders.</p><p>A hint from Max: the nominal output of the fan coil units is specified at a coolant temperature of 90–110 °C, but the stoker could only manage to heat the boiler to about 60 °C.</p><h4>What the AI Said</h4><p>The neural network diagnosed the problem immediately. Its explanation:</p><ul><li><p>the heat output of a heat exchanger depends on the temperature difference between the water and the air, and it's non-linear (for radiators, power is approximately proportional to the temperature head raised to the power of 1.3);</p></li><li><p>at 60 °C supply and around 45 °C return, the temperature head is almost half of the nominal, and the system delivers about 40–50% of its capacity, i.e., 110–120 kW instead of 250 kW;</p></li><li><p>the workshop cools down, the return water is cold, the huge cold volume of the system "eats up" any temperature from the boiler, the furnace and boiler walls are cold, the coal burns sluggishly, and the boiler gets covered in soot;</p></li><li><p>this creates a vicious cycle: a cold boiler cannot produce heat, and without heat, it cannot warm up.</p></li></ul><p>Max confirmed: "Logical, the AI did well. The idea is correct."</p><h4>Where the AI Missed the Mark</h4><p>However, the solution wasn't as smooth. The neural network's first suggestion was textbook: isolate the boiler with a short loop, a pump, and a three-way mixing valve to ensure the return temperature to the boiler is no lower than 60–65 °C.</p><p>Max's reaction: "That would be hilarious to implement. What kind of valve are you talking about for 20 cm diameter pipes?" The AI didn't grasp the scale: a factory coal boiler room, DN200 pipes, a stoker instead of automation.</p><p>Next, the neural network tried to adapt. First, it suggested a manual setup with a jumper and gate valves (Max: "No, the system needs to be automatic"). Then, it proposed a variable frequency drive for the circulation pump with a PID controller based on boiler temperature or a thermal switch that activates the pump at 85 °C. Max: "The AI went in the wrong direction here."</p><h4>How It Was Actually Done</h4><p>Max's solution: <strong>a full-capacity hydraulic separator with complete hydraulic separation of the boiler and heating system circuits</strong>. Plus two details that make the system work:</p><ol><li><p><strong>The flow rate of the boiler circuit is chosen to be several times greater than the system circuit.</strong> Most of the hot water circulates back to the boiler through the hydraulic separator. The temperature at the boiler inlet is almost the supply temperature; the cold return water from the workshop only slightly dilutes the flow. The boiler doesn't see cold water, quickly reaches operating temperature, and maintains its mode. The workshop receives water at almost the boiler's outlet temperature.</p></li><li><p><strong>Thermostatic controllers on the fan coil units.</strong> Ordinary thermostatic controllers shut off the fan coil unit's fan when the coolant is below 70 °C. Until the system warms up, the consumers draw very little heat and don't "drain" the boiler. Heat draw-off only begins when the fan coil units are operating within the efficient part of their performance curve.</p></li></ol><p>Another clarification from Max, and it's about the fine print: the standard performance of the heat exchangers was achieved at 90–110 °C with oil as the heat transfer fluid. They were purchased as 50 kW units, but no one read the fine print. With water, the system after modernization operated in the 70–85 °C range; it didn't go higher. This means that even a correctly assembled system won't deliver the "nominal" performance exactly, and this needs to be accounted for in advance, not discovered in the middle of winter in a cold workshop.</p><p>No three-way valves on DN200, no complex automation. The regulation is handled by the physics of flow rates; there's nothing to break. The result: +25 °C in the workshop, although no one believed it was possible before.</p><p>An important point: when Max mentioned the hydraulic separator, the AI instantly and correctly explained why it works. The neural network has the knowledge. But it couldn't choose this particular solution from all the possibilities, considering the scale, budget, stoker, and actual pipes.</p><h4>Bonus the AI "Didn't Know"</h4><p>In the summer, Max converted the same system for cooling: the factory had a well with practically infinite cold water, which was circulated through the same fan coil units. To be fair, when this was explained, the neural network understood and appreciated the idea. But it wouldn't have suggested it on its own because it didn't know about the well. This is also telling: a solution is born from what's available on-site, and only someone physically present can know the site.</p><h3>Problem 2. A Khrushchev-era Apartment, First Floor, Radiator Cold for 10 Years</h3><h4>The Condition</h4><p>A kitchen in a Khrushchev-era apartment on the first floor. There are two risers nearby, supply and return, both hot and under pressure. Between them is a new, clean radiator. There's no circulation through it. On all other floors, everything is fine. No matter how much you turn the valves and air vents, water flows out, but the radiator remains cold. The housing authority "worked on" the problem for 10 years; plumbers came and went.</p><h4>What the AI Said</h4><p>The neural network's diagnosis: there's no pressure difference at the radiator connections. Most likely, the risers in the basement are connected by a bypass or a large-diameter horizontal pipe, or there's a full-bore bypass on the supply line, and the water goes past the radiator along the path of least resistance.</p><p>Max: "Bingo. That's exactly what they had, and I told them about it." But the AI's suggested solution, installing a restrictor or narrowing the bypass, didn't work in practice. By the way, they had tried to close the bypass before, unsuccessfully, for two years.</p><p>Then the AI proposed two "radical" options: completely shut off the bypass or install a dedicated circulation pump on the radiator. The latter turned out to be the truth. The solution is inexpensive and, in general, obvious, but not a single plumber suggested it in 10 years. Max installed a small circulation pump, and the radiator started working so well that the kitchen became an "Africa": they had previously installed an 8-section radiator there.</p><h4>A Mystery No One Knew the Answer To</h4><p>The most interesting part came later. A week later, Max removed the pump as unnecessary, and the radiator continued to heat. Why? Max himself didn't know the answer.</p><p>AI's version: the problem wasn't just the pressure difference but also a blockage that the pump broke through. The pressure difference between the risers was small but present, and it wasn't enough to move the stagnant water through an obstruction: an air pocket in the supply line, silt and rust accumulated over decades at the bottom of the riser, or a combination thereof. The radiator is new and clean, but the pipes leading to it are not. The pump provided pressure that the system had never had, and it pushed the blockage through. After that, thermosiphon circulation kicked in: the cooled water in the radiator is heavier than the hot water in the riser, and natural circulation, along with the small pressure difference, maintains the flow on its own. The pump was only needed as a kick-start.</p><p>Max agreed: that's what he had suspected. And then an unexpected effect: residents on all five floors said that the radiators in their kitchens started heating up. Apparently, the blockage was affecting not just one radiator but the entire riser. For decades, the kitchens on this riser didn't have proper heat, and then an engineer moved into the first-floor apartment.</p><h3>The Bottom Line</h3><p>The score is roughly as follows.</p><p><strong>Diagnosis.</strong> In both problems, the AI correctly described the physics of the process: non-linear heat transfer and the vicious cycle of a cold boiler, and the lack of pressure difference at the radiator connections. This is the level of a good textbook, delivered in seconds.</p><p><strong>Solution Selection.</strong> This is where the neural network clearly lost. It proposed generally correct solutions that didn't account for scale (a three-way valve on DN200), people (stoker, housing authority), or the actual condition of the pipes. The correct solution appeared after human prompting, and then the AI brilliantly explained why it worked.</p><p><strong>The Unknown.</strong> However, on the question that no one knew the answer to, the AI provided a plausible version that an experienced engineer agreed with. This is perhaps the most useful application: not "solve it for me," but "help me understand what I'm seeing."</p><p>Max and I agreed on a simple formulation. A neural network is knowledge, not experience. Experience comes from trying yourself, making mistakes, touching pipes with your hands, and seeing the results. An AI only receives feedback from what a person writes to it. If the person doesn't understand the system, they will lead the AI to a poor solution. If they do understand, then the AI becomes an excellent conversational partner that can quickly test a hypothesis, recall physics, and suggest options you hadn't considered.</p><p>Therefore, a radiator calculator written with AI won't save the heating system on its own. Heat appeared in the workshop not from calculations based on specifications but because the engineer noticed that the boiler never reached the mode where the specifications would even be relevant.</p><p>What about you? Have you encountered situations where everything is calculated correctly, but it works completely differently on-site? I wonder if a neural network could handle them.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

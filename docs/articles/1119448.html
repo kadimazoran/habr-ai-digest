@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>&quot;Just a Little More, Barsik.&quot; Or the Adventures of Tesla V100 in 2026. Part 1</title>
+  <meta name="description" content="It&#x27;s the end of 2026, a year of perhaps the most rapid AI development. Large language models (even those with open weights) have learned to write code quite well, engage in long conversations with tool calls, and delegate work to sub-agents. How can a regular, healthy IT professional keep up an">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>&quot;Just a Little More, Barsik.&quot; Or the Adventures of Tesla V100 in 2026. Part 1</h1>
+    <p>It&#x27;s the end of 2026, a year of perhaps the most rapid AI development. Large language models (even those with open weights) have learned to write code quite well, engage in long conversations with tool calls, and delegate work to sub-agents. How can a regular, healthy IT professional keep up and remain competitive? There are two options: Pay for a subscription (local or imported, you&#x27;re still dependent on the provider, i.e., vendor lock-in). Build a local setup yourself (at current hardware prices, even for very old hardware, you&#x27;re tempted to just pay for a subscription). I&#x27;m not a strong proponent of either. As I see it, flying a private jet is nice, but you should also have a car for emergencies. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119448/?utm_campaign=1119448&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 10:15:02 GMT
+    </p>
+  </header>
+  <main>
+<div><h2>How Did We All End Up Here?</h2><p>It's the end of 2026. A year of perhaps the most rapid AI development. Large language models (even those with open weights) have learned to write code quite well, engage in long conversations with tool calls, and delegate work to sub-agents.</p><p>How can a regular, healthy IT professional keep up and remain competitive?</p><p>There are two options:</p><ul><li><p>Pay for a subscription (local or imported, you're still dependent on the provider, i.e., vendor lock-in)</p></li><li><p>Build a local setup yourself (at current hardware prices, even for very old hardware, you're tempted to just pay for a subscription)</p></li></ul><blockquote><p>I'm not a strong proponent of either. As I see it, flying a private jet is nice, but you should also have a car for emergencies.</p></blockquote><p>After analyzing the market, my gaze fell upon a video card that NVIDIA announced way back in 2017 – the Tesla V100. On it, I run popular fine-tuned builds (fine-tunes) of the equally popular <code>Qwen3.8-27B</code> on the 1Cat-vLLM server – a fork of vLLM for Volta cards. For the past couple of months, I've been trying to squeeze the maximum speed out of this card: key by key, flag by flag, patch by patch, and ultimately, CUDA kernel by CUDA kernel.</p><blockquote><p><strong>DISCLAIMER:</strong> This is the first article in the series, and it contains solely my opinion, slightly supported by links to documents and measurements on my hardware. It covers why you might want such a card, what the setup is built on, what the card can and cannot do, the order in which I overclocked it, and how I measured performance. In the next part, we'll broadly cover the path a request takes through the server.</p></blockquote><h2>Why the V100 Specifically?</h2><p>Much has already been written about the V100, and the card's popularity speaks for itself. I'll mention what's important to me.</p><p><strong>Cheap and energy-efficient.</strong> Everything is relative. Server V100s have long been decommissioned from data centers, and there are many on the secondary market. Mine is an SXM2 version via an adapter to PCIe. Power consumption is up to 300W. This reduces the requirements for the power supply, wiring, and affects electricity bills.</p><p><strong>32 GB HBM2.</strong> For local inference, the main factors are memory capacity and read speed. The V100 has 32 GB and about 900 GB/s (according to specs). This is more memory than the RTX 3090 Ti and RTX 4090 (24 GB each), the read speed is close to their 1008 GB/s, and the gigabyte costs significantly more. Generation is bottlenecked by memory read speed – I'll show why later. Therefore, for generation, these two numbers are more important than any teraflops.</p><p><strong>Interesting.</strong> This card is 9 years old. The main vLLM supported it up to version 0.8.5, and support was removed from CUDA 13. The hardware lacks BF16, FP8, and asynchronous data loading – the very things modern CUDA kernels rely on. I wanted to see how much more could be squeezed out of it.</p><h2>What Was Achieved</h2><p>As a teaser, here are the preliminary overclocking results:</p><div><div><table><tbody><tbody><tr><th><p>Server</p></th><th><p>Model</p></th><th><p>TG "13.4k",tok/s</p></th><th><p>TG "87.7k",tok/s</p></th><th><p>TG "code",tok/s</p></th><th><p>PP "13.4k",tok/s</p></th><th><p>PP "87.7k",tok/s</p></th></tr><tr><td><p><code>llama.cpp</code>commit <code>05446fd8b</code></p></td><td><p><code>Qwen3.8-27BUD3.1-Q4_K_XL</code>, MTP 3</p></td><td><p>62.4±0.4</p></td><td><p>51.8±2.4</p></td><td><p>81.1±0.3</p></td><td><p>1103±14</p></td><td><p>730±8</p></td></tr><tr><td><p><code>1Cat-vLLM</code>commit <code>16d9cbf1c1</code>, <code>AS-IS</code></p></td><td><p><code>Qwen3.8-27B-QUASARNVFP4</code>, MTP 4</p></td><td><p>104.1±2.7</p></td><td><p>90.3±2.5</p></td><td><p>155.1±0.8</p></td><td><p>1424±2</p></td><td><p>1078±1</p></td></tr><tr><td><p><code>1Cat-vLLM</code>commit <code>16d9cbf1c1</code>, with patches</p></td><td><p><code>Qwen3.8-27B-QUASARNVFP4</code>, MTP 6 adaptive</p></td><td><p>111.0±5.4</p></td><td><p>99.2±2.4</p></td><td><p>180.0±1.1</p></td><td><p>1501±31</p></td><td><p>1170±3</p></td></tr><tr><td><p><code>1Cat-vLLM</code>v1.6.1, <code>AS-IS</code></p></td><td><p><code>Qwen3.8-27B-QUASARNVFP4</code>, MTP 4</p></td><td><p>103.6±3.3</p></td><td><p>87.0±0.8</p></td><td><p>154.6±1.0</p></td><td><p>1461±9</p></td><td><p>1089±6</p></td></tr></tbody></table></div></div><p>Compared to the same code without patches: generation +7% / +10% / +16% ("13.4k" / "87.7k" / "code"), prompt processing +5% / +9%. Compared to the llama.cpp setup, it's 1.8–2.2 times faster for generation.</p><blockquote><p>All numbers were measured in greedy mode (temperature 0) at a power limit of 300W. Below each number is the standard deviation across runs: llama.cpp had three runs on prose and five on code; 1Cat-vLLM had five. The weights and speculation depth of the servers differ: llama.cpp uses the base model in GGUF, while 1Cat-vLLM uses the QUASAR fine-tune in NVFP4, so this is a comparison of setups, not engines.</p><p><code>AS-IS</code> means the fork's code without my patches, but with a chosen configuration: KV in FP8, custom hot vocab, MTP 4, context 155,648, chunk 4096, no offloading to RAM.</p><p><code>16d9cbf1c1</code> is the fork version from December 8th: v1.6.0 plus 8 more commits. The line with patches was measured in my custom configuration: adaptive MTP 6, chunk 8192, context 169,984, second level of prefix cache in RAM. The patches have not yet been ported to v1.6.1.</p><p>What the columns mean and how I measured is in the "How I Measure" section and the glossary at the end of the article.</p></blockquote><details><summary>Why 1Cat-vLLM instead of llama.cpp?</summary><div><p><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

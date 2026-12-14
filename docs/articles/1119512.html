@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to find visitors from neural networks in Yandex.Metrica that are recorded as &#x27;direct traffic&#x27;</title>
+  <meta name="description" content="Over 90 days, Yandex.Metrica recorded 704 visits from ChatGPT to the website of the Moscow restaurant SAVVA as direct traffic. By month: August - 65, September - 183, October - 233, first 18 days of November - 223. The owner saw an increase in &#x27;direct&#x27; traffic and didn&#x27;t know these we">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to find visitors from neural networks in Yandex.Metrica that are recorded as &#x27;direct traffic&#x27;</h1>
+    <p>Over 90 days, Yandex.Metrica recorded 704 visits from ChatGPT to the website of the Moscow restaurant SAVVA as direct traffic. By month: August - 65, September - 183, October - 233, first 18 days of November - 223. The owner saw an increase in &#x27;direct&#x27; traffic and didn&#x27;t know these were visitors recommended the restaurant by a neural network. I&#x27;m Ilya Kozulin, and we at Kozulin Team promote businesses through neural network responses. Client reports are based on transitions from ChatGPT and Alice, so they need to be counted. Below is a breakdown of how we divide such visits into three layers: explicit transitions, Alice within search, and hidden in direct traffic. For the third layer, a model is built using Metrica logs to estimate how many direct visits actually came from neural networks. The code is functional, the data is from three websites, and we&#x27;ve encountered our own pitfalls. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119512/?utm_campaign=1119512&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 12:47:48 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Over 90 days, Yandex.Metrica recorded 704 visits from ChatGPT to the website of the Moscow restaurant SAVVA as direct traffic. By month: August - 65, September - 183, October - 233, first 18 days of November - 223. The owner saw an increase in 'direct' traffic and didn't know these were visitors recommended the restaurant by a neural network.</p><p>I'm Ilya Kozulin, and we at Kozulin Team promote businesses through neural network responses. Client reports are based on transitions from ChatGPT and Alice, so they need to be counted. Below is a breakdown of how we divide such visits into three layers: explicit transitions, Alice within search, and hidden in direct traffic. For the third layer, a model is built using Metrica logs to estimate how many direct visits actually came from neural networks. The code is functional, the data is from three websites, and we've encountered our own pitfalls.</p><h3>Three layers of transitions from neural networks</h3><p>A transition from a neural network enters Metrica in one of three ways, and each is captured differently.</p><p><strong>Explicit transitions.</strong> ChatGPT almost always adds a <code>utm_source=</code><a href="http://chatgpt.com"><code>chatgpt.com</code></a> tag to the link; Alice sometimes has the referrer <a href="http://alice.yandex.ru"><code>alice.yandex.ru</code></a>. By default, Metrica attributes a visit with a tag but no referrer to direct traffic. These visits are only visible as a separate entry through a segment based on referrer and UTM tag:</p><pre><code>ym:s:referer=@'chatgpt.com' OR ym:s:referer=@'chat.openai.com' 
+OR ym:s:referer=@'alice.yandex.ru' OR ym:s:referer=@'alice_chat_id' 
+OR ym:s:referer=@'neuro_prompt' OR ym:s:UTMSource=@'chatgpt' 
+OR ym:s:UTMSource=@'openai' 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>For SAVVA, out of 771 explicit transitions over 3.5 months, 648 came with the <a href="http://chatgpt.com"><code>chatgpt.com</code></a> tag. Without the segment, all of them were counted as direct.</p><p><strong>Alice within search.</strong> When a person asks Alice a question in Yandex search and clicks a link from her answer, Metrica records the visit as search traffic. It can be identified by the referrer, which contains the parameters <code>alice_chat_id</code> or <code>neuro_prompt</code>. This is an accurate but rare indicator: SAVVA had 30 such visits, while the other two sites in this article had 2 and 0, respectively.</p><p><strong>Hidden in direct traffic.</strong> Some people copy the address from the neural network's response or open the link in a way that leaves neither a tag nor a referrer. Such a visit cannot be found individually. However, it's possible to estimate their total number. This requires a model that understands how a visitor from a neural network behaves on a specific website.</p><h3>Visit logs via Logs API</h3><p>Models need raw visits, so we get data from the <a href="https://yandex.ru/dev/metrika/ru/logs/fields/visits">Yandex.Metrica Logs API</a>, not from reports. The <code>/stat/v1/data</code> report with grouping by referrer over several months often returns "Query is too complicated," while logs provide everything.</p><p>We take three months and the following fields:</p><ul><li><p>visit and visitor identifiers, timestamp;</p></li><li><p>whether the visitor is new, entry page, referrer;</p></li><li><p>depth, time on site, bounce;</p></li><li><p>device type, OS, browser, screen width;</p></li><li><p>traffic source, UTM tag, goals achieved.</p></li></ul><p>In Logs API, the source and tag are written with an attribution model prefix; we use <code>last</code>.</p><pre><code>import time, io, requests, pandas as pd
+
+API = "https://api-metrika.yandex.net/management/v1/counter/{cid}"
+FIELDS = ",".join("ym:s:" + f for f in [
+    "visitID", "clientID", "dateTime", "isNewUser", "startURL", "referer",
+    "pageViews", "visitDuration", "bounce", "deviceCategory",
+    "operatingSystem", "browser", "screenWidth", "goalsID",
+    "lastTrafficSource", "lastUTMSource",
+    
+])
+
+def logs(cid, token, date1, date2):
+    h = {"Authorization": f"OAuth {token}"}
+    base = API.format(cid=cid)
+    q = dict(date1=date1, date2=date2, source="visits", fields=FIELDS)
+
+    ok = requests.get(base + "/logrequests/evaluate", params=q, headers=h).json()
+    assert ok["log_request_evaluation"]["possible"], ok
+
+    req = requests.post(base + "/logrequests", params=q, headers=h).json()
+    rid = req["log_request"]["request_id"]
+
+    while True:                      # заявка готовится от минуты до получаса
+        st = requests.get(f"{base}/logrequest/{rid}", headers=h).json()["log_request"]
+        if st["status"] == "processed":
+            break
+        time.sleep(15)
+
+    parts = []
+    for p in st["parts"]:
+        r = requests.get(f"{base}/logrequest/{rid}/part/{p['part_number']}/download", headers=h)
+        parts.append(pd.read_csv(io.StringIO(r.text), sep="\t"))
+    requests.post(f"{base}/logrequest/{rid}/clean", headers=h)   # освобождаем квоту
+    df = pd.concat(parts, ignore_index=True)
+    df.columns = [c.split(":")[-1] for c in df.columns]
+    return df
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A request for a long period can remain in the <code>awaiting_retry</code> status for half an hour or more. In such cases, it's best to cancel it, request a shorter period, and then merge the parts.</p><h3>Labeling and features</h3><p>Each visit is assigned a source label:</p><ul><li><p>visits with a neural network referrer or tag are positive examples;</p></li><li><p>search, links, social media, and ads are negative;</p></li><li><p>direct traffic is not used for training: we are trying to find out what is hidden within it.</p></li></ul><p>Bots using HeadlessChrome and similar browsers are filtered out before anything else.</p><pre><code>import re, numpy as np
+
+NEURO = re.compile(r"chatgpt\.com|chat\.openai\.com|alice\.yandex|alice_chat_id|neuro_prompt" 
+                   r"|perplexity|gemini\.google|deepseek|copilot|claude\.ai", re.I)
+
+def label(df):
+    src = (df.referer.fillna("") + " " + df.lastUTMSource.fillna(""))
+    df["neuro"] = src.str.contains(NEURO)
+    df["bot"] = df.browser.fillna("").str.contains("headless", case=False)
+    df = df[~df.bot].copy()
+    df["grp"] = np.where(df.neuro, "neuro", df.lastTrafficSource)
+    return df
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Next are the features. We don't use the exact screen size or OS version because the model would overfit to them. It would memorize a specific combination like "screen resolution 414 and a particular iOS version" and perform well on the training data but poorly on new visits. Therefore, we only use coarse features:</p><ul><li><p>OS and browser families without versions;</p></li><li><p>screen width in bins: up to 400, 400–430, up to 800, up to 1400, up to 1900, larger;</p></li><li><p>device type, new visitor, bounce, whether a goal was achieved;</p></li><li><p>time on site in bins and depth capped at 5;</p></li><li><p>entry not on the homepage and time of day in 4-hour intervals;</p></li><li><p>affinity of the entry page.</p></li></ul><p>The last feature is the most powerful. A neural network provides a link to the exact page it is quoting, and the visitor lands directly on that page. Affinity is calculated as follows: take the proportion of known neural network transitions on a page, smooth it, and divide by the average proportion across the site. The logarithm of this ratio is used as a feature.</p><pre><code>def features(df, fit_idx):
+    """fit_idx – строки, по которым считается сродство страницы"""
+    X = pd.DataFrame(index=df.index)
+    X["os"] = df.operatingSystem.fillna("").str.replace(r"[\d.]+", "", regex=True).str.strip()
+    X["br"] = df.browser.fillna("").str.replace(r"[\d.]+", "", regex=True).str.strip()
+    X["scr"] = pd.cut(df.screenWidth, [0, 399, 430, 800, 1400, 1900, 99999]).astype(str)
+    X["dev"] = df.deviceCategory.astype(str)
+    X["new"] = df.isNewUser.astype(int)
+    X["bounce"] = df.bounce.astype(int)
+    X["goal"] = (df.goalsID.fillna("[]") != "[]").astype(int)
+    X["dur"] = pd.cut(df.visitDuration, [-1, 15, 60, 180, 600, 10**7]).astype(str)
+    X["depth"] = df.pageViews.clip(upper=5)
+    X["deep"] = (df.startURL.str.replace(r"https?://[^/]+", "", regex=True)
+                  .str.strip("/") != "").astype(int)
+    X["hour"] = (pd.to_datetime(df.dateTime).dt.hour // 4).astype(str)
+
+    page = df.startURL.str.replace(r"[?#].*", "", regex=True)
+    fit = df.loc[fit_idx]
+    k, base = 5, fit.neuro.mean()               # k – сглаживание для редких страниц
+    st = fit.groupby(page[fit.index]).neuro.agg(["sum", "count"])
+    rate = (st["sum"] + k * base) / (st["count"] + k)
+    X["aff"] = np.log(page.map(rate).fillna(base) / base)
+    return pd.get_dummies(X, columns=["os", "br", "scr", "dev", "dur", "hour"], dtype=int)
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Affinity is calculated only on the rows specified by <code>fit_idx</code>. If calculated on all visits at once, the prediction would be included in the feature, leading to an inflated AUC on cross-validation. Therefore, in cross-validation, affinity is recalculated within each training fold.</p><h3>Model and validation</h3><p>The model is a standard logistic regression from scikit-learn. There are hundreds of known neural network transitions on the site, and tens of thousands of other visits. Regression is easier to validate and explain with such a volume: the weight of each feature is visible. The probabilities of individual visits are more important to us than the accuracy on each one: they are summed up later.</p><p>We assess quality by AUC on a 5-fold cross-validation. An AUC of 0.5 means random guessing, and 1 means no errors.</p><pre><code>from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import roc_auc_score
+
+def train(df):
+    tr = df[df.grp.isin(["neuro", "organic", "referral", "social", "ad"])]
+    y = tr.neuro.astype(int).values
+    oof = np.zeros(len(tr))
+    for a, b in StratifiedKFold(5, shuffle=True, random_state=0).split(tr, y):
+        X = features(tr, tr.index[a])
+        m = LogisticRegression(max_iter=3000, C=0.5, class_weight="balanced")
+        m.fit(X.iloc[a], y[a])
+        oof[b] = m.predict_proba(X.iloc[b])[:, 1]
+    print("AUC", round(roc_auc_score(y, oof), 3))
+
+    X_all = features(df, tr.index)               # итоговая модель на всех размеченных
+    m = LogisticRegression(max_iter=3000, C=0.5, class_weight="balanced")
+    m.fit(X_all.loc[tr.index], y)
+    df["p"] = m.predict_proba(X_all)[:, 1]
+    return df
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><code>class_weight="balanced"</code> is used to help the model learn from the rare class, but it shifts probabilities upward. In the next section, this shift is removed by subtracting the baseline. The reason is that the shift affects both direct traffic and search traffic equally.</p><p>The profile that the model ultimately learns is similar across our five sites:</p><ul><li><p>mostly iPhone, Safari mobile, screen resolution 414: ChatGPT opens the link in the built-in Safari;</p></li><li><p>72–92% new visitors;</p></li><li><p>entry to the page quoted by the neural network, not the homepage;</p></li><li><p>13–19% bounces compared to 32–49% for direct traffic, longer time on site.</p></li></ul><h3>How many hidden: only by sum</h3><p>The model cannot confidently determine if a single visit is from a neural network. A direct visit with a high probability could be a new visitor from an iPhone who got the address from a friend. Therefore, we only calculate the sum and compare it to the baseline.</p><p>We take the baseline from search traffic. There are no neural networks in search traffic, but the model still assigns them some average probability. If direct traffic, on average, resembles neural networks more than search traffic does, this difference is the estimate of hidden transitions:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/10/35/e1/1035e183b18c98ac1dcefd6ad74234ac.png"/></figure><pre><code>def hidden(df):
+    d, s = df[df.grp == "direct"], df[df.grp == "organic"]
+    h = d.p.sum() - len(d) * s.p.mean()
+    return max(0, round(h))
+
+# по месяцам
+df["m"] = pd.to_datetime(df.dateTime).dt.to_period("M")
+print({str(m): hidden(g) for m, g in df.groupby("m")})
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>If the difference is negative, it means direct traffic is no more similar to neural networks than search traffic is, and there are no hidden transitions. For the collagen brand, it was -3 in August, 5 in September, 14 in October, and 15 in November. Hidden transitions appeared along with explicit ones.</p><p>We build a profile only when the counter has at least 30 explicit transitions from neural networks. If there are fewer, the model learns from random coincidences. In such cases, the report shows a single line: "profile cannot be built, N explicit transitions."</p><h3>What we found on three sites</h3><p>Hidden transitions add 10–14% to explicit ones, and on a site with low traffic, they might be absent altogether. Measurements as of November 19, 2026, logs from August 1 (September 1 for the equipment supplier).</p><div><div><table><tbody><tr><th><p>Site</p></th><th><p>Visits in logs</p></th><th><p>Explicit neural transitions</p></th><th><p>Alice within search</p></th><th><p>AUC</p></th><th><p>Hidden in direct</p></th></tr><tr><td><p>SAVVA Restaurant, Moscow</p></td><td><p>52k</p></td><td><p>771</p></td><td><p>30</p></td><td><p>0.76</p></td><td><p>around 80 (+10%)</p></td></tr><tr><td><p>Collagen Brand</p></td><td><p>96k</p></td><td><p>186</p></td><td><p>2</p></td><td><p>0.95</p></td><td><p>around 26 (+14%)</p></td></tr><tr><td><p>Cosmetology Equipment Supplier</p></td><td><p>6.9k</p></td><td><p>39</p></td><td><p>0</p></td><td><p>0.83</p></td><td><p>none</p></td></tr></tbody></table></div></div><p><strong>Cross-site transfer does not work.</strong> We tested whether a single general profile could be trained and applied to new clients without history. The model was trained on four sites and tested on a fifth, without page affinity. The AUC was 0.62–0.72. Device and visitor behavior alone say almost nothing: iPhones and new visitors are also common in search. The profile relies on the entry page, so it must be built separately for each site.</p><h3>Pitfalls</h3><ul><li><p><strong>Metrica does not record the part of the URL after </strong><code><strong>#</strong></code><strong>.</strong> A goal set for <code>.../#form</code> will never work; the condition needs to be rewritten for the part of the URL without the hash.</p></li><li><p><strong>A segment cannot be created on a counter with view-only access.</strong> Such a counter returns logs, so the figures are obtained by filtering directly in the request.</p></li><li><p><strong>Long periods in reports sometimes return an error.</strong> We repeat the request for 30 days and do not trust the figure without re-verification.</p></li><li><p><strong>Zero goals should be checked first.</strong> For one client, a request in Metrica was stuck for several months. Before building the model, check that goals are firing at all.</p></li></ul><h3>Conclusion</h3><p>Before building a model, set up a segment by <code>utm_source=</code><a href="http://chatgpt.com"><code>chatgpt.com</code></a> and referrer. For SAVVA, this one setting alone returned 704 visits in 90 days to the report. Then, look for Alice using <code>alice_chat_id</code> and <code>neuro_prompt</code> in the Yandex referrer. A model based on logs is the last step. It adds another 10–14% and works only for its own site when at least 30 explicit transitions have been accumulated.</p><p>Questions about the methodology can be asked on Telegram: <a href="http://t.me/ilyakozulin">t.me/ilyakozulin</a>.</p><h3>Sources</h3><ul><li><p><a href="https://yandex.ru/dev/metrika/ru/logs/fields/visits">Yandex.Metrica Logs API: visit fields</a></p></li></ul></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to track LLM API expenses by task and key</title>
+  <meta name="description" content="Using top models, actively using AI agents, integrating LLMs into your services – all of this is undoubtedly cool. But only until you see the bill. It might be cents at first, but then features, users, or projects grow, and one day you see a sum that&#x27;s hard to explain to management, or even to ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to track LLM API expenses by task and key</h1>
+    <p>Using top models, actively using AI agents, integrating LLMs into your services – all of this is undoubtedly cool. But only until you see the bill. It might be cents at first, but then features, users, or projects grow, and one day you see a sum that&#x27;s hard to explain to management, or even to yourself. It might be a habit that slowly accumulates money, but summed up over a year, the amount becomes colossal. Worse, the dashboard doesn&#x27;t answer specific questions. How much are we spending on ticket classification? On document processing for client X? On night agents that re-index something? This article will cover tracking LLM expenses, allowing you to see the profitability of each feature and development costs. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1119556/?utm_campaign=1119556&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 16:00:01 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Using top models, actively using AI agents, integrating LLMs into your services – all of this is undoubtedly cool. But only until you see the bill. It might be cents at first, but then features, users, or projects grow, and one day you see a sum that's hard to explain to management, or even to yourself.</p><p>It might be a habit that slowly accumulates money, but summed up over a year, the amount becomes colossal.</p><p>Worse, the dashboard doesn't answer specific questions. How much are we spending on ticket classification? On document processing for client X? On night agents that re-index something?</p><p>This article will cover tracking LLM expenses. This will allow you to see the profitability of each feature and development costs.</p><hr/><p>If you need multiple models and want to switch between them without migrations, check out <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub</a>. With the referral link, you get 300,000 CAPS to start. There's an OpenAI-compatible gateway at <code>openai.bothub.chat/v1</code>.</p><p>Open any billing dashboard – <a href="https://help.openai.com/en/articles/10478918-reviewing-api-usage-and-costs">OpenAI</a> or <a href="https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api">Anthropic</a>. You'll see the total amount, breakdown by models, and by day. The feature of adding more statistics is debatable; some might not need it, or it could be confusing.</p><p>For example, BotHub also supports statistics – you can see specific requests with CAPS spent, tokens, model, and specific key</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/47/66/38/4766386ccb129c1cafffa3c968ac1783.png"/></figure><p>You can export statistics to Excel:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/48/74/b5/4874b505f1dad356c82b3d2532fd29c2.png"/></figure><hr/><p>Tokens themselves can be easily confused with money. In the response, alongside regular tokens, there are cached tokens (cache hits are cheaper than full input) and reasoning tokens for reasoning models, which are billed as output. Plus, there's a separate batch tariff. Two tasks with the same number of tokens in the bill can differ significantly – and this is not visible from the token count.</p><p>Furthermore, there's latency. Official reports are delayed. For instance, Anthropic's data in the analytics API usually updates with a ~4-hour delay, sometimes up to a day, and monthly figures might be recalculated later. Thus, the provider's dashboard is good for post-factum verification.</p><p>Tracking can be broken down into three levels. The first level is the API provider (Usage / Cost API). It provides official figures matching the invoice, grouped by projects, models, and keys. However, as we've discussed, there's a delay.</p><p>Proxies or gateways with virtual keys allow for more granular expense tracking. A key and budget for each task or client, tags, alerts, and near real-time data. Finally, based on a gateway, a full-fledged monitoring application can be built (Langfuse, Helicone, your own DB). Maximum detail – the cost of a specific request with a conditional <code>task_id</code>, user, or feature. Both regular proxies and applications have a drawback: their own infrastructure and potential discrepancies.</p><h3>Provider Usage and Cost APIs</h3><p>Let's start with what the providers themselves offer. OpenAI has two different endpoints here. The <a href="https://developers.openai.com/cookbook/examples/completions_usage_api">Usage API</a> (<code>/v1/organization/usage/completions</code>, plus similar ones for embeddings and audio) returns tokens – buckets of 1m / 1h / 1d width, with filters for <code>project_ids</code>, <code>user_ids</code>, <code>api_key_ids</code>, <code>models</code>, and groupings. The <a href="https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/costs">Cost API</a> (<code>/v1/organization/costs</code>) returns money but only groups by <code>project_id</code> and <code>line_item</code>. You won't find costs in dollars per specific key in its response.</p><p>You can test it by simply sending a request:</p><pre><code>import requests
+
+r = requests.get(
+    "https://api.openai.com/v1/organization/usage/completions",
+    headers={\"Authorization\": f\"Bearer {ADMIN_KEY}\"},
+    params={
+        "start_time": 1767225600,   # Unix seconds, January 1, 2026
+        "bucket_width": "1d",
+        "group_by": ["model"],
+        "limit": 31,
+    },
+)
+for bucket in r.json():
+    for row in bucket["results"]:
+        print(bucket["start_time"], row["model"],
+              row["input_tokens"], row["output_tokens"],
+              row["input_cached_tokens"])
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>In each <code>result</code>, alongside tokens, there are <code>project_id</code>, <code>user_id</code>, <code>api_key_id</code> – if you remove <code>group_by</code>, the lines will group by this combination automatically. Since it returns tokens per API key, you can calculate the cost per key yourself – tokens × price. It's a bit clunky, but it works!</p><p>For the Cost API, the request is almost the same, only the endpoint and <code>group_by=["project_id", "line_item"]</code> change – convenient when tasks are already divided into projects (projects in OpenAI are free, their billing is shared).</p><pre><code> $ curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&amp;end_time=1796342400&amp;group_by=line_item&amp;group_by=completion_window" \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json"
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>And it outputs something like this:</p><pre><code>{
+    "object": "page",
+    "data": [
+        {
+            "object": "bucket",
+            "start_time": 1796256000,
+            "end_time": 1796342400,
+            "results": [
+                {
+                    "object": "organization.costs.result",
+                    "amount": {
+                        "value": 0.06,
+                        "currency": "usd"
+                    },
+                    "line_item": "gpt-6.3-astra, input_tokens",
+                    "model": "gpt-6.3-astra",
+                    "token_type": "input",
+                    "completion_window": "2h",
+                    "project_id": null,
+                    "api_key_id": null,
+                    "quantity": 10000,
+                    "quantity_unit": "tokens"
+                }
+            ]
+        }
+    ],
+    "has_more": false,
+    "next_page": null
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Anthropic has a different and more direct approach – the <a href="https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api">Usage and Cost Analytics API</a> can group by up to 5 dimensions at once, and <code>api_key_id</code> is among them. There are two endpoints – <code>/analytics/usage</code> (tokens) and <code>/analytics/cost</code> (dollars, the <code>amount</code> field comes as a string in cents with six decimal places, and <code>list_amount</code> before discounts):</p><pre><code>from anthropic import Anthropic
+
+client = Anthropic(api_key=ADMIN_KEY)
+report = client.beta.organization.analytics.cost.list(
+    starting_at="2026-12-01T00:00:00Z",
+    ending_at="2026-12-08T00:00:00Z",
+    time_bucket_width="1d",
+    group_by=["api_key_id", "model"],
+)
+for row in report.data:
+    print(row.api_key_id, row.model, row.amount)
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Which outputs the following JSON schema:</p><pre><code>{
+  "data": [
+    {
+      "starting_at": "2026-09-03T00:00:00Z",
+      "ending_at": "2026-09-04T00:00:00Z",
+      "group": {
+        "product": null,
+        "model": "claude-sonnet-5",
+        "context_window": null,
+        "inference_geo": null,
+        "speed": null,
+        "slack_channel_id": null,
+        "claude_tag_category": null,
+        "claude_tag_user_id": null,
+        "rbac_group_id": null,
+        "workspace_id": null,
+        "service_tier": null,
+        "user_profile_id": null,
+        "agent_id": null,
+        "environment_id": null,
+        "deployment_id": null,
+        "session_id": null,
+        "actor": null,
+        "actor_type": null,
+        "api_key_id": null
+      },
+      "usage": {
+        "uncached_input_tokens": 1284500,
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 215300
+        },
+        "cache_read_input_tokens": 3200000,
+        "output_tokens": 891000,
+        "total_tokens": 5590800,
+        "server_tool_use": {
+          "web_search_requests": 12
+        },
+        "requests": 4210
+      }
+    }
+  ],
+  "has_more": true,
+  "next_page": "page_V2mQ4dkt9HcbX3pLr...",
+  "data_refreshed_at": "2026-09-18T16:02:11Z"
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>However, there's a downside – the beta API (header <code>anthropic-beta: analytics-usage-cost-2026-08-24</code>) allows a maximum of 31 days per request, stores history for 365 days, and data takes ~4 to 24 hours to load and may be recalculated. Access is restricted on the Team plan; Enterprise or higher is required.</p><p>Where the provider supports keys, create a key for each task. Where it only supports projects (OpenAI), divide tasks among projects, and calculate per-key costs based on tokens. Keep your admin key for these APIs separate from your working keys – it should only be accessible by reporting scripts, stored in a secret manager, with no inference access.</p><h3>Proxies and Gateways with Virtual Keys</h3><p>A gateway is placed between applications and providers. Real OpenAI and Anthropic keys are stored in it, while applications receive virtual keys – one for each task, if needed. Every request passes through the gateway, is logged, and billed according to prices – giving you costs per key, budgets, and tags.</p><p>Let's take <a href="https://docs.litellm.ai/docs/proxy/cost_tracking">LiteLLM</a> as an example – it's open-source and can be deployed alongside your code. Here's a sample configuration:</p><pre><code>model_list:
+  - model_name: gpt-6-astra
+    litellm_params:
+      model: openai/gpt-6-astra
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: claude-sonnet-5.5
+    litellm_params:
+      model: anthropic/claude-sonnet-5.5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Then, after launching, generate a key with a budget for each task:</p><pre><code>import requests
+
+resp = requests.post(
+    "http://localhost:4000/key/generate",
+    headers={"Authorization": f"Bearer {MASTER_KEY}"},
+    json={
+        "key_alias": "ticket-classifier",
+        "max_budget": 100,                    # $100 per period
+        "budget_duration": "30d",             # reset every 30 days
+        "model_max_budget": {"gpt-6": 80},    # and a sub-limit for a specific model
+    },
+)
+print(resp.json()["key"])
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The application now connects to the proxy using this key – the code changes with just one line for the <code>base_url</code>, and requests remain OpenAI-compatible. If the key's usage exceeds $101, a 429 error will be returned, and a stuck agent in a loop will stop itself. Within the period, tag smaller units – specific jobs and prompt types:</p><pre><code>client.chat.completions.create(
+    model="gpt-6",
+    messages=messages,
+    extra_body={"metadata": {"tags": ["task:ticket_classification", "job:214590dsff09fds"]}},
+)
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Tags are included in the spending log along with the key, user, and team. You can view them in the UI or query endpoints like <code>/key/info?key=...</code> for specific checks or <code>/global/spend/report</code> for a summary by keys and tags over a period. There are <a href="https://docs.litellm.ai/docs/proxy/alerting">alerts</a> for budget thresholds with notifications sent to Slack or via webhook, and Prometheus metrics are also available out-of-the-box.</p><p><a href="https://openrouter.ai/docs/cookbook/administration/usage-accounting">OpenRouter</a> takes a different approach. There, you create keys and set budgets in their panel (the key has a credit limit), and the cost is included in every response – the <code>usage.cost</code> field, along with <code>cost_details</code> breaking down upstream expenses. Streaming is also supported, as usage data is sent in the final event. Key activity can be exported to CSV from the Activity panel.</p><h3>In-App Accounting</h3><p>When you need detail down to individual requests, you'll have to calculate it yourself. But there's an advantage – the basis is already in the provider's response. Every non-streaming response includes <code>usage</code>, and in streaming, OpenAI-compatible APIs return it in the last chunk if requested:</p><pre><code>stream = client.chat.completions.create(
+    model="gpt-6",
+    messages=messages,
+    stream=True,
+    stream_options={"include_usage": True},
+)
+for chunk in stream:
+    if chunk.choices:                 # regular chunks
+        yield chunk.choices[0].delta
+    elif chunk.usage:                 # final chunk, choices is empty
+        save_usage(chunk.usage, task_id)
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Then it's simple math and one table (I'll show an example here, but it's better to parse from the provider):</p><pre><code>import sqlite3, time
+
+PRICES = {  # $ per 1M tokens; the table lives in the config and is updated when prices change
+    "gpt-6": {"input": 2.50, "cached_input": 0.25, "output": 10.00},
+}
+db = sqlite3.connect("spend.db")
+
+def log_spend(model, usage, task_id, user_id, feature):
+    p = PRICES[model]
+    cached = getattr(usage.prompt_tokens_details, "cached_tokens", 0) or 0
+    cost = (
+        (usage.prompt_tokens - cached) * p["input"]
+        + cached * p["cached_input"]
+        + usage.completion_tokens * p["output"]
+    ) / 1e6
+    db.execute(
+        "INSERT INTO spend VALUES (?,?,?,?,?,?,?,?)",
+        (task_id, user_id, feature, model, usage.prompt_tokens,
+         usage.completion_tokens, cost, time.time()),
+    )
+    db.commit()
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>I would create the schema with fields like <code>task_id</code>, <code>user_id</code>, <code>feature</code> right away – even if reports for them are needed later, you can't retroactively label historical data. The cost per request is now known down to the line, and "how much did ticket classification cost in November" becomes a single <code>GROUP BY</code>. You can then overlay anything on top, like Grafana, Metabase, or anomaly alerts.</p><p>It's worth remembering reasoning models. <code>reasoning_tokens</code> are included within <code>completion_tokens</code> and are billed at the output rate; you don't need to multiply them separately – but it's useful to store them separately in reports.</p><p>If you want a ready-made solution, <a href="https://langfuse.com/docs">Langfuse</a> calculates costs at the trace and generation level, model prices are set in the config, and breakdowns by <code>user_id</code> and tags are available in the dashboards. You add the <code>@observe()</code> decorator to your code. <a href="https://docs.helicone.ai/">Helicone</a> works as a gateway with custom properties (<code>properties: {"task": "classification"}</code>) and reports based on them.</p><h3>Keys, Tags, or Both</h3><p>Virtual keys are perhaps the most obvious feature that almost everyone starts with. The application receives a gateway key, the actual BotHub key remains internal, and when you need to revoke access for one feature, you revoke its virtual key without affecting others. Moreover, a key can be tied to specific models or providers, have an expiration date, and a prefix for easy identification in logs. It sounds simple and elegant, allowing for beautiful graphs and usage statistics.</p><p>However, RBAC (Role-Based Access Control) is more interesting. Ready-made gateways offer scoping by key, but they don't understand your tenant model, roles, and access hierarchy. If you have teams, projects, environments, and rules like "a team lead can issue keys for their team but not for production," you'll have to implement this yourself, as neither LiteLLM nor Portkey knows how your IAM is structured.</p><p>A tag is a request annotation used to mark small tasks, such as prompt type, a specific job, or an experiment version. The core structure should remain stable for months, while tags can be as flexible as needed.</p><p>In summary, the application sends a request to the gateway with a virtual key and a <code>task_id</code> tag in the metadata. The gateway calculates each line, enforces budgets, and sends alerts for thresholds. Once a month, a separate script pulls data from the provider's Usage/Cost API and reconciles its total with the official one. A discrepancy of more than a few percent is a reason to investigate retries and connection drops.</p><p>It's also important to note that observability and logging are crucial. For example, request unification helps understand which provider requests correspond to which application requests, especially when a task in the application consists of multiple different requests.</p><p>This can be implemented as middleware, using a conditional X-Request-ID that is preserved across all operations. This ID can then be recorded in tracing logs, along with incoming/outgoing tokens, costs, models, and anything else you desire.</p><h3>Nuances</h3><p>If an API is called by a single service (and you don't plan to expand), has one or two developers, and a single main feature, a gateway adds an unnecessary step, an extra container for deployment, and an additional point of failure. It's also worth considering that the gateway should be designed with provider abstraction in mind. Provider abstraction is a significant argument in favor of a gateway when you need multiple providers for fallback or for different tasks.</p><p>Also, remember that official figures are delayed (up to 24 hours for Anthropic) and can be changed retroactively. Real-time reconciliation with them is doomed to fail – only post-factum for a closed period. You need to be prepared for invoice discrepancies and budget for them.</p><p>Furthermore, each request retry is a separate expense: an erroneous attempt without usage in your counter should be counted as zero, otherwise, the accounting will be skewed. A stream interruption mid-generation is trickier: tokens up to the interruption are billed, but the final chunk with usage might not reach your code. Such "hangs" will appear as a deficit during reconciliation – it's better to know where it comes from.</p><p>Don't forget that cached tokens are significantly cheaper than regular input, and OpenAI's batch mode halves the price.</p><p>I also want to mention that AI, to some extent, is also economics.</p><p>There's the cost per unit of work. How do you determine the cost of a processed ticket, a parsed document, one agent run? It comes for free from that same spending table, a conditional GROUP BY by <code>task_id</code> – and the monthly bill is broken down by business entities. For example, support processes 40,000 tickets per month, one request uses 900 input tokens (large and stable system prompt) and 60 output tokens, using the same gpt-6 model with the example prices. Without caching, the monthly bill is $114, or $0.00285 per ticket. Add caching, and now 60% of input tokens hit the cache (that same stable prompt), and the bill drops to $65.40 – a 43% reduction.</p><p>From this grows a second metric – the cache hit rate, which is also in <code>prompt_tokens_details.cached_tokens</code>. Is the prompt stable, but the hit rate is low? A broken prefix is almost always to blame – a timestamp in the first line, a random few-shot example inserted before the system prompt. The cache at providers is calculated from the beginning of the request, and one noisy piece at the start nullifies our efforts on everything else.</p><p>And finally, the most obvious – the distribution of the bill across tasks. The classic scenario where 80% of requests account for 20% of the bill, because agents in loops and heavy contexts consume everything. When you have a breakdown, solutions become apparent – night jobs are moved to batch with a discount, simple requests go to a cheaper model, and old history is cut off from overflowing contexts.</p><h2>Conclusion</h2><p>It's important to remember that a gateway is another production service. It will have its own deployment, alerts, database, and network, and if it goes down, it will be an incident. And if it's also a single point of failure, then it's a disaster. And don't forget about testing.</p><p>Budgets can diverge due to caching, streaming, and other variable costs.</p><p>However, if you are prepared to make architectural decisions and design a scalable system, a gateway can help. Not only with managing AI requests but also with general statistics related to the use of AI functions in your project.</p><p>And always ask yourself: what specific problem are you solving, and why this particular solution? Are you choosing it because you're a great engineer, or based on the situation? And coding something is one thing – AI can do that too – but maintaining it is another.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Translation] My Single-Threaded Brain: A Survival Guide</title>
+  <meta name="description" content="I&#x27;m too old for this shit. My brain runs on a single old processor, and every agent session bombards it with text, unanswerable questions, and knowledge quests. Here&#x27;s how I keep it all on one thread. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>[Translation] My Single-Threaded Brain: A Survival Guide</h1>
+    <p>I&#x27;m too old for this shit. My brain runs on a single old processor, and every agent session bombards it with text, unanswerable questions, and knowledge quests. Here&#x27;s how I keep it all on one thread. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1119450/?utm_campaign=1119450&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 13 Dec 2026 10:58:40 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I'm too old for this shit. My brain runs on a single old processor, and every agent session bombards it with text, unanswerable questions, and knowledge quests. Here's how I keep it all on one thread.</p><h3>When the agent dumps a wall of text on me, I don't read it</h3><p>Depending on what I need, I choose one of three:</p><ul><li><p>Grasp the gist: shorten the wall of text with <code>/s</code> (there's a <a href="https://habr.com/ru/articles/1101876">separate article</a> about it)</p></li><li><p>Dive deep: say "I'm not reading this, explain it drip-style" (more on this below)</p></li><li><p>Discuss: run <code>/grilling</code> (but single-threaded)</p></li></ul><p>My <code>/grilling</code> is a fork of Matt Pocock's skill. His <a href="https://github.com/mattpocock/skills/blob/1fffdf0c54d934d4cde43044cdf7477ec5284dfd/skills/productivity/grilling/SKILL.md">current version</a> asks several questions at once, mine asks one at a time.</p><h4>My entire /grilling fork</h4><pre><code>--- 
+name: grilling
+description: Grill the user relentlessly about a plan, decision, or idea. Use
+  when the user wants to stress-test their thinking, or uses any 'grill' trigger
+  phrases.
+
+upstream: mattpocock/skills@170ad48 — skills/productivity/grilling
+upstream_tracking: pinned
+local_changes:
+  - what: Asks one question at a time. Pinned before a4b2009 "round-by-round
+      frontier interview", which asks a numbered batch per round.
+    why: A batch of questions overloads the user, and one question at a time
+      keeps the agent focused.
+  - what: Never asks a question while a background task is running.
+    why: Upstream told the agent not to block on sub-agents, so their results
+      landed mid-question.
+  - what: After answering the user's question or concern, the agent stops
+      instead of moving on.
+    why: It moved on to the next question right after answering a follow-up,
+      leaving no room for discussion.
+---
+
+Interview me relentlessly about every aspect of this until we reach a shared
+understanding. Walk down each branch of the decision tree, resolving
+dependencies between decisions one-by-one. For each question, provide your
+recommended answer.
+
+Ask the questions one at a time, waiting for feedback on each question before
+continuing. Asking multiple questions at once is bewildering.
+
+If my reply contains a question or a concern, address it and stop. Do not go to
+the next question until we are done with the current one.
+
+If a *fact* can be found by exploring the environment (filesystem, tools, etc.),
+look it up rather than asking me. The *decisions*, though, are mine — put each
+one to me and wait for my answer.
+
+Dispatch tasks in background if you like, but never ask a question while one is
+still running.
+
+Do not act on it until I confirm we have reached a shared understanding.
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h3>When I lack the knowledge to make a decision, I learn without leaving the session</h3><p>I used to go educate myself in new sessions. It was easy to get sidetracked and lose context.</p><p>Now, right in the middle of <code>/grilling</code>, I ask: "explain this drip-style," and the agent gives me the topic drop by drop, from the very basics, one idea per message, with all the context at its fingertips. Once the topic is covered, the agent returns to the question that led us astray.</p><h4>Why one idea per message</h4><p>When the agent explains an entire topic in one message, it's like a textbook paragraph, and it has the same problem as a textbook: questions arise as you read. If there are more than two by the end, I'm back to the multitasking problem.</p><p>When the portions are small, after each one I can dig deeper or go off on a tangent and thus gain all the knowledge I need. Meanwhile, the agent stays on course toward the original topic.</p><h4>My entire /drip-explain skill</h4><pre><code>--- 
+name: drip-explain
+description: Explain a topic to the user in small portions, from the ground up. Use only when the user says "drip explain".
+
+note: |
+  "drip" is used because it's a rare word, so it avoids false positives, yet
+  keeps the skill auto-loadable
+---
+
+Explain the topic in tiny portions, assuming the user knows nothing of it.
+
+- One idea per message, a few sentences. End by asking whether to go on, then
+  wait.
+- Build from the ground up: when an idea rests on another the user may not know, explain that one first.
+- Define each term where it first appears.
+- Describe the thing directly, not by analogy, in plain technical language with
+  concrete examples.
+- Where the topic shows up in the project at hand, point to it: a file,
+  a command, an object.
+- When the user asks a question, answer it and wait again. Go on with the topic
+  only when they say so.
+- Once the topic is covered or the user has enough, say so in one line and
+  return to what you were doing before.
+
+Skeleton for a single portion (use conversation's language):
+
+```
+**{topic}**
+
+{explanation}
+
+Next: {topic}. Next?
+```
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h3>When there's no answer yet, the question remains open</h3><p><code>/grilling</code> is all about answering questions, so it might not be obvious, but you don't have to answer every one. A question can simply remain open: I ask the agent to record it where it belongs in the current task, for example, in the "Open Questions" section of the README or in a ticket, and we move on.</p><h3>No matter how far we go, the agent is my navigator</h3><p>At any point, I ask: "What's left?" The answer shows how much work remains, and its first item is the next step. Sometimes, that's all I read.</p><h4>The agent remembers everything</h4><p>Well, within a single session. I haven't seriously tested this, but in my daily work with Opus 5.5, it has never failed, even when the session grew to an extreme 700,000 tokens.</p><p>Sometimes, I ignore a question repeatedly, and the agent stops asking it. But when I ask "What's left?", that very question usually hasn't gone away.</p><h3>Conclusion</h3><p>This is the process I'm currently using, and overall, it works. I recently worked on a prototype of an idea: I wasn't even sure it was viable, and I only knew the platform superficially. I had to learn a lot, it took many sessions, and yet my simple skills were enough for successful implementation.</p><p>In each session, I don't follow a straight path through the task, but rather a smooth and connected one. I move from one question to the next, from one idea to another. No jumps, no breaks, no forks. One thread.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

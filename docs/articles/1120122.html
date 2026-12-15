@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I Integrated Uber&#x27;s AutoML into Kubernetes: One-Click Training, GPU Task Orchestration, and Metrics</title>
+  <meta name="description" content="Hello Habr! Today, using my project as an example, I&#x27;ll show you how I integrated Uber&#x27;s heavy AutoML engine into my project and natively linked it with my platform. A small note: Ludwig is an open-source AutoML engine created at Uber and now developed by the community (Linux Foundation). ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I Integrated Uber&#x27;s AutoML into Kubernetes: One-Click Training, GPU Task Orchestration, and Metrics</h1>
+    <p>Hello Habr! Today, using my project as an example, I&#x27;ll show you how I integrated Uber&#x27;s heavy AutoML engine into my project and natively linked it with my platform. A small note: Ludwig is an open-source AutoML engine created at Uber and now developed by the community (Linux Foundation). 1. How is Ludwig AutoML integrated? The engine itself is open-source and can be found online; it can also be installed via pip. However, for my model&#x27;s use case, I needed the source code, into which I integrated part of my own code. I built the image based on pytorch/pytorch:2.12.1-cuda13.0-cudnn9-devel. What modifications did I make to the engine itself: 1) Obtaining a one-time secret_id with a service token. Using this service token and secret_id, we get the necessary parameters and Presigned-URL links for downloading source code and uploading artifacts back to S3 storage. 2) Downloading the necessary source code (dataset, model (optional), up to 5 adapters (optional)) with multi-part format support for large data, and uploading artifacts after training. 3) Marking training stages. This means that during the training process itself, from downloading the source code to completing the training, request queries are sent to our control-plane so the user can see the stage of the training task. Below is the diagram for understanding: Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1120122/?utm_campaign=1120122&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 15 Dec 2026 00:57:00 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Hello Habr! Today, using my project as an example, I'll show you how I integrated Uber's heavy AutoML engine into my project and natively linked it with my platform.</p><p><strong>Stack and Context:</strong></p><p>1) <strong>Ludwig</strong> - an open-source AutoML engine created at Uber and now developed by the community (Linux Foundation)</p><p>2) <strong>Platform</strong> built with: AutoML Ludwig, Kubernetes, Python(3.10), Redis, NATS, PostgreSQL, React (for frontend)</p><p><strong>Note</strong>: The platform is intended for on-premise deployment.<br/><br/><strong>1. How is Ludwig AutoML integrated?</strong></p><p>The engine itself is open-source and can be found online; it can also be installed via pip. However, for my implementation, I needed the source code (a fork) into which I integrated part of my own code. I built the image based on pytorch/pytorch:2.12.1-cuda13.0-cudnn9-devel.</p><p><em>What modifications did I make to the engine itself:</em></p><p>1) Obtaining a one-time secret_id. Using this secret_id, we get a <strong>service</strong> token, necessary parameters, and Presigned-URL links for downloading source code and uploading artifacts back to S3 storage.</p><p><strong>Brief Diagram</strong>: secret_id --&gt; GET request to API --&gt; receive parameters (token, Presigned-URL links, etc.)</p><p>2) Downloading the necessary source code (dataset, model (optional), up to 5 adapters (optional)) with multi-part format support for large data, and uploading artifacts after training.</p><p>3) Marking training stages. This means that during the training process itself, from downloading the source code to completing the training, request queries are sent to our control-plane so the user can see the stage of the training task.</p><p><strong>Below is the diagram for understanding</strong>:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/a4/6c/c2/a46cc2c9634f465dbdc68010e0b5065c.png"/></figure><p>The metrics themselves are naturally displayed in the UI, from where all management is generally done:</p><figure><img alt="Regarding the metrics in the screenshot: the dataset was synthetic, but the run was real" loading="lazy" src="https://habrastorage.org/r/w1560/extt/10/48/bc/1048bcc857fc80f806828669263758f7.png" title="Regarding the metrics in the screenshot: the dataset was synthetic, but the run was real"/><div><figcaption><strong>Regarding the metrics in the screenshot</strong>: the dataset was synthetic, but the run was real</figcaption></div></figure><p>The format for displaying metrics is not particularly impressive, of course, but these are the main parameters from the Ludwig report itself. If desired, other metrics, of which there are many, can be viewed from the artifacts. By the way, the current implementation displays different metric formats for LLMs and classifiers (the screenshot shows metrics for fine-tuning the bert-tiny classifier).</p><p><strong>2. How are tasks submitted to Kubernetes, and how is everything set up within Kubernetes and its management system?</strong></p><p>The diagram generally shows the overall essence, but let's break it down in more detail:</p><p>1) The diagram shows the separation of the control-plane and the Kubernetes orchestrator. They communicate via the NATS bus. Although both these services currently run within the same container, this was done based on the principle of separation of concerns, to allow for separation into individual containers if needed in the future.</p><p>2) For ease of deployment, I used k3s instead of classic k8s, as connecting worker nodes in the latter is extremely simple. For GPU management, I integrated the Nvidia GPU Operator. For task queuing, the basic out-of-the-box solution is used. The network plugin is Flannel. For task queuing in the future, I am considering using KAI Scheduler (when distributed training and flexible task assignment based on available resources are required).<br/><br/><strong>A small note</strong>: The Nvidia GPU Operator itself was tested. I checked the necessary labels in k3s and the load using the <code>nvidia-smi</code> command. I tested on Nvidia A4000 GPUs with 16 GB VRAM and Nvidia A5000 GPUs with 24 GB VRAM.</p><p>3) The platform itself is deployed on the master node as pods (frontend, platform (control-plane+k3s orchestrator), nats, redis, postgresql, bootstrap s3 storage)). Submitting worker tasks to the master node is prohibited; they always go only to worker nodes.</p><p><strong>Note</strong>: The master node is displayed in the control-plane, but no actions with it are <strong>possible</strong>, except for registration so that it starts appearing in the control-plane.</p><p>4) Internal registry for images - images with frontend and platform source code are hosted on the master node (pod with registry) to remove dependency on an external registry, eliminate access issues, and allow for quick local changes.</p><p>5) The k3s orchestrator service has a separate watcher system for monitoring system status via events. That is, if any event occurs, it is sent via NATS to the control-plane handler. The implementation is basic but necessary to avoid building schedulers for status control and always have the current system state at hand. This means there is two-way connectivity: the k3s orchestrator can send requests to the control-plane handlers, and the control-plane sends requests to the orchestrator handlers.</p><p><strong>Briefly on the watcher</strong>: the watcher catches an event, sends data via NATS based on this event. If the entity exists in the control-plane system, the data is updated. Example code (version is truncated, only the necessary parts for understanding are left):</p><pre><code>class PodWatcher(BaseWatcher): 
+    async def stream(self) -&gt; AsyncGenerator[dict[str, Any], None]:
+        async for event in self.k8s_manager.pod.watch():
+            pod_event_type = K8SEventTypeEnum(event.get("type"))
+            obj = event.get("object", {})
+            pod_obj = obj.to_dict() if hasattr(obj, "to_dict") else obj
+            ... any params
+
+            pod_status, pod_status_message = _extract_container_reasons(pod_obj)
+
+            if pod_status in NEGATIVE_STATUSES:
+                ... # any data with elif, else ...
+
+            await registry.publish_task_control_plane(
+                action=Event.POD_STATE_SYNC,
+                task_id=training_task_id,
+                payload=PodBase(
+                    id=metadata.get("uid"),
+                    ... # and any data
+                ),
+            )
+            pod_state_for_drop = (
+                pod_status in NEGATIVE_STATUSES or pod_status == "Completed"
+            )
+            if pod_state_for_drop:
+                await registry.publish_task_internal(
+                    action=Command.DROP_POD_SESSION,
+                    task_id=training_task_id,
+                    payload={"pod_name": pod_name},
+                )
+
+            yield event</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><strong>3. How is training launched with a couple of clicks?</strong></p><p>I'll make a small correction here - it's a few more clicks, but it doesn't get any more complicated :)</p><p>For a minimal launch, we:</p><p>1) Select the dataset</p><p>2) Select the node on which to train</p><p>3) Select the config template</p><p>4) Click the launch task button</p><p>However, in the task card, you can also add: necessary adapters (up to 5) with the ability to specify a merge policy, and a model (if a custom model is needed instead of the default one downloaded from Hugging Face). You can also separately configure LoRA parameters if you don't want to delve into the config (the config is read, and if it contains LoRA, it's detected and offers configuration). The adapter merge policy is activated when there are 2 or more adapters.</p><p>You can watch the process of creating a task in this video - <a href="https://rutube.ru/video/private/c3de94a2b5a8540df67fdbc6f92abfd0/?p=PfP91sMfgEVTbcfBfwf8FA">Task Creation Process</a></p><p><strong>4. What problems do those who are just starting encounter?</strong></p><p><em>When I first started diving into model training, I faced two types of problems:</em></p><p>“<strong>I don't understand what's happening</strong>”:</p><p>1) A large portion of the documentation is in English (which is confusing when you want to figure things out quickly).</p><p>2) Setting up launch scripts when you don't understand the programming language used.</p><p>3) Configuring the environment for launch - drivers, libraries, and more.</p><p>4) What are hyperparameters and preprocessing, and how do I configure them?</p><p>“<strong>I'm losing control over experiments</strong>”:</p><p>1) It's inconvenient to manage datasets and artifacts.</p><p>2) Why did the model train poorly on this config when it was fine yesterday? (Turns out I made changes and forgot.)</p><p>3) Why do these weights give poor results? (Oops, I lost the important ones in folders.)</p><p>4) Wait, the model trained like this here, and like that there. I'll write it down in my notebook.</p><blockquote><p><br/> Training a model once is <strong>easy</strong>.<br/> Constantly training models in this situation is <strong>difficult</strong>.</p></blockquote><p>Most local solutions like ClearML or MLflow require DevOps to set up, configure, and maintain. So, while solving the problem of difficulties in model training, you encounter infrastructure-related difficulties.</p><p>For successful training, <strong>three things are actually important:</strong></p><p>1) Understanding configurations - how to set up training.</p><p>2) Ability to work with data - prepare, clean, split (a quality dataset).</p><p>3) Understanding models - which architecture is suitable for the task and why.</p><p>Obviously, there are other parameters for the quality of a trained model, but I've highlighted the main ones.</p><blockquote><p>The platform's goal is <strong>to allow the specialist training models to focus solely on the aspects that affect the quality of the trained model</strong> and not waste time on the rest.</p></blockquote><p><strong>5. How does the platform solve these problems?</strong></p><p>Let's break down step-by-step what I ultimately implemented (<strong>what is important specifically for training</strong>):</p><p>1) Simple task launch - you just click buttons, and ultimately the training task is launched.</p><p>2) Configuration versioning - each configuration change is stored in its own version. If problems arise after changing the config, the old version is saved, and you can roll back and try again (in the future, dataset versioning and other tools for them are also planned).</p><p>3) S3 storage - Datasets, models, and adapters are stored in S3 storage (a basic startup S3 is launched upon system installation). Here, work with extensions is also implemented. The training artifact is displayed in the task card, and if you navigate to the list of objects in S3, the task_id is displayed for objects that are artifacts.</p><p><br/>4) Metrics in the task card and status display - upon completion of training, we immediately see the training results metrics in the interface, and during the training process, we see the specific stage the task is in. (In the future, I also plan to add terminal output.)<br/><br/>I'm also attaching the full interface video - <a href="https://rutube.ru/video/private/97acbffbb6a58f25f2428213106f68ec/?p=8uhlk2Y_bLlP6asGWrwP-Q">Full demo</a><br/><br/>I would appreciate constructive comments and your likes. Thank you all!<br/><br/>P.S. If anyone is interested in a more detailed look, please message me on Habr.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

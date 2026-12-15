@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I played the role of a tech-priest: I assembled a Warhammer 40k terminal with Astra without looking at the code</title>
+  <meta name="description" content="Vibe-coding through the eyes of an Adeptus Mechanicus tech-priest: I asked an AI to assemble a 40k terminal and promised myself not to dive into the code. The cogitator worked, the subscription limit was burned, and inside I found shaders in pure GLSL and a workaround for detecting Retina based on t">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I played the role of a tech-priest: I assembled a Warhammer 40k terminal with Astra without looking at the code</h1>
+    <p>Vibe-coding through the eyes of an Adeptus Mechanicus tech-priest: I asked an AI to assemble a 40k terminal and promised myself not to dive into the code. The cogitator worked, the subscription limit was burned, and inside I found shaders in pure GLSL and a workaround for detecting Retina based on the cursor. Glory to the Omnissiah 🫡</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1120114/?utm_campaign=1120114&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 14 Dec 2026 21:01:06 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img alt="Claude Code inside the cogitator: the machine spirit appears to the tech-priest" loading="lazy" src="https://habrastorage.org/r/w1560/webt/c4/41/12/c441126b5aee14080f47d5848f8bfcb9.png"/><div><figcaption>Claude Code inside the cogitator: the machine spirit appears to the tech-priest</figcaption></div></figure><p>Those who assemble projects with AI without ever looking at the code are somewhat like the tech-priests of Mars. In Warhammer 40k, the rank-and-file tech-priests of the Adeptus Mechanicus no longer understand how their ancient machines work: the knowledge of the Dark Age of Technology was lost thousands of years ago, so they maintain technology through memorized rituals, with litanies, sacred oils, and a good whack on the casing.</p><p>It's the exact same story with pure vibe-coding: you write to the agent 'make it beautiful,' it doesn't work, you write in caps 'I TOLD YOU TO MAKE IT BEAUTIFUL' and hope the machine spirit will take pity.</p><p>Today, I decided to be such a priest: I set aside my developer's pedantry, didn't delve into the project's internals, and just prayed. I only have a superficial understanding of shaders and Ghostty. The result was a cool piece of work, but it wouldn't have come together with prayers alone.</p><h3>Where it all began</h3><p>I was testing OpenAI's new model, Astra (GPT-6.3), for fun and fed it to Codex almost as a joke:</p><blockquote><p>Bro, what should I do if I want a terminal like in 40k to connect to a VPN? Like, a real green gothic one, with oils and stuff, and it should stay that way when connecting via SSH.</p></blockquote><p>Astra replied, "Hahaha, bro, you need a personal Adeptus Mechanicus cogitator 💀⚙️" and suggested decorating my iTerm2 with skulls. The last point, "if you're really going all out," was the CRT effect using shaders in <a href="https://ghostty.org/">Ghostty</a>. I chose that: my working iTerm2 remains untouched, and the cogitator is drawn locally, so nothing needs to be installed on the server, and everything is preserved in SSH.</p><p>The result is on GitHub: <a href="https://github.com/ituzov/noosphere">Noosphere</a>. The model generated the code, the case image, shaders, installer, and README. My job was to look at the window and say what was wrong.</p><h3>The path to the cogitator</h3><p>The first version looked like this:</p><figure><img alt="First version: dark background and a pale gear with a skull" loading="lazy" src="https://habrastorage.org/r/w1560/webt/04/13/ff/0413ffe003f19062db69ede31c158de4.png"/><div><figcaption>First version: dark background and a pale gear with a skull</figcaption></div></figure><p>Green text and a semi-transparent gear. I wrote exactly that: "kinda weak af."</p><p>On the second attempt, Astra generated a full-fledged case, but it turned out gold, pompous, and with "Adeptus Mechanicus" written across half the frame:</p><figure><img alt="Intermediate version: a golden gothic frame with skulls" loading="lazy" src="https://habrastorage.org/r/w1560/webt/a9/0f/86/a90f8609590b5081d3a49ab26754f088.png"/><div><figcaption>Intermediate version: a golden gothic frame with skulls</figcaption></div></figure><p>I asked it to look at how terminals appear in the games themselves. The model checked out Darktide, Space Marine 2, and Rogue Trader, and the case became rusty iron with oil, and the skull in the center was inspired by Space Marine 2.</p><p>Then we got stuck on the gothic font:</p><figure><img alt="Gothic font UnifrakturCook: letters overlapping" loading="lazy" src="https://habrastorage.org/r/w1560/webt/93/4d/01/934d01765d7f09ddd42156a9012b1bd6.png"/><div><figcaption>Gothic font UnifrakturCook: letters overlapping</figcaption></div></figure><ul><li><p>I wrote "emmmm." The model replied, "Hahaha, the machine spirit has spoken in an unreadable language 😂" and silently returned JetBrains Mono, even though I asked for gothic.</p></li><li><p>After a nudge, it assembled the monospace Mars Fraktur Mono, and then drew 66 Russian letters.</p></li><li><p>It was impossible to read, so we eventually settled on Iosevka Term.</p></li></ul><p>I called the "Omnissiah" inscription at the top cringe, and it was replaced with a ventilation grille. The side panels came alive: a skull is scanned on the left, and three oscillograms run on the right. There are no real metrics behind them, just pure visual flair in the shader. I also didn't see a convex screen for a long time, even though the model promised it from the very beginning: the glass curvature only appeared after a direct complaint.</p><p>When it came time to publish, Astra wrote a launcher in Python. Dragging a whole interpreter into dependencies just for a terminal theme is unnecessary, so I asked why it was needed at all. Only after that did the model admit that Python was superfluous and still didn't solve the window resizing problem, after which it moved all the geometry into the shader. All that remained was a bare shell.</p><p>Astra often finished steps with an honest "Shader loaded, config passed verification. Haven't seen the visual result yet." I was the eyes of the machine spirit.</p><figure><img alt="Noosphere: the window stretches from 99 to 146 columns" loading="lazy" src="https://habrastorage.org/extt/a5/41/a0/a541a0f3f7c6b49a1bcdaa1632cb15e4.gif"/><div><figcaption>Noosphere: the window stretches from 99 to 146 columns</figcaption></div></figure><p>According to the chat counters, the model spent just under an hour of pure work. The five-hour limit on the $20 subscription ran out when I asked it to also assemble an HTML parser for the project.</p><h3>How it works, briefly</h3><p>Ghostty has its own shaders (<code>custom-shader</code>) in the Shadertoy style: the <code>mainImage</code> function is called for each pixel, and <code>iChannel0</code> contains the already drawn terminal frame. The text, cursor, and selection are drawn by Ghostty itself, and the shader can repaint anything on top.</p><p>The task was to draw a frame around the text so that it wouldn't obscure the commands and wouldn't distort when resizing. Astra's solution relies on three tricks.</p><p><strong>1. Padding provides space for the frame.</strong> The theme configuration has huge padding values:</p><pre><code>window-padding-x = 205
+window-padding-y = 128,208
+custom-shader = shader.glsl
+background-image = background.png
+background-image-fit = stretch
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Text does not enter these fields, and the shader draws the case within them. The downside is that the padding is fixed: in a narrow window, there's almost no space left for commands. For this case, there's <code>noosphere --compact</code>, the same green screen without the frame.</p><p><strong>2. The case image comes through the background.</strong> You can't pass your own texture to the shader in Ghostty; only the terminal frame is input. The solution was found through the background: <code>background.png</code> is set as the window's background, it gets into the frame, and the shader reads it from there. The file itself doesn't look like a solid frame: it's a 4096 × 2560 atlas, where the sides, panels, and four parts of the skull are cut out along the edges. The shader retrieves the necessary fragment by coordinates, and strange numbers like <code>.0703125</code> in the code represent atlas pixels: 288 / 4096 gives the width of a side.</p><p><strong>3. The shader calculates geometry every frame.</strong> It knows the window size and recalculates where the sides, panels, and screen are on each frame. The frame rebuilds itself during resizing instead of stretching. There's a funny hack here:</p><pre><code>float unit=iCurrentCursor.w&gt;32. ? 2. : 1.;
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The shader doesn't know if you have Retina or not, so it looks at the cursor width. If it's wider than 32 pixels, it means the pixels are doubled.</p><p>The main rule that the model adhered to from the very beginning: <strong>the text does not move.</strong> The glass convexity, curved scan lines, and highlights are calculated using distorted coordinates, while the frame with letters remains straight. Otherwise, mouse selection would miss the lines. Plus a couple of nice touches:</p><ul><li><p>a green glow around the letters;</p></li><li><p>red output turns amber so errors aren't lost;</p></li><li><p>a skull under the text, with a beam running across it.</p></li></ul><p>The launcher is written in POSIX shell. It assembles a temporary config and launches a separate Ghostty process, so it doesn't touch your usual settings. Deletion compares files with a manifest and doesn't remove anything if you've edited something manually.</p><h3>How to install it yourself</h3><p>The easiest way is to send your agent a link to the repository and write, "Install it for me like in the GIF." The README contains a separate checklist for agents: it will check Ghostty, install the theme, and open the window. The image at the beginning of the article is from there: Claude Code is running in the cogitator.</p><p>It works on macOS with Ghostty 1.4; Linux is experimental for now. The code is under MIT. The case image was generated using OpenAI ImageGen and is not included in the license, and the Warhammer symbols belong to Games Workshop.</p><h3>Why prayers alone are not enough</h3><p>If you scroll through the correspondence, you can clearly see how a fully autonomous process would have ended. The model writes code quickly, but in critical places, it repeatedly missed common sense:</p><ul><li><p><strong>It considered compilation a success.</strong> The shader compiled without errors, so the task is complete. The model doesn't see that the screen shows a blurry skull or that the first line overlaps with "Last login."</p></li><li><p><strong>It cut corners.</strong> When the gothic letters started overlapping, it was easier to silently return the default JetBrains Mono instead of fixing the kerning.</p></li><li><p><strong>It pulled in unnecessary dependencies.</strong> That very Python in the launcher would have made it into the release without a single question if I hadn't stopped and asked why it was needed.</p></li><li><p><strong>It fixed one thing at the expense of another.</strong> To make space for text in a narrow window, the model compressed the side panels to 65 points, turning them into ridiculous strips on a large monitor. I had to come up with the compromise myself.</p></li></ul><p>The agent cannot yet choose what is important in the project and what is garbage: that adaptability is more important than a static image, that Python is superfluous here, and that "checks passed" doesn't yet mean "looks normal." I managed to postpone my pedantry only until the first unnecessary script.</p><h3>What I think about Astra</h3><p>It has indeed become smarter than previous versions: it maintains context better and grasps the idea even from phrases like "maybe make them more interesting?" At the same time, it requires just as much supervision as any other model: without regular nudges, the cogitator would have remained a pale gear on a black background. It feels like OpenAI is getting close to Claude.</p><p>My performance as a priest, by the way, was mediocre. The cogitator works, and I'm sitting here dissecting the configs and shaders: something inside won't let me sleep until I understand how it's done.</p><p>Code: <a href="https://github.com/ituzov/noosphere">github.com/ituzov/noosphere</a></p><p>Glory to the Omnissiah 🫡</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

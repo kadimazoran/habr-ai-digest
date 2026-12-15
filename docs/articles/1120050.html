@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I have two knowledge bases. One is maintained by me, the other by an LLM</title>
+  <meta name="description" content="In my previous article, I advised a friend against immediately feeding an LLM agent into her personal knowledge base. Then, I was asked to share how I work with my LLM-wiki, which is almost entirely managed by an agent. &quot;Misha, make up your mind!&quot; But I have. I maintain two separate knowle">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I have two knowledge bases. One is maintained by me, the other by an LLM</h1>
+    <p>In my previous article, I advised a friend against immediately feeding an LLM agent into her personal knowledge base. Then, I was asked to share how I work with my LLM-wiki, which is almost entirely managed by an agent. &quot;Misha, make up your mind!&quot; But I have. I maintain two separate knowledge bases. I&#x27;ll explain why I need two Git repositories with Markdown files, what happens when I send another link to the agent, and how a Google report I haven&#x27;t even fully read prompted me to rewrite my own note on MTTR. I&#x27;ll also try to figure out if I&#x27;m contradicting myself, as this turned out to be a bit more complicated than I thought. Why not three?</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1120050/?utm_campaign=1120050&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 15 Dec 2026 05:44:59 GMT
+    </p>
+  </header>
+  <main>
+<div><blockquote><p><strong>TL;DR:</strong> In the LLM-wiki, I ask, "<em>What do we have on this topic?</em>" In SecondBrain, it's "<em>What have I written about this myself?</em>" Sometimes, a few pages of someone else's report are enough for me to go back and rewrite two paragraphs in my own note.</p></blockquote><p>Hello, <code>%username%</code>! Remember in the article <a href="https://habr.com/ru/articles/1082188/">"<em>Who Writes Your Knowledge Base: You or an Agent?</em>"</a> I advised a friend against immediately feeding an agent into her personal knowledge base?</p><p>And then I was asked to share how I work with my LLM-wiki. The very one that is almost entirely managed by an agent.</p><p>"<em>Misha, make up your mind!</em>"</p><p>I have. I maintain two separate knowledge bases.</p><h3>How I Planned to Finish Studying Reliability</h3><p>When I read <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Andrej Karpathy's gist about LLM-wiki</a>, I decided I would create a separate wiki for each project. So, if I need to understand something, I gather articles, documentation, and conference notes, and the agent processes this material, linking related information found in different sources.</p><p>Then I ask questions, dive into the originals, and prepare the final document. Once the project is done, I archive the wiki. It all seemed logical. So, I created the first wiki for my work: SRE, reliability, availability, incident management.</p><p>"<em>Misha, when were you planning to finish studying the reliability of distributed systems?</em>"</p><p>Never. I was planning to finish the project. And I created the wiki for the profession.</p><p>So, I misjudged the lifespan of the wiki. I keep adding links to it. Over time, materials on agent systems were added, including the application of agents in SRE, and recently, software architecture.</p><p>Meanwhile, my <a href="https://habr.com/ru/articles/1070224/">personal knowledge base</a>, also known as SecondBrain, has been living alongside it. From a technical standpoint, it's the same. I open the Obsidian catalog with Markdown files, and I keep the change history in Git. And yes, agents live there too.</p><p>Why two repositories then? Couldn't I create a <code>llm-wiki</code> directory within SecondBrain and agree with the agent that all its source materials live there? I've seen this setup many times in YouTube reviews of LLM-wiki.</p><p>I didn't want to do that. I have my own ideas about organizing notes in SecondBrain, and the LLM-wiki has its own structure. If I dump everything into one pile, I'll have to sift through hundreds of pages written by the agent in the search results. </p><p>There's also a very practical reason. I sync SecondBrain with my phone and tablet. I want to open my diary on my phone. Why would I also want to carry all the PDFs the agent collected while I was studying distributed systems reliability onto my phone? So, I have two separate directories on my laptop, each with its own Git repository.</p><h3>What Articles Don't Make It into the Wiki</h3><p>If I've already read an article and have something to say about it, I immediately put it into SecondBrain. But sometimes, I skim through it, find it interesting, but realize it will take another forty to fifty minutes to read. I might send a link like that to the agent. Sometimes, I don't even skim. Someone whose opinion I respect sends me a link to a lengthy report in a private message—I send it to <code>llm-wiki</code>.</p><p>Imagine that over a week, you accumulate 50, 70, 100 such links. I'd have to read each article at least superficially, then come back with a pen, pull out what caught my eye, formulate my thoughts, and write them down. And after forty minutes of reading, I might discover that none of it is actually relevant to me.</p><p>Therefore, for me, LLM-wiki is something like a Google Custom Search Engine. I feed it sources that I'll later search through. And based on what the agent extracts from them, I decide what's worth my time.</p><p>If I think "<em>I know this</em>" or at least "<em>I'm sure I've written this down somewhere</em>," I open SecondBrain. But with the wiki, I usually have a different question: "<em>Is there anything on this topic?</em>"</p><h3>What I Send to the Agent</h3><pre><code>https://sre.google/resources/practices-and-processes/incident-metrics-in-sre/</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>That's it. That's the entire prompt.</p><p>I run <a href="https://pi.dev/">pi</a> in the <code>llm-wiki</code> directory and give it the link. In <code>AGENTS.md</code>, I once wrote: if I send a link or file path without explanation, take the material into the wiki. How to process it is described in <code>SCHEMA.md</code>.</p><p>However, I had to clarify one detail. If the agent asks where I got something from, and I reply with a link, I've just answered the question. No need to write anything about it. The same applies to requests to compare two materials.</p><p>You can see some of my skills and sub-agents in <a href="https://github.com/jtprogru/bear-skills">bear-skills</a>. I mainly use ChatGPT Astra and Sol models, sometimes DeepSeek V4 Pro and Flash. I haven't calculated the cost of processing one article yet.</p><h3>One Link, Two Files, and One Source</h3><p>The link in the prompt leads to Štěpán Davidovič's report <a href="https://sre.google/resources/practices-and-processes/incident-metrics-in-sre/">Incident Metrics in SRE</a>. On December 7th, the agent placed two files in <code>raw/books/</code>: the original PDF and the text extracted from it, preserving page breaks.</p><p>In <code>concepts/</code>, a page named <code>incident-duration-metrics.md</code> appeared with the quite human-readable title "<em>Can MTTR Indicate Improvement?</em>" Here's a snippet of its <code>frontmatter</code>:</p><pre><code>sources: [
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

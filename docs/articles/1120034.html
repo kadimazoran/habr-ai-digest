@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>300+ tokens per second on a home laptop. Qwen4 35B on Basalt</title>
+  <meta name="description" content="I wanted to have a good local model on hand for a rainy day. At the start with llama.cpp, I was getting 45-70 tokens per second. And then I launched Qwen4 35B on Basalt, opened my Kotlin and C++ project in OpenCode, and saw 300+. On a laptop! My Basalt config with a 250k token window and experience ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>300+ tokens per second on a home laptop. Qwen4 35B on Basalt</h1>
+    <p>I wanted to have a good local model on hand for a rainy day. At the start with llama.cpp, I was getting 45-70 tokens per second. And then I launched Qwen4 35B on Basalt, opened my Kotlin and C++ project in OpenCode, and saw 300+. On a laptop! My Basalt config with a 250k token window and experience with Qwen4. I gave it almost three hours to analyze projects and write Wiki documentation for them. And at the same time, I checked what everyday tasks can be done with paid APIs. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1120034/?utm_campaign=1120034&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 14 Dec 2026 17:40:25 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/27/a1/88/27a188cfb86bff987efd8d1fcdce5cc5.png"/></figure><p><strong>Hello, Habr!</strong></p><p>I myself love such articles from enthusiasts. They often help with hardware selection and give an understanding of what to expect from a particular machine. Here is my experience.</p><h3>What do we have?</h3><p>On the one hand, constant blocking by closed AI providers, obstacles from Roskomnadzor, threats to underwater cables, and other factors that create uncertainty about the future. In general, both our own and others are hitting us.</p><p>The main model I use in my real work is <strong>Astra + Sol</strong>. But I feel like I'm on a powder keg due to all these events. I want to have a stable, perhaps not the strongest, but a good model for a rainy day.</p><p>On the other hand, an ordinary gaming laptop, a top-tier configuration.</p><h4>Lenovo Legion 7 Pro</h4><figure><img alt="Beautiful belyash" loading="lazy" src="https://habrastorage.org/r/w1560/extt/94/b5/96/94b596abdd05beab12f077af5cdcb235.png" title="Beautiful belyash"/><div><figcaption>Beautiful belyash</figcaption></div></figure><ul><li><p><strong>Intel Ultra 7 275HX</strong> - 24 cores / 24 threads, up to 5.4 GHz</p></li><li><p><strong>RTX 5080</strong> - 16 GB VRAM, 175W TDP</p></li><li><p><strong>32 GB DDR5</strong> (16 × 2), 6400 MHz</p></li><li><p><strong>2 TB SSD</strong> PCIe Gen 5</p></li></ul><p>And an open-source Chinese, already well-known, decent model <strong>Qwen4-35B-A3B</strong> in NVFP4 quantization and the <strong>Basalt</strong> engine, which fully utilizes the capabilities of Blackwell architecture graphics cards.</p><h3>Launch Parameters</h3><p>I had no task to save RAM. I wanted to get the most out of the existing hardware while preserving almost the full context window of the model.</p><ul><li><p>Context - <strong>250,000 tokens</strong></p></li><li><p>Weight quantization - <strong>NVFP4</strong></p></li><li><p>KV cache quantization - <strong>NVFP4</strong></p></li><li><p>Speculative decoding - <strong>MTP</strong>, up to 8 tokens window</p></li><li><p>VRAM reserve - 704 MB</p></li><li><p>RAM for experts - 12 GB</p></li></ul><details><summary>For those interested - full launch parameters (basalt.json)</summary><div><pre><code>{ 
+  "version": 2, 
+  "models": [ 
+    { 
+      "model": "../models/Qwen4-35B-A3B-NVFP4.basalt", 
+      "alias": "qwen4-35b-a3b-nvfp4", 
+      "gpu": 0, 
+      "max-running": 1, 
+      "max-context": 250000, 
+      "kv": "nvfp4", 
+      "ple-io": "direct", 
+      "reasoning-effort": "none", 
+      "vision": "dynamic" 
+    } 
+  ], 
+  "engine": { 
+    "spec": 8, 
+    "vram-reserve-mib": 704, 
+    "drafter": "mtp", 
+    "kv-resident": 20480, 
+    "conversation-cache-mib": 0, 
+    "checkpoint-pool-mib": 1024, 
+    "resident-budget-gib": 12 
+  }, 
+  "server": { 
+    "port": 8080, 
+    "host": "127.0.0.1" 
+  } 
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre></div></details><h3>From llama.cpp and Strata to Basalt</h3><p>I use <strong>OpenCode</strong> (GUI version) as my agent.</p><p>Before this, I tried llama.cpp and Strata. Inference speed on llama jumped from 45 to 70 t/s. On Strata - up to 170. Perhaps I could have squeezed more, but I familiarized myself with the capabilities of the engines in advance and chose Basalt.</p><p>I handed over the launch parameters and inference speed tests entirely to <strong>Astra 6.3</strong>. The requirements were as follows.</p><ul><li><p>Context window - 250k</p></li><li><p>Generation speed - from 200 t/s</p></li><li><p>Prefill speed - from 3000 t/s</p></li><li><p>Quantization - Q4_K_M/NVFP4</p></li><li><p>Stable operation on long tasks</p></li></ul><h3>First launch on my own project</h3><p>After a couple of hours, Astra provided the launch parameters. I only slightly adjusted the VRAM reserve and started testing. I launched the inference server, opened OpenCode, and ran <code>/init</code> on my Kotlin/C++ project.</p><p>The generation speed (thinking in this case) was a stable <strong>300+ tokens per second!</strong></p><p><strong>300, Karl!!</strong></p><p>The emotions are comparable to what I felt when I saw 2000 t/s with Cerebras, but this is all local. The prefill is insane - 10k+.</p><p>Here's what the speed of such inference looks like.</p><figure><img alt="300 T/s" loading="lazy" src="https://habrastorage.org/extt/d5/ed/3d/d5ed3da8bba9e3a8e8e20d3c494bd07e.gif" title="300 T/s"/><div><figcaption>300 T/s</figcaption></div></figure><p>In fact, the inference speed in some cases (English language and code writing) increases to 550–650 t/s. But the stable average speed is 300–330 t/s on different types of tasks and languages. If you are choosing a laptop with similar hardware, be sure to pay attention to the card's TDP! For example, the RTX 5080 in my unit works at a full 175 Watts, while in an Asus Zephyrus, it's 115 Watts, and the inference speed will be 1.5-2 times slower.</p><h3>How the model performed in practice</h3><p>Overall, the model itself works quite well in this agent. I gave it tasks to study projects and create Wiki documentation for them. The task took almost 3 hours, and everything went smoothly. There were a few errors in tool calls, but nothing critical – the model corrected itself and continued working.</p><p>I would only connect such a model for complex coding and architecture tasks if all others were unavailable. Thank God, there are still companies like OpenAI that don't restrict access to users from Russia as fanatically as Anthropic. Moreover, there are decent Chinese frontiers. First and foremost, after losing access, I would choose Kimi K3.1Pro for complex tasks.<br/><br/>In 8 minutes, Qwen4 managed to set up a cascaded VPN server and a reverse WG tunnel. I checked, and everything works perfectly.<br/><br/>Also, for production, I build RAG systems that run on similar models but through inference provider APIs. However, running eval sets, creating datasets, and other monotonous work is quite expensive, even at ten cents per million input/output tokens. I have shifted this work to local inference as well, and it handles it excellently.<br/><br/><strong>SUMMARY</strong><br/><br/>When you are squeezed from all sides and cannot rely on anyone, you can only rely on yourself. Which is what I did thanks to my paranoia. Yes, thanks to it, I also downloaded the Russian Wikipedia for myself, just in case). Overall, local models are no longer what they were 2 years ago; they couldn't call tools, got stuck in loops, and so on. Engines have become faster. Living on local AI is possible!<br/><br/></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

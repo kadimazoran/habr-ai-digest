@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Chatting with an AI Financial Analyst to a Service</title>
+  <meta name="description" content="Recently, the Opencode coding agent I use in my projects received an update to version 2.0. This new version includes useful features like the ability to view generated .html or .md files directly within the agent&#x27;s desktop interface, a unified server for desktop and CLI versions, and scheduled">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>From Chatting with an AI Financial Analyst to a Service</h1>
+    <p>Recently, the Opencode coding agent I use in my projects received an update to version 2.0. This new version includes useful features like the ability to view generated .html or .md files directly within the agent&#x27;s desktop interface, a unified server for desktop and CLI versions, and scheduled agent execution. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1120088/?utm_campaign=1120088&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 14 Dec 2026 19:50:59 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Recently, the Opencode coding agent I use in my projects received an update. The new version 2.0 includes several useful updates for me, such as:</p><ul><li><p>the ability to open generated HTML or MD files for viewing within the agent's desktop interface</p></li><li><p>a unified server for desktop and CLI versions, allowing continued communication in any session created from any client via web-opencode,</p></li><li><p>scheduling agent execution.</p></li></ul><p>The last feature allowed me to solve an open issue in my AI financial analyst project for predicting the dollar exchange rate, which I used for currency purchases before vacations. The core of my problem was that to verify the forecast's accuracy, I had to manually track the actual outcome against the plan after the forecast period, and also take corrective measures to improve forecast accuracy. Naturally, I lacked the discipline and willpower for this.</p><p>Now, with the ability to schedule agent execution, I have set up a daily task:</p><ul><li><p>the agent starts automatically at a specified time,</p></li><li><p>makes a forecast for 3 days ahead,</p></li><li><p>saves the generated forecast to a file, which will store all forecasts daily and mark the actual value for each forecast date as it arrives,</p></li><li><p>updates the conclusion with the forecast on my Google Drive,</p></li><li><p>notifies me about the forecast calculation results.</p></li></ul><p>After this, instead of chatting with the agent, I now simply use the daily service.</p><p>I have also made minor changes to the agent scheme. Now, paired agents in each domain (and I have three: fundamental factors, technical factors, and news factors) don't just form their position with arguments, but engage in debates with a set number of iterations, where they can:</p><ul><li><p>discard their weak arguments,</p></li><li><p>reach an agreement on a single target forecast level,</p></li><li><p>or fail to reach an agreement and stick to their arguments and forecast figures.</p></li></ul><p>A separate coordinator agent, which manages the entire workflow, makes the decision on the final forecast to be formulated for each domain.</p><p>Additionally, I have updated the factors considered in the fundamental domain. In broad terms:</p><h4>1. Monetary Factors</h4><ul><li><p>Key rate of the Central Bank of the Russian Federation</p></li><li><p>Key rate of the Federal Reserve</p></li><li><p>Forecast of Fed rate changes</p></li></ul><h4>2. Commodity Factors</h4><ul><li><p>Prices for Brent and Urals oil</p></li><li><p>Gas prices (TTF, LNG)</p></li><li><p>Urals discount to Brent</p></li></ul><h4>3. Currency and Global Factors</h4><ul><li><p>Dollar Index (DXY)</p></li><li><p>G10 Currencies: CHF, AUD, NOK, GBP, EUR, JPY</p></li><li><p>Yuan dynamics (CNY/USD)</p></li></ul><h4>4. Fiscal and Regulatory Factors</h4><ul><li><p>Budget rule (Ministry of Finance operations: buy/sell/pause)</p></li><li><p>Direct interventions by the Central Bank of the Russian Federation</p></li><li><p>Mandatory foreign currency sale ratio</p></li><li><p>Budget expenditures</p></li><li><p>Trade barriers (tariffs, embargoes)</p></li></ul><h4>5. Liquidity and Funding Factors</h4><ul><li><p>Funding rate</p></li><li><p>RUSFARUSD, RUSFARCNY liquidity indices</p></li><li><p>Central Bank of the Russian Federation currency swaps</p></li></ul><h4>6. Structural Factors</h4><ul><li><p>Import forecast (for the current and next quarters)</p></li><li><p>Household currency purchases</p></li><li><p>Net futures positions</p></li><li><p>Real exchange rate vs. nominal</p></li><li><p>Corporate lending</p></li><li><p>Household inflation expectations</p></li></ul><h4>7. Debt and Capital Flows</h4><ul><li><p>Demand for OFZ (auctions, oversubscription)</p></li><li><p>Non-resident flows into OFZ and hedging costs</p></li><li><p>Capital outflow, balance of payments</p></li><li><p>Volume of gold and foreign exchange reserves (FX reserves)</p></li><li><p>Structure of reserves (yuan, gold)</p></li></ul><h4>8. Global Debt Factors</h4><ul><li><p>US Treasury yields (2-year, 10-year, 2s10s spread)</p></li><li><p>Actions of major UST holders (Japan, China, UK, Canada)</p></li><li><p>TIC data (Major Foreign Holders of Treasury Securities)</p></li></ul><h4>9. Systemic Risk Factors</h4><ul><li><p>FIMA Repo Facility (activation)</p></li><li><p>Lack of coordination among central banks (Fed, ECB, Bank of Japan)</p></li><li><p>Risk of ECB selling USTs</p></li><li><p>Inflation spillover from the US to Europe</p></li><li><p>Deglobalization of currency markets</p></li></ul><h4>10. Asymmetric Factors (Ruble Depreciation Accelerators)</h4><ul><li><p>Increase in capital outflow</p></li><li><p>Increase in Urals discount to Brent</p></li><li><p>Increase in budget expenditures</p></li><li><p>New trade barriers (tariffs, embargoes)</p></li><li><p>Increased share of settlements in "toxic" currencies</p></li><li><p>"High base" effect for exports</p></li></ul><blockquote><p>For the depreciation agent, there are mirror asymmetric accelerators for ruble appreciation: increased mandatory currency sales, sale of currency from the National Wealth Fund, a "hawkish" central bank decision, increased demand for OFZ, peak tax period, easing geopolitics, direct sale of currency by the central bank.</p></blockquote><h4>11. Calendar Factors</h4><ul><li><p>Day of the week (Monday, Friday)</p></li><li><p>Holidays in the Russian Federation, USA, Europe, China</p></li><li><p>Tax period (peak from 25th to 28th)</p></li><li><p>Seasonality (Q2–Q3)</p></li></ul><h4>12. Additional Market Indicators</h4><ul><li><p>US labor market data (NFP)</p></li><li><p>Trade balance</p></li><li><p>FX reserves of the Central Bank of the Russian Federation</p></li><li><p>Global risk appetite (VIX, EMBI)</p></li><li><p>China's inflation and PMI</p></li><li><p>Emerging market currency index (MSCI EM FX)</p></li><li><p>Structure of reserves (yuan, gold)</p></li></ul><h4>13. Geopolitical Factors</h4><ul><li><p>Sanctions, conflicts, negotiations</p></li><li><p>Deterioration/improvement of relations</p></li></ul><p>I have also added a separate agent to the multi-agent system that takes the currency exchange rate time series and the final textual arguments from the fundamental and news factor agents (those that survived the debates) and ultimately builds a graph with a forecast of the exchange rate development for a given horizon, similar to how the Prophet model from a company banned in Russia used to build it. This agent's forecast also feeds into the coordinator agent with a certain weight and is considered when developing the overall project forecast. The result of this forecast is saved to my Google Drive as a PDF file and is thus accessible to me from anywhere in the world and from any device.</p><p>I am attaching a <a href="https://drive.google.com/file/d/1hxuLj7mfFSvsv16dbJ1Pqw1NKsuqmOyP/view?usp=drive_link">link</a> to an example of a conclusion-forecast.</p><p>As a further development of this project, I have planned to expand the technical factors domain: publishing graphs with basic trend-following indicators for several specified timeframes, which are primarily used by the bullish and bearish agents in the technological domain to build their forecasts. And, of course, monitoring the success of the forecasts.</p><p>What do you think, will the development of such AI services lead to the replacement of financial analysts from various management companies? Or is their strength in knowing insights that have not yet "surfaced" in the news?</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

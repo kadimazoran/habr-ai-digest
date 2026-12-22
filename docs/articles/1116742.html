@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why You Should Build Your Own &quot;Bicycle&quot;</title>
+  <meta name="description" content="I once wrote my own state manager. I spent half a day on it, never got around to integrating it with React, and didn&#x27;t publish the package. It might seem like a waste of half a day. But it&#x27;s not =) Let&#x27;s figure it out.">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why You Should Build Your Own &quot;Bicycle&quot;</h1>
+    <p>I once wrote my own state manager. I spent half a day on it, never got around to integrating it with React, and didn&#x27;t publish the package. It might seem like a waste of half a day. But it&#x27;s not =) Let&#x27;s figure it out.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/cloud_ru/articles/1116742/?utm_campaign=1116742&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 22 Dec 2026 15:28:37 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I periodically engage in building my own "bicycles." And the quality of the resulting bicycle doesn't always correlate with the amount of benefit I received while writing it. For example, I once wrote my own state manager. I spent half a day on it, never got around to integrating it with React, and didn't publish the package.</p><p>It might seem like a waste of half a day. But it's not =)</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/91/40/77/9140775436cee9ce97d66dd06897e526.jpg"/></figure><h2>Writing Our Own State Manager</h2><p>At some point, it seemed to me that existing state managers had a lot of things I absolutely didn't need. So, what do I actually need from a state manager?</p><ul><li><p>Store state.</p></li><li><p>Be able to change it.</p></li><li><p>React to its changes.</p></li><li><p>That's it.</p></li></ul><p>So, how difficult is it to write such a thing yourself?</p><p>I decided to test it and wrote my own state manager during a stream. <a href="https://gitverse.ru/ts/state">Source code on GitVerse</a>.</p><p>The intended usage was something like this.</p><pre><code>const state = new State(0);
+
+state.get();
+state.set(1);
+state.subscribe(console.log);</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>We seem to have dealt with the first two points. Let's tackle the third one.</p><h3>Has the State Actually Changed?</h3><p>How many times should these three <code>set</code> calls trigger the subscriber?</p><pre><code>state.set(1);
+state.set(1);
+state.set(1);</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>I would prefer it to be zero times. We put the '1' in there before subscribing.</p><p>We seem to have figured out the '1'. But how will we compare two arrays? By reference? Element by element? What if the array contains objects?</p><p>I, for example, decided to compare arrays like this.</p><pre><code>function assertArray&lt;T&gt;(val1: T[], val2: T[]): boolean {
+  for (let i = 0; i &lt; val1.length; i++) {
+    if (val2[i] !== val1[i]) {
+      return false;
+    }
+  }
+
+  return true;
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><pre><code>assertArray([1], [1, 2]); // true
+assertArray([1, 2], [1]); // false</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Yes, the bicycle turned out to be rather mediocre =)</p><p>Let's say I compared the lengths. Now, you pass me a new array of 9,000 elements where only the last one has changed. And I diligently compare all thousands of elements, even though you might have created a new array precisely so that comparing two references would be sufficient for me.</p><p>I really like that this whole zoo emerged from a single word in the third point. "Change."</p><h3>Where to Store the State</h3><p>For now, in memory. But what if we make it so that it doesn't disappear after a page reload? Let's store it in <code>localStorage</code>.</p><p>We could pass a flag to the constructor and check in <code>get</code> and <code>set</code> where to go. If we need another storage, we'll pass another flag. But where did we start? Existing state managers have a lot of things I don't need?</p><p>What do I need to know about storage to write a state manager?</p><pre><code>export interface Strategy&lt;T&gt; {
+  get(): T;
+  set(value: T): void;
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Now, if I need another storage, I'll write another implementation of <code>Strategy</code>. I won't have to touch the state manager itself.</p><details><summary>What is this pattern and why is it needed</summary><div><p>You call <code>state.set(1)</code>, and under the hood, it calls <code>strategy.set(1)</code>. If you pass one implementation, the '1' stays in memory; if you pass another, it goes to <code>localStorage</code>. We decided externally who would store the '1'. Essentially, this is the "Strategy" pattern.</p></div></details><p>And here, I finally understood why they ask all these design patterns in interviews.</p><p>I already knew what "Strategy" was and could implement it. However, the task formulation "Implement the 'Strategy' pattern" has a small hint, which is inexplicably absent in the task "Let's save this in <code>localStorage</code>."</p><p>What if I want to store a function in the state manager? It sits perfectly fine in memory. Now, let's pass a strategy that accesses <code>localStorage</code> and ask it to return my function after a page reload.</p><p>How can I prevent passing a function in the latter case at compile time, but allow it in the former?</p><h3>What's the Result?</h3><p>I still haven't found the time to finish the state manager. The list of things I still wanted to do remains in the README. Redux and MobX can sleep soundly.</p><p>However, I managed to be both the author of the library and its user. Moreover, the latter quickly developed a bunch of questions for the former. And I had to answer for both.</p><p>I had to think about interfaces, error handling, and write tests. And in regular product tasks, I now notice more often places where the same "Strategy" pattern would be useful.</p><p>And yet, when I sat down to write the state manager, I actually wanted to get a state manager.</p><h2>Writing Our Own Harness</h2><p>Some time passed, and I'm back to building my own "bicycle." This time, I'm writing my own harness for AI agents.</p><p>The idea is to create a small autonomous organization. I will set a goal and allocate a budget. The AI agents will then decide what needs to be done, which of them should do it, and who they are missing for this.</p><p>And here, it's quite reasonable to ask if I've heard of Claude Code and Codex.</p><p>I have. Moreover, this time, even before I started building my own "bicycle," I perfectly understood why I was doing it.</p><p>In my work, I'm trying to figure out how we can change the development process using AI. And I have a small problem: first, I need to understand for myself what kind of development process I want to achieve.</p><h3>Let's Give the Agent the Ability to Launch Other Agents</h3><p>Imagine I asked an agent to add <code>localStorage</code> support to our state manager. The agent looked at the task and decided that it would write the implementation itself, and delegate testing and documentation to two other agents.</p><p>And should we also allow these two to launch other agents?</p><p>Let's allow it. But I'm willing to spend only $10 on all of this.</p><p>Both the tester and the person writing the documentation needed examples of using the state manager. Each launched another agent.</p><p>How many times will I pay for the same examples now?</p><p>Let's forbid these two from launching other agents. How many times will examples be written now?</p><p>It's quite possible, exactly the same number of times. Once in tests, and once in documentation. Only now, each will write them themselves.</p><h3>Why Do I Need Monitoring?</h3><p>Suppose the money ran out, and I still don't have <code>localStorage</code> support. I go to my wonderful monitoring system and see that I've spent $10.</p><p>Thank you. I knew that without monitoring too.</p><p>Did they even write the same examples?</p><p>First, I'd look at the logs to see who launched whom and with what task description. Then I'd open the examples themselves. Maybe one agent checked what we read from an empty storage, and the second showed how to save user settings in it. And here I am, thinking about how to prevent them from duplicating work that they weren't duplicating anyway.</p><p>And if they did duplicate it, how much did it cost me? This is where the information about how much each agent spent, considering all those they called for help, would be useful. </p><p>I made up the story about $10. I don't yet have an answer to the question of whether it's worth allowing these two agents to launch others.</p><p>I would give them the same task with and without this permission. First, I'd check that in both cases, after reloading the page, I get my '1' back, because who knows what we might have saved on. And only then would I look at who did what work and how much it cost me.</p><h3>Should We Deal with Technical Debt?</h3><p>Let me now put a flag back into the state manager, and a couple more. And I'll spread the checks of these flags across all methods of the class.</p><p>If I needed to add another storage myself, I would first refactor this code – I'll have to work with it later.</p><p>But if agents write all the code, and they will work with it later too? Maybe I'm spending money now to make the code pleasant for me to read, code that I'm not going to read?</p><p>Let's give the agent two versions of the state manager. One with flags, and one with "Strategy." In each, I'll ask them to add another storage and run the same tests.</p><p>I'm curious how many times I'll have to explain to the agent that they forgot about this unfortunate flag in one more place, and whether I'll have to at all.</p><h2>Who, Actually, is Building the "Bicycle"?</h2><p>If I ask an agent to write a state manager for me, who among us will learn to write state managers in the process?</p><p>Suppose you decide to explore TypeScript. Remember the task about a function that can be stored in memory but not in <code>localStorage</code>? You're sitting there, thinking about how to type the constructor depending on the passed strategy.</p><p>I wouldn't give this task to an agent. You, in fact, started all this for it.</p><p>Now imagine that I decided to learn how to organize the work of AI agents. To do this, I closed Claude Code, closed Codex, and went to manually write a harness for organizing the work of AI agents.</p><p>I need to set a task for the agent, decide what I will allow them to do independently, and figure out how I will later understand that they have done what I wanted them to do. And the fact that they are writing the code for my harness in the process is perfectly fine with me.</p><h2>Why Not Just Read the Source Code?</h2><p>Before I wrote my <code>assertArray</code>, I wouldn't have even paused at the line where two arrays are compared by reference. But now I'm very interested in why the authors decided that this was sufficient for them.</p><h2>Your "Bicycle" is Already Obsolete</h2><p>If you, like me, are currently building your own harness, you can probably imagine how frustrating it is to spend several evenings adding some feature to it, and then read in the changelog of Claude Code or Codex that they've already added it, and probably better than you.</p><p>I was lucky in this regard with the state manager. By the time I sat down to write it, Redux already existed. That is, I could have been upset even before the stream started.</p><p>If tomorrow Codex gets everything I'm currently trying to implement, I'll be very interested to see how they divided my $10 among the agents. Before I started writing my harness, I might not have even thought to ask this question.</p><p>If you asked me which state manager to choose for a project, I would hardly recommend my own. But I would recommend spending half a day and writing your own. For me, for example, to understand when the "Strategy" pattern is useful, my own was quite enough.</p><p>The very one where <code>[1]</code> equals <code>[1, 2]</code>, and <code>[1, 2]</code> does not equal <code>[1]</code> =)</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

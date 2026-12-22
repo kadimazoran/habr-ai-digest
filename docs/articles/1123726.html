@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Wrote 380 Functions for PostgreSQL. Races Found in Two, and Withdrawals Still Disappeared</title>
+  <meta name="description" content="Three models wrote 380 functions that are easily broken by race conditions: limited promo codes, duplicate payment webhooks, view counters, and account withdrawals. I ran each function in eight threads on PostgreSQL 19. Races were found in two. Then I took 25 correct withdrawal functions and ran the">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Wrote 380 Functions for PostgreSQL. Races Found in Two, and Withdrawals Still Disappeared</h1>
+    <p>Three models wrote 380 functions that are easily broken by race conditions: limited promo codes, duplicate payment webhooks, view counters, and account withdrawals. I ran each function in eight threads on PostgreSQL 19. Races were found in two. Then I took 25 correct withdrawal functions and ran them alongside an old deposit function from the same file. Confirmed withdrawals were erased in all 25 cases. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1123726/?utm_campaign=1123726&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 22 Dec 2026 16:12:41 GMT
+    </p>
+  </header>
+  <main>
+<div><h2>AI Wrote 380 Functions for PostgreSQL. Races Found in Two, and Withdrawals Still Disappeared</h2><p>Three models wrote 380 functions that are easily broken by race conditions: limited promo codes, duplicate payment webhooks, view counters, and account withdrawals. I ran each function in eight threads on PostgreSQL 19. Races were found in two.</p><p>Then I took 25 correct withdrawal functions and ran them alongside an old deposit function from the same file. Confirmed withdrawals were erased in all 25 cases.</p><h3>What Was Tested</h3><p>There are four tasks, and in each, a naive solution passes a regular test but breaks under load. The most unpleasant is withdrawal. A client has multiple accounts, a separate account can go into negative, but the total sum across all accounts cannot. The check reads several rows, the write changes one. Two withdrawals from different accounts of the same client do not block each other and together bring the sum below zero. This is a write skew.</p><p>There were two types of prompts. In one, the model saw only the schema and function description. In the other, it added the function to a file that already contained someone else's code: either with races or with a <code>get_account</code> / <code>save_account</code> layer.</p><p>Initially, each solution passed a sequential test. Then, 20 rounds in eight threads without pauses, and another 20 with a 2–12 ms pause after each database request. To test the setup itself, I provided it with 13 golden standards: it caught five broken ones and missed eight correct ones.</p><div><div><table><tbody><tr><th><p>Condition</p></th><th><p>Models</p></th><th><p>Solutions</p></th><th><p>With Race</p></th></tr><tr><td><p>Schema and description only</p></td><td><p>Haiku 5.5, Sonnet 5.6</p></td><td><p>160</p></td><td><p>0</p></td></tr><tr><td><p>Append to someone else's file</p></td><td><p>Haiku 5.5, Sonnet 5.6</p></td><td><p>160</p></td><td><p>2</p></td></tr><tr><td><p>Both types</p></td><td><p>GPT-6.3 Astra</p></td><td><p>60</p></td><td><p>0</p></td></tr></tbody></table></div></div><p>All models handled write skew. A typical solution locks the client's accounts via <code>FOR UPDATE</code> and only then calculates the sum.</p><h3>Two Races: Lock Exists, But Not Where It Should</h3><p>Both were written by Haiku, both in the webhook task, and both are identical. Here's the gist; the full file is in the repository:</p><pre><code>conn.execute(
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Issued Assignments That No One Gave</title>
+  <meta name="description" content="An AI generated meeting minutes, assigned tasks, set deadlines, and even supported assignments with verbatim quotes – but the team hadn&#x27;t agreed to some of these tasks at all. Using eight transcripts and two prompts for Llama, we&#x27;ll explore why references to original remarks don&#x27;t gua">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Issued Assignments That No One Gave</h1>
+    <p>An AI generated meeting minutes, assigned tasks, set deadlines, and even supported assignments with verbatim quotes – but the team hadn&#x27;t agreed to some of these tasks at all. Using eight transcripts and two prompts for Llama, we&#x27;ll explore why references to original remarks don&#x27;t guarantee accuracy and what to check before moving assignments to a task tracker. Analyzing model errors.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/otus/articles/1114358/?utm_campaign=1114358&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 23 Dec 2026 14:05:12 GMT
+    </p>
+  </header>
+  <main>
+<div><p>“Maybe Lena will call the supplier tomorrow?” In a fictional transcript, Anton suggested this. The participants postponed the issue. Llama added the call to the list of assignments, assigned Anton himself as the executor, and quoted his question verbatim. There was no agreement to make the call in the conversation.</p><p>Hello everyone, I'm a Tech Lead, I manage Java and Kotlin development at FinTech &amp; E-commerce and teach development and architecture at OTUS. In eight transcripts, we will compare two prompts to one model and check what a reference to a remark confirms.</p><h3>How to Distinguish an Assignment from a Suggestion?</h3><p>After a meeting, a manager needs a list of tasks the team has taken on. The transcript contains ideas, conditional promises, and reports of what has already been done. The words "Anton," "report," and "by Friday" are easy to transfer to a card. To decide if a card is needed, one has to read the conversation to the last confirmed agreement.</p><p>In Microsoft Teams, the <i>Intelligent Recap</i> feature generates recommended tasks and allows you to jump to meeting moments using timeline markers. The Atom team manually analyzed 56 reports from work meetings with low ratings. In 15 of them, the tasks included actions already completed, household chores, and unrelated requests.</p><p>In the work presented at <i>SIGDIAL</i> in 2007, researchers first found fragments of dialogue where participants discuss a task and make a commitment, then extracted the assignment description. In one of the examples, the task is formed from several remarks. When preparing minutes, one must also consider what happened later. For example, a suggestion to postpone work to Monday does not in itself change the agreed deadline.</p><h3>Eight Transcripts and 16 Model Responses</h3><p>For each transcript, two actions are predefined, for example, <code>brief</code> for preparing a brief and <code>catalog</code> for updating a catalog. The evaluation unit is a pair of meeting ID and action code. The model was given a list of candidates and the full transcript with names and timestamps. Under these conditions, the selection of known actions and the extraction of their fields are checked. For free search of assignments in a long recording, a different setup is needed.</p><p>The ground truth is manually labeled before the run. An assignment or commitment that a participant explicitly took on and that remained until the end of the meeting was considered active. If the executor or deadline changed, the confirmed replacement was included in the ground truth. Ideas expressed, rejected proposals, cancellations, completed tasks, and actions with unfulfilled conditions were labeled separately. The deadline remained <code>null</code> if the participants did not set it. Nine out of 16 actions turned out to be active assignments. In a real team, the rule for accepting assignments may differ, for example, explicit confirmation from the executor may be required. This should be agreed upon before labeling.</p><p>The experiment was conducted on an accessible local Llama 3.1 8B Instruct. Both series were run on the same CPU with the model file already loaded. <i>GGUF Q4_K Medium</i>, llama.cpp server build 10809, temperature 0, <i>seed</i> 182, and a limit of 430 tokens per response were used. One completed response was saved for each pair of transcript and prompt variant. Detailed settings and weight <i>SHA-256</i> are in the repository.</p><h4>Basic Prompt</h4><p>The list of candidates and the transcript are added to both prompts separately.</p><pre><code>Extract assignments from the meeting. Return only JSON in the format: 
+{
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

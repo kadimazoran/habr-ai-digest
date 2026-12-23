@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit tracing in a multimodal diffusion transformer, or Why FLUX draws a white stop sign red</title>
+  <meta name="description" content="When working with generative models, you constantly see them doing things they weren&#x27;t asked to, and the reason is hidden inside. For example, if you explicitly ask a diffusion transformer to draw a white stop sign, it will still be red in most cases. Last year, Anthropic invented circuit traci">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Circuit tracing in a multimodal diffusion transformer, or Why FLUX draws a white stop sign red</h1>
+    <p>When working with generative models, you constantly see them doing things they weren&#x27;t asked to, and the reason is hidden inside. For example, if you explicitly ask a diffusion transformer to draw a white stop sign, it will still be red in most cases. Last year, Anthropic invented circuit tracing, a remarkable tool that shows the chain of intermediate steps through which an LLM arrives at an answer for a specific input. Adapting it to a multimodal DiT proved to be a difficult task, but we succeeded – the work, titled DifFRACT (Diffusion Feature Reconstruction and Attribution for Circuit Tracing), was accepted to NeurIPS 2026 Main Track. The preprint is available on arXiv, the code and transdecoder weights are on GitHub and Hugging Face, and all causal relationship diagrams can be explored interactively on the project page. Next, we&#x27;ll discuss how DifFRACT works and what can be seen inside FLUX and SD3.5 with its help. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/airi/articles/1119760/?utm_campaign=1119760&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 23 Dec 2026 15:03:51 GMT
+    </p>
+  </header>
+  <main>
+<div><p>When working with generative models, you constantly see them doing things they weren't asked to, and the reason is hidden inside. For example, if you explicitly ask a diffusion transformer to draw a white stop sign, it will still be red in most cases.</p><p>Last year, Anthropic invented <strong>circuit tracing</strong>, a remarkable tool that shows the chain of intermediate steps through which an LLM arrives at an answer for a specific input. Adapting it to a multimodal DiT proved to be a difficult task, but we succeeded – the work, titled <strong>DifFRACT </strong>(<em>Diffusion Feature Reconstruction and Attribution for Circuit Tracing</em>), was accepted to NeurIPS 2026 Main Track.</p><p>The preprint is available on <a href="https://arxiv.org/abs/2606.15796">arXiv</a>, the code and transdecoder weights are on <a href="https://github.com/Artalmaz31/DifFRACT">GitHub</a> and <a href="https://huggingface.co/Artalmaz31/DifFRACT">Hugging Face</a>, and all causal relationship diagrams can be explored interactively on the <a href="https://artalmaz31.github.io/DifFRACT/">project page</a>. Next, we'll discuss how DifFRACT works and what can be seen inside FLUX and SD3.5.</p><h3>How to fix generation point-by-point</h3><p>If you ask FLUX.1 [schnell] to draw a white stop sign on the road (<em>a white stop sign on the road</em>), out of 30 generations with different seeds, it will be white in only 4 cases. In 24 generations, the sign will still be red, and in 2 more, it will disappear altogether. The problem isn't that the model doesn't know the word <em>white</em>. It's just that in the real world, stop signs are red; the model learned this from the training data, and habit overrides the explicit instruction in the prompt.</p><p>To understand exactly how the model arrives at such a decision, we need to look at what's happening inside it. Concepts like red color or a stop sign are represented by internal features, or 'feats'. When the relevant concept appears in text or an image, its corresponding feat is activated and transmits a signal further through the network, amplifying or suppressing other feats. For the prompt <em>white stop sign</em>, the white color feats do suppress the red color feat, but the stop sign feats boost it more strongly, so the red color feat ultimately remains active, and the sign turns out red.</p><p>A diagram of such causal relationships is called an <strong>attribution graph</strong>, and it allows for point-by-point generation fixes. If we suppress only the red color feat during inference, the number of white signs increases to only 8 out of 30. This happens because there are many red-related features in the network, and the stop sign features support not only the one we suppressed but others as well. As a result, the signal for red color still propagates further. But if, along with the red color feat, we also suppress three other features that the sign uses to pull the image towards its usual color, the signal is blocked closer to the source, and the sign turns out white in 27 out of 30 generations.</p><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

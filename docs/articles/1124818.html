@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why &quot;LLM + FFmpeg&quot; Breaks on Real Videos — and How We Built a Pay-Per-Use AI Editing Agent</title>
+  <meta name="description" content="When developers first try to automate video editing with AI, the architecture is almost always the same simple one: &quot;Transcribe audio via Whisper, feed the text to an LLM, ask it to generate an ffmpeg command, and execute it via subprocess.&quot; This works on a synthetic demo of two clean MP4 ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why &quot;LLM + FFmpeg&quot; Breaks on Real Videos — and How We Built a Pay-Per-Use AI Editing Agent</h1>
+    <p>When developers first try to automate video editing with AI, the architecture is almost always the same simple one: &quot;Transcribe audio via Whisper, feed the text to an LLM, ask it to generate an ffmpeg command, and execute it via subprocess.&quot; This works on a synthetic demo of two clean MP4 files. But on the very first real video — a phone recording, a podcast with pauses, a screencast with variable FPS, or a vertical Reels — this pipeline falls apart. Below is an analysis of the specific pitfalls we encountered while developing Pipe2.ai, and the architecture that allows for predictable video assembly from chat and honest cost calculation before rendering begins. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1124818/?utm_campaign=1124818&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 24 Dec 2026 15:55:57 GMT
+    </p>
+  </header>
+  <main>
+<div><p>When developers first try to automate video editing with AI, the architecture is almost always the same simple one: <em>"Transcribe audio via Whisper, feed the text to an LLM, ask it to generate an </em><code><em>ffmpeg</em></code><em> command, and execute it via subprocess"</em>.</p><p>This works on a synthetic demo of two clean MP4 files. But on the very first real video — a phone recording, a podcast with pauses, a screencast with variable FPS, or a vertical Reels — this pipeline falls apart.</p><p>Below is an analysis of the specific pitfalls we encountered while developing <a href="https://pipe2.ai/ru/">Pipe2.ai</a>, and the architecture that allows for predictable video assembly from chat and honest cost calculation before rendering begins.</p><hr/><h3>1. Why the Naive "Let LLM Write the FFmpeg Command" Approach Doesn't Work</h3><h4>The Model is Blind to Timestamps, Breathing, and Framing</h4><p>Text transcription alone loses intonation, laughter, gestures, and visual transitions. If you ask an LLM to "cut out awkward pauses and make a dynamic 35-second video," it operates on text, not on the audio waveform or the video frame:</p><ul><li><p><strong>Cutting by keyframes (</strong><code><strong>-c copy</strong></code><strong>) eats syllables.</strong> When using <code>-ss</code> with stream copying without re-encoding, FFmpeg snaps to the nearest I-frame. In typical recordings with a GOP of 2–4 seconds, the clip starts mid-word or captures silence.</p></li><li><p><strong>No consideration for face position when cropping 16:9 → 9:16.</strong> A naive <code>crop=ih*9/16:ih</code> crops from the center. If the speaker is in the left third of the frame, or two people are talking in different parts of the screen, half the face gets cut off.</p></li><li><p><strong>Hallucinations in </strong><code><strong>filter_complex</strong></code><strong> syntax.</strong> The longer the command with transitions, music mixing, subtitles, and stitching 10–20 clips, the higher the chance of encountering mismatched <code>[v0]</code>, <code>[a1]</code> labels, an extra comma, or subtly broken audio sync five minutes into the render.</p></li></ul><h4>Heterogeneous Sources Break Stitching</h4><p>Users upload a mix of:</p><ul><li><p>iPhone videos with variable frame rate (VFR) and BT.2020/HDR color profile;</p></li><li><p>horizontal screencasts at 30 fps without an audio track;</p></li><li><p>a segment from a webinar at 25 fps with a 44.1 kHz sample rate and mono channel;</p></li><li><p>a couple of vertical photos and a separate MP3 audio file.</p></li></ul><p>Direct concatenation of such streams without strict normalization results in audio desync, stretched faces (different Sample Aspect Ratio — <code>SAR</code>), green frames, or abrupt volume jumps between clips.</p><hr/><h3>2. The Key Separation: Media Understanding ≠ Rendering</h3><p>Instead of forcing the language model to write raw shell commands, we divided the task into three independent layers:</p><ol><li><p><strong>Media Understanding Layer.</strong> The video is analyzed not only for a transcript with word-level timestamps but also for visual/audio signals: scene boundaries, actual silence intervals based on volume, and coordinates of speakers and objects in keyframes for smart tracking during reframing.</p></li><li><p><strong>Structured Editing Plan (JSON Specification).</strong> The agent doesn't generate a bash script; it creates a typed, verifiable plan: which segments to keep, where to trim pauses with protective padding, which B-roll or visual style to apply, what subtitle style to overlay, and what the estimated cost will be.</p></li><li><p><strong>Deterministic FFmpeg Assembler.</strong> The validated JSON plan is translated into a strict filter graph by regular code, with forced normalization of each input, precise re-encoded concatenations, and automatic result verification.</p></li></ol><p>A simplified example of a plan fragment that the user sees (and can adjust with words in chat before rendering starts):</p><pre><code>{  "aspect_ratio": "9:16",  "segments": [    {      "source": "clip_01.mp4",      "start_ms": 4120,      "end_ms": 11840,      "crop_mode": "face_track",      "trim_silence": { "threshold_db": -36, "min_silence_ms": 450, "pad_ms": 120 }    },    {      "source": "broll_city_dusk.mp4",      "start_ms": 0,      "end_ms": 3400,      "overlay_audio_from": "clip_01.mp4"    }  ],  "captions": {    "mode": "word_by_word",    "style": "bold_karaoke",    "safe_area": "bottom_third"  },  "audio_mix": {    "voice_lufs": -14,    "music_ducking_db": -12  } }</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h4>Normalizing Each Input Before Stitching</h4><p>The assembler brings all clips to a uniform geometry, frame rate, color space, and audio format before the <code>concat</code> stage:</p><pre><code>ffmpeg -i input.mp4 
+  -vf "fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,format=yuv420p" 
+  -af "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11" 
+  -c:v libx264 -preset medium -crf 19 
+  -c:a aac -b:a 192k 
+  -movflags +faststart normalized_01.mp4</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Note the small details that save hours of debugging:</p><ul><li><p><code>setsar=1</code> removes aspect ratio distortion when mixing videos from phones and screens.</p></li><li><p><code>pad_ms: 120</code> when trimming pauses saves sharp consonants and word endings — cutting strictly by the silence threshold sounds unnatural, like a robot splice.</p></li><li><p><code>loudnorm</code> brings the voice to a stable <code>-14 LUFS</code>, and separate ducking lowers the music during speech so the narrator is audible even on cheap headphones.</p></li><li><p><code>-movflags +faststart</code> moves the <code>moov</code> atom to the beginning of the MP4, so the finished video starts playing instantly in browsers and messengers.</p></li></ul><p>You can see live scenarios where a user describes editing in chat without a timeline in the review of <a href="https://pipe2.ai/ru/articles/ai-video-editor">Pipe2.ai's AI video editor</a>.</p><hr/><h3>3. Asynchronous Renders: Why Standard HTTP Requests Die</h3><p>Editing a video with pause removal, subtitles, voiceover, and generating several B-roll scenes takes from tens of seconds to several minutes. A standard synchronous request will time out due to the load balancer, and a typical "timer heartbeat" can mask a frozen <code>ffmpeg</code> process.</p><p>Three simple principles work well:</p><ol><li><p><strong>Progress from the Actual FFmpeg Stream.</strong> We launch the render with the <code>-progress pipe:1</code> flag and update the status/heartbeat strictly based on actual progress blocks (<code>out_time_us</code>, <code>frame</code>, <code>speed</code>), not on a blind timer.</p></li><li><p><strong>Idempotent Intermediate Steps.</strong> If an external API fails on the fifth step (e.g., when overlaying music or generating the final B-roll), there's no need to re-recognize speech and re-calculate the first four clips — already generated artifacts are reused.</p></li><li><p><strong>Re-editing Over Existing Assets.</strong> When a user writes "make the subtitles slightly larger and remove the second clip," the system reassembles only the modified stage, not the entire video from scratch.</p></li></ol><hr/><h3>4. Billing Without Subscriptions: Ceiling Estimation, Reserve, and Auto-Refund</h3><p>For episodic video editing, monthly subscriptions are a poor fit for both users and the product's economics: someone edits 15 videos a week at launch and then doesn't use the editor for a month. It's frustrating to pay $30/month for idle subscription time.</p><p>At the same time, with a pay-as-you-go model, there's an engineering challenge: <strong>the user must see the price before pressing the button</strong>, and the system must not go into the red or charge for a failed render.</p><p>We solved this with a three-step scheme:</p><ol><li><p><strong>Estimate.</strong> Before starting the render, an upper bound on the cost in credits is calculated, considering the duration of the source files, selected models, and number of steps.</p></li><li><p><strong>Hold.</strong> At the time of plan confirmation, this amount is temporarily blocked on the user's balance.</p></li><li><p><strong>Settlement and Auto-Refund.</strong> Upon completion of the render, only the actual cost is debited: the unused portion of the reserve is automatically returned, and in case of failure or cancellation, the entire reserve is refunded.</p></li></ol><p>The calculator on the <a href="https://pipe2.ai/ru/pricing">Pipe2.ai pricing page</a> works the same way: credit packages are purchased once (from $4.99), do not expire at the end of the month, and after email confirmation, 5 welcome credits are awarded for testing.</p><hr/><h3>5. One Engine — Four Interfaces</h3><p>Since the editing plan and all individual pipelines (subtitles, pause trimming, 9:16 reframing, dubbing, video/image/music/SFX generation) are described by strict schemas, the same backend works identically from different surfaces:</p><ul><li><p><strong>Web Chat</strong> — attach up to 20 clips and describe the edit in natural language.</p></li><li><p><strong>Chrome Extension (Manifest V3)</strong> — a sidebar next to YouTube, Drive, or any tab, without injecting scripts into third-party sites.</p></li><li><p><strong>CLI</strong> — JSON output for scripts and batch processing.</p></li><li><p><strong>Remote MCP Server</strong> — connection to Claude, ChatGPT, Cursor, and other agents via OAuth 2.1, where the client itself requests cost estimation, initiates rendering, and retrieves the finished MP4.</p></li></ul><hr/><h3>What's the Bottom Line</h3><p>If you are building an AI-powered automatic video editing tool, these three solutions pay off the fastest:</p><ol><li><p>Never let an LLM generate final <code>ffmpeg</code> commands — have it assemble a typed plan, and let deterministic code build the filter graph.</p></li><li><p>Treat <code>SAR</code>, <code>FPS</code>, <code>loudnorm</code>, and <code>pad_ms</code> as mandatory normalization contracts, not "options for later.".</p></li><li><p>Show the cost before rendering and tie billing to the actual result with automatic refunds for failures.</p></li></ol><p>It will be interesting to read in the comments how others tackle VFR videos from phones and precise speech splicing at pause boundaries without noticeable clicks.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

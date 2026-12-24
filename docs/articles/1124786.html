@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microsoft used Claude to rebuild the built-in Windows 11 Photos app</title>
+  <meta name="description" content="Microsoft used Claude to rebuild the built-in Windows 11 Photos app. The American corporation also admitted that it started rewriting the app&#x27;s code with Claude Code before switching to GitHub Copilot. The Photos app&#x27;s user interface was developed primarily with AI agents, Microsoft admitt">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Microsoft used Claude to rebuild the built-in Windows 11 Photos app</h1>
+    <p>Microsoft used Claude to rebuild the built-in Windows 11 Photos app. The American corporation also admitted that it started rewriting the app&#x27;s code with Claude Code before switching to GitHub Copilot. The Photos app&#x27;s user interface was developed primarily with AI agents, Microsoft admitted. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1124786/?utm_campaign=1124786&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 24 Dec 2026 13:42:54 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Microsoft used Claude to rebuild the built-in Windows 11 Photos app (Microsoft Photos). The American corporation also admitted that it started rewriting the app's code with Claude Code before switching to GitHub Copilot. The Photos app's user interface was developed primarily with AI agents, Microsoft <a href="https://commandline.microsoft.com/photos-app-front-end-rebuilt-with-ai-agents">admitted</a>.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/c1/90/62/c190620b85407a541c1642b3652eb94e.jpg"/></figure><p>The author of Windows Latest <a href="https://www.windowslatest.com/2026/12/24/microsoft-used-claude-to-rebuild-a-built-in-windows-11-app-as-a-web-app-not-native-winui-and-part-of-its-code-is-called-vibephotos/">performed</a> reverse engineering of the Photos app (WebView2 + WebGL) and Windows Photo Viewer, but could not determine how many lines of code were written with Claude Code. However, after checking version Microsoft Photos 26.228.1122.3 on Windows 11 Build 26300, they discovered that Microsoft had assigned names like VibePhotos to parts of its C++ code. The journalist even managed to find references to two source files named VibePhotosUtilities.cpp and VibePhotosSqlPool.cpp.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/2d/21/99/2d21992a8b7b2a0b09c382053ede4fab.jpg"/></figure><p>In May, the team switched to GitHub Copilot, using Anthropic and OpenAI models, wrote Microsoft product and development managers Gaiya Carini, Andrew Coltz, and Roger Ludlowe. The developers kept the existing data platform and rebuilt the layer that users see and interact with.</p><p>As early as the end of 2024, Microsoft used GitHub Copilot in Visual Studio Code to create what the company itself calls a "WebGL toy gallery." An engineer had to guide the AI agent at each step, as the models struggled with large-scale tasks.</p><p>By the beginning of 2026, Microsoft was preparing to release a version of the Photos app based on the existing OneDrive web app. However, during a hackathon in March, the team decided to see if they could start over and create something specifically for desktops without delaying the release.</p><p>By the end of the week, they had a working app, and on March 18, Microsoft switched to a new codebase. Over five weeks of work on the project, the team made 1021 commits, most of which were written with the help of AI agents.</p><p>In June, the team configured the system so that after approving an error message, the AI agent could independently take on the task, write code, and test the fix. However, someone from Microsoft still had to approve the changes.</p><p>Microsoft admitted that the agents constantly returned errors that engineers had recently fixed. At one point, the team even had to temporarily remove some features to focus on the system's performance and reliability.</p><p>Windows Latest also reviewed 72 SQL files that came with the Photos app. Although Microsoft removed developer comments, the journalist found 179 of them in another copy of the same queries within OneDrive.App.dll.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/2a/4a/5c/2a4a5c7786ac64c7f221e71fdaa7536e.jpg"/></figure><p>One of the comments advises against reusing this block for the general gallery folder filter.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/e9/d6/c5/e9d6c58fb3e6499e23b628309ec30617.jpg"/></figure><p>Windows 11 now has two different Photos apps, and users don't even notice when switching between them while viewing or editing images stored on their PC or in the cloud.</p><p>If you double-click any locally saved image in File Explorer, Windows 11 will open it in Windows Photo Viewer by default. However, if you open Photos from the Start menu, you will be redirected to a web gallery where you can view images from your PC, OneDrive, and iCloud.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/af/9e/5c/af9e5c0df48cbf0c45ebd21190b5188a.jpg"/></figure><p>Previously, Microsoft called Windows Photo Viewer a fully native application but did not mention the use of WebView2. During testing, the Windows Latest author discovered that the Photos app opened from the Start menu is a web app running in WebView2. Users can verify this through Task Manager.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/f2/ac/47/f2ac473833a662795bfe68f389de089c.jpg"/></figure><p>On the journalist's PC, the app named Microsoft.Windows.Photos is hidden in the Start menu. The Photos app does appear in the Start menu and is named Microsoft.OneDrive.Photos.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/e0/31/9d/e0319dd84542a3e0f8c9f7a4e982e682.jpg"/></figure><p>In the Photos app settings, it indicates 604 MB on the PC. The 76 KB figure refers only to the package that registers the Photos app in Windows. The files themselves are located in the OneDrive folder, and the app is launched via OneDrive.App.exe.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/d6/41/f3/d641f3f291d3337a295e30624562e88f.jpg"/></figure><p>In reality, "Gallery," "Albums," and "People" are represented by separate HTML files, and "Gallery" uses WebGL to render the photo grid. The Photos app even loads what looks like the site https://photos.od4/shell-od4.html, but in reality, the software processes this address locally on the PC, the Windows Latest author discovered during testing.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/06/f7/06/06f7068f7e8f5cc813e16b255a40a29d.jpg"/></figure><p>The app does not have a built-in user interface platform, except for a few functions used by other Microsoft teams, the company explained, referring to "Gallery."</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/e7/b2/19/e7b21982e947572e0ec04f32517d4d64.jpg"/></figure><p>If a user opens an image uploaded to OneDrive and tries to edit it, they will see the OneDrive web editor. However, if they click the "Edit" button for a locally stored photo, a native WinUI-based app called "Windows Photo Viewer" will open with a different icon and no signs of WebView2.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

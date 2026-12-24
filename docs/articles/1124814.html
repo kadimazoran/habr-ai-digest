@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a BERT model with 34M parameters be better than MTS&#x27;s 140M model?</title>
+  <meta name="description" content="What if we take a ready-made neural network from MTS with 34 million parameters and try to improve its qualitative indicators to the level of older models. After many experiments and model iterations, we managed to improve the quality of semantic search by 60%, outperform a model four times larger o">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Can a BERT model with 34M parameters be better than MTS&#x27;s 140M model?</h1>
+    <p>What if we take a ready-made neural network from MTS with 34 million parameters and try to improve its qualitative indicators to the level of older models. After many experiments and model iterations, we managed to improve the quality of semantic search by 60%, outperform a model four times larger on individual tasks, and plan a new iteration. This research is still ongoing, but the interim results are encouraging. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1124814/?utm_campaign=1124814&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 24 Dec 2026 14:19:27 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I studied the BERT architecture and read an article describing the modern architecture of this class of models, and I became interested in exploring the capabilities of this model in practice.</p><p>Mathematically, BERT represents a function that transforms a list of token identifiers into a list of vectors, where each token corresponds to one vector of <img alt="d = 320" loading="lazy" src="https://habrastorage.org/extt/9c/5e/dd/9c5edd20801ac585d3ba874161bf2369.svg"/> numbers. Each output vector describes its token in context: for example, the word "pen" in the phrases "ballpoint pen" and "door handle" will be represented by two different vectors.</p><img alt="f_\theta : (t_1, t_2, \dots, t_n) \;\longmapsto\; (h_1, h_2, \dots, h_n), \qquad t_i \in \{0, \dots, V-1\}, \quad h_i \in \mathbb{R}^{d}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/e/e9/e9c/e9c1971526113d5177f0e5bf94d0e29d.svg"/><p>where: <img alt="f_\theta" loading="lazy" src="https://habrastorage.org/extt/fd/6d/03/fd6d0341db1206e81733787a34c5ba9c.svg"/> is the main BERT function with all parameters, <img alt="t_i" loading="lazy" src="https://habrastorage.org/extt/9d/db/fa/9ddbfa56ab61ae871a80581cc6e3ad1e.svg"/> is the token identifier in the vocabulary, and <img alt="h_i" loading="lazy" src="https://habrastorage.org/extt/46/c8/8b/46c88b109ff952015800695267cc0fb3.svg"/> is the output vector of the i-th token.</p><p>In general, BERT represents a whole family of models based on the same principles as GPT, with the only difference being that in BERT models, information is used from both the left and right of the entire sentence during training. For example, if our input is the sentence "We bought food for the cat," the model will receive this information as follows:</p><figure><img alt="We bought food for the cat" loading="lazy" src="https://habrastorage.org/r/w1560/extt/43/46/83/4346833102de282c94684aa732811c42.png"/></figure><p>During pre-training, BERT learns to restore masked tokens [MASK]. By masking some tokens and changing the target predicted token in various proportions, the model learns to understand language. This is called Masked Language Modeling (MLM). ModernBERT, on the other hand, is a modernized BERT architecture that, among other things, alternates between two types of attention.</p><ul><li><p>Local attention connects adjacent tokens.</p></li><li><p>Global attention allows considering the entire sequence.</p></li></ul><p>This allowed increasing the context length from 512 to 8,192 tokens. For a text of length n tokens, the attention matrix <img alt="A \in \mathbb{R}^{n \times n}" loading="lazy" src="https://habrastorage.org/extt/b9/a5/d1/b9a5d145d5fd2167e2ce66f1b30b832e.svg"/> contains <img alt="n^2" loading="lazy" src="https://habrastorage.org/extt/60/a9/0d/60a90d6cf7c588d0938bb0b4a655e261.svg"/> elements. That is, if n = 512, we get <img alt="512^2 = 262144" loading="lazy" src="https://habrastorage.org/extt/5f/cd/bf/5fcdbffb715997ba2ac7dfef7e08014c.svg"/> connections per attention head, and if n = 8192, we get <img alt="8192^2 = {67108864}" loading="lazy" src="https://habrastorage.org/extt/c4/04/5f/c4045fbacc53dcf9b286444333ea92bb.svg"/> connections per attention head, which is 256 times more operations and memory on each layer.</p><p>The model architecture itself can be described by a table showing parameters for comparison:</p><div><div><table><tbody><tr><td><p></p></td><td><p><strong>Value</strong></p></td></tr><tr><td><p><strong>Parameter</strong></p></td><td><p><strong>RuModernBertSmall</strong></p></td><td><p><strong>RuModernBertBase</strong></p></td></tr><tr><td><p><em>Vocabulary</em></p></td><td><p>50,368</p></td><td><p>50,368</p></td></tr><tr><td><p><em>d (hidden/internal space)</em></p></td><td><p>320/480</p></td><td><p>768/1152</p></td></tr><tr><td><p><em>Layers</em></p></td><td><p>21</p></td><td><p>22</p></td></tr><tr><td><p><em>Attention heads/d</em></p></td><td><p>8/40</p></td><td><p>12/64</p></td></tr><tr><td><p><em>Context /max.</em></p></td><td><p>1024–2048/8192</p></td><td><p>1024/8192</p></td></tr><tr><td><p><em>Number of parameters</em></p></td><td><p>34,409,920</p></td><td><p>149,014,272</p></td></tr><tr><td><p><em>model.safetensors size (FP32)</em></p></td><td><p>138 MB</p></td><td><p>596 MB</p></td></tr></tbody></table></div></div><p>RuModernBertBase is based on mmBERT-base, already trained on billions of tokens, where the vocabulary was replaced and fine-tuned. The smaller 34M model is most interesting because it was trained from scratch and has several architectural solutions. For example, it has 21 layers, which can help in better text understanding, but the layer width is reduced to 320. In comparison, the RuModernBERT-small model from Deep VK has a similar number of parameters, a vocabulary of 50,368 tokens, but it has 12 layers, and its hidden state size is 384. This suggests that with a limited parameter budget, it is sometimes more beneficial to perform more sequential transformations. The model then underwent distillation so that the compact model could learn complex language patterns faster and deeper, and in the final stage, a ready-made larger model, RuModernBertBase, was connected as a teacher for its training. According to analysis, the 149M model significantly surpasses smaller models in logic (TERRa), word meaning comprehension (RUSSE), and ready-made vectors (Encodechka).</p><p>As a baseline, the <strong>RuModernBertSmall</strong> model with 34.4 million parameters was chosen. Such models are trained using distillation and post-training methods, which was chosen as the primary method to achieve the initial goal. MTS also has a larger model in the Base family. Its encoder has about 149 million parameters. In the initial experiments, I used the Base TripleMerge version as the teacher.</p><p>The large and small models read the same texts. The teacher had 768 numbers per position, while the student had 320. During training, additional transformations were needed to make them comparable at all.</p><p>One of the most effective variants, model A7, processed about 8.2 million tokens in 600 steps. I evaluated the student's success by the loss function, which combined several types of errors into a single number, and the lower it was, the better the student performed the learning task. On validation examples, this number decreased from 2.5460 to 1.4529.</p><p>For comparison, sets of weights were collected, including versions of our <strong>RuModernBertSmall-A7</strong> and external models, such as four MTS encoders, VK, E5, BGE, and FRIDA models. For each model, we re-encoded the documents.</p><p>A comparison of the model's capabilities is summarized in the table</p><div><div><table><tbody><tr><th><p>Parameter / Metric</p></th><th><p>Deep VK Small</p></th><th><p>MTS Small</p></th><th><p>MTS Small TM</p></th><th><p>MTS Base TM</p></th><th><p>RuModern BertSmall‑A7</p></th></tr><tr><td><p>RSG,%</p></td><td><p>58.13</p></td><td><p>59.40</p></td><td><p>60.46</p></td><td><p>66.84</p></td><td><p>59.78</p></td></tr><tr><td><p>TERRa</p></td><td><p>52.77</p></td><td><p>54.61</p></td><td><p>54.07</p></td><td><p>77.85</p></td><td><p>54.29</p></td></tr><tr><td><p>RUSSE</p></td><td><p>79.23</p></td><td><p>77.61</p></td><td><p>77.85</p></td><td><p>89.46</p></td><td><p>78.40</p></td></tr><tr><td><p>DaNetQA</p></td><td><p>56.80</p></td><td><p>56.03</p></td><td><p>61.06</p></td><td><p>58.55</p></td><td><p>57.29</p></td></tr><tr><td><p>Encodechka</p></td><td><p>55.68</p></td><td><p>61.33</p></td><td><p>60.99</p></td><td><p>65.75</p></td><td><p>61.71</p></td></tr><tr><td><p>Duplicate search, MRR@10</p></td><td><p>12.19</p></td><td><p>12.96</p></td><td><p>12.21</p></td><td><p>14.80</p></td><td><p>20.73</p></td></tr><tr><td><p>Paragraph search, MRR@10</p></td><td><p>28.74</p></td><td><p>34.93</p></td><td><p>38.53</p></td><td><p>58.37</p></td><td><p>54.48</p></td></tr><tr><td><p>RuBQ, MAP</p></td><td><p>30.32</p></td><td><p>29.96</p></td><td><p>32.35</p></td><td><p>42.32</p></td><td><p>42.15</p></td></tr><tr><td><p>NER, F1</p></td><td><p>36.42</p></td><td><p>48.88</p></td><td><p>47.48</p></td><td><p>61.18</p></td><td><p>54.99</p></td></tr><tr><td><p>Parameters</p></td><td><p>34M</p></td><td><p>34M</p></td><td><p>34M</p></td><td><p>149M</p></td><td><p>34M</p></td></tr></tbody></table></div></div><p>The obtained values are relative and may differ in different works, as they depend on the experimental methodology and conditions. It is important to look at the difference in values, because based on this, we can see that despite the fact that we did not achieve significant improvement in general language abilities, the applied metrics are much more interesting. In duplicate question search, the model improved the initial result by 60%, in paragraph search by 56%, and in RuBQ it almost matched the encoder containing 4.3 times more parameters. At the same time, the model architecture, the number of parameters, and the size of the output vector remained the same.</p><p>As a result of a series of experiments, I managed to obtain a compact bilingual encoder A7, preserving the architecture of the original model with 34.4 million parameters. Compared to the original model, the quality of duplicate search increased by 60%, paragraph search by 56%, and named entity recognition by 12.5%.</p><p>In specific search tasks, the model surpassed encoders containing 4.3 times more parameters. In RuBQ, the difference with the strongest model in the MTS family was only 0.17 points. At the same time, the memory required to store full-size vectors was 58% less than that of Base. Surpassing the specialized VK USER2-small in search and reaching the Base level in logical tasks is considered the next step.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

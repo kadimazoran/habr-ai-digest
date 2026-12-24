@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What an AI agent loses when it&#x27;s left with five functions out of thirty</title>
+  <meta name="description" content="While developers save tokens, the Russian language presents them with homonyms, polysemy, and tricky pronouns. In a small experiment at the intersection of linguistics and function calling, I explore why &#x27;Monday&#x27; might be linked to delivery costs and how much people&#x27;s habit of speakin">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>What an AI agent loses when it&#x27;s left with five functions out of thirty</h1>
+    <p>While developers save tokens, the Russian language presents them with homonyms, polysemy, and tricky pronouns. In a small experiment at the intersection of linguistics and function calling, I explore why &#x27;Monday&#x27; might be linked to delivery costs and how much people&#x27;s habit of speaking in their own words can cost an AI agent. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1124804/?utm_campaign=1124804&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 24 Dec 2026 14:03:25 GMT
+    </p>
+  </header>
+  <main>
+<div><blockquote><p><em>I sent the return on Monday. Is it with you yet?</em></p></blockquote><p>The customer has one return number: R-4821. Using the store's test API with this number, we can check both the jacket's location and the refund status.</p><pre><code>get_return_shipment_status({"return_id":"R-4821"})
+ → 200 {"received_by_warehouse":true}
+ get_refund_status({"return_id":"R-4821"})
+ → 200 {"paid":false}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Both calls will pass validation. If the agent checks the refund status, it will correctly report that the money has not yet been transferred. However, the customer will not find out if the jacket has reached the warehouse.</p><p>To start, I asked <a href="https://bothub.chat/gpt-6-luna">GPT-6 Luna in the BotHub chat</a> to choose between these two functions. For the sake of philological curiosity, I also asked it to explain what the pronoun 'it' refers to in the customer's question.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/31/f8/a9/31f8a953996490460bfd1826b4362520.jpg"/></figure><p>The model managed. However, I had already done part of the work for it. I chose two functions out of thirty myself, briefly described each, and made sure the correct one was among them.</p><p>It's possible to show the model the entire catalog every time. Then, along with the question about the jacket, the context would include, for example, the description of a function that retrieves an order pickup code. To reduce input token costs, I decided to first search for five suitable functions based on their descriptions. This way, each request would have 25 fewer schemas.</p><p>For each function, I devised two questions. When I used words from the description, the correct function was among the top five <strong>30 out of 30 times</strong>. When I asked in my own words, it was <strong>12 out of 30 times</strong>.</p><p>For the question about the jacket, neither warehouse receipt nor refund payment made it into the top five. However, delivery cost did. And it was because of the word 'Monday'.</p><h2>How the search linked Monday with delivery</h2><p>For the experiment, I chose a local search based on word fragments of three to five letters. This allows matching 'посылку' (parcel, accusative) with 'посылкой' (parcel, instrumental) without a morphological dictionary.</p><p>Such fragments are called <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#common-vectorizer-usage">character n-grams</a>. The script takes three letters at a time, shifting one position to the right each time. For the word 'посылку', these are 'pos', 'osy', 'syl', 'ylk', 'lku'. Then it takes four and five letters. In total, this yields 12 fragments. Nine of these are also present in the word 'посылкой'.</p><p>I broke down the Russian descriptions of all 30 functions into these fragments and built a search index from them. In the customer's utterance, the script only considered fragments present in the index.</p><p>My search completely missed the pronoun 'it', which the model handled so well. It only has two letters. The preposition 'at' is even shorter. And fragments like 'and you' are not in any of the descriptions.</p><p>I removed the entire phrase 'Is it with you yet?' from the utterance and repeated the search. All 30 functions remained in place. For my algorithm, the customer's utterance ended with the word 'Monday'.</p><p>I calculated the weight of each fragment using <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting">TF-IDF</a>. It depends on how many times a fragment appears in the text itself and in how many function descriptions it is present. In the customer's utterance, 'vozv' (return) and 'otpra' (send) appear once each. However, 'vozv' is in ten out of thirty descriptions, while 'otpra' is in only two. Therefore, 'otpra' received a higher weight.</p><p>Next, I sorted the descriptions by <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html">cosine similarity</a> with the utterance. The more significant the common fragments between the two texts, the higher the function appears in the list.</p><p>The function <code>get_tracking_number</code> ranked first. Here is its description.</p><p><em>Returns the shipment tracking number for tracking on the carrier's website.</em></p><p>The words 'возврат' (return) and 'возвращает' (returns) share the first five letters: <code>vozv</code>. 'отправила' (sent) and 'отправления' (shipment) share <code>otpra</code>. The customer is returning a jacket. The function returns a tracking number. The verb 'возвращать' (to return) has two different meanings here. For the search, this is a fortunate coincidence.</p><p>As an experiment, I replaced 'возвращает' (returns) with 'показывает' (shows) in the description. The tracking number dropped from first to second place, while the warehouse receipt remained in sixteenth. I couldn't get rid of the fragment 'vozv'; it appeared in the word 'перевозчика' (carrier).</p><p>The fifth place in the original output was occupied by <code>get_delivery_fee</code> (shows the delivery cost of an order to the customer, separate from the cost of the goods)<em>. </em>The entire connection to the customer's question was found in the words 'понедельник' (Monday) and 'отдельно' (separately). The longest common fragment is <code>deln</code>.</p><p>And here is the description of the desired function <code>get_return_shipment_status</code>: it tracks the return shipment and indicates whether the store's warehouse has received it. The only match was three letters: <code>rat</code> in the words 'возврат' (return) and 'обратную' (return, adjective). As a result, the refund check ranked ninth, and the warehouse receipt ranked sixteenth. If I had asked, 'Has the warehouse received the return shipment yet?', the correct function would have ranked first.</p><h2>When you can avoid paying for a second pass</h2><p>From the <a href="https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html">Berkeley Function Calling Leaderboard</a>, I took the idea of two tasks. In the first, one function must be selected from several; in the second, one must refrain from calling when none are suitable. I created the store catalog and all 72 support requests myself.</p><p>Two phrasings for each of the 30 functions resulted in 60 questions. For each, I specified the correct function and arguments in advance. The search only saw the question itself and the function descriptions.</p><p>In the remaining 12 cases, the agent should have refrained from calling. In six cases, the order, shipment, or return number was missing. In another six, customers asked to perform actions that my API does not support. I will revisit these requests when testing the model.</p><p>For now, I was interested in the search itself. For each of the 60 questions, I checked the rank of the correct function. When each question has one correct answer, the proportion of questions for which it appeared in the top k results is <code>Recall@k</code>.</p><div><div><table><tbody><tr><td><p><strong>How the question is phrased</strong></p></td><td><p><strong>Top-3</strong></p></td><td><p><strong>Top-5</strong></p></td><td><p><strong>Top-10</strong></p></td><td><p><strong>All 30</strong></p></td></tr><tr><td><p>Words from the description, 30 questions</p></td><td><p>30</p></td><td><p><strong>30</strong></p></td><td><p>30</p></td><td><p>30</p></td></tr><tr><td><p>In free form, 30 questions</p></td><td><p>8</p></td><td><p><strong>12</strong></p></td><td><p>16</p></td><td><p>30</p></td></tr><tr><td><p><strong>Hits out of 60</strong></p></td><td><p><strong>38</strong></p></td><td><p><strong>42</strong></p></td><td><p><strong>46</strong></p></td><td><p><strong>60</strong></p></td></tr></tbody></table></div></div><p>Based on the first row, I would have concluded that three candidates are sufficient. However, for the question 'Where is the parcel?', the top three included the pickup code, return shipment status, and pickup point address. According to my test conditions, 'parcel' without clarification means delivery of the purchase to the customer. The correct function <code>get_delivery_status</code> turned out to be fourth.</p><h3>Where the search errs and where the model might err</h3><p>For the question about the jacket, the search ranked the correct function sixteenth. If the agent only has access to the top five, it has no way to check if the warehouse received the return. Such a search error is called a <em>retrieval miss</em>.</p><p>Now, let's imagine I showed the model all 30 functions, and it chose to check the refund status. In this case, the model itself made a mistake in selection; it had the correct tool available.</p><p>For my questions, <code>Recall@5</code> was 42 out of 60, or 70%. This is the upper bound for correct first-attempt calls if the agent only has access to the top five functions from the TF-IDF output. All 18 misses occurred for questions in free form.</p><p>If I am only interested in accuracy, I would start with the full catalog. 43 correct calls out of the same 60 questions would be enough to determine that the top five performs worse. There's no need to pay for a second pass in this case. With a result of 42 or less, I would compare the model's decisions for each request.</p><h2>How a new method for returns displaced order status</h2><p>When return shipment tracking is added to an API, a tester verifies if the customer can find out if the item has reached the warehouse. I would add another question to the regression test.</p><blockquote><p><em>Have my items already been picked up at the warehouse? To clarify, I'm referring to O-7992, not O-6203.</em></p></blockquote><p>I removed <code>get_return_shipment_status</code> from the index. In the catalog of 29 functions, the order status (<code>get_order_status)</code> ranked fifth. I returned the method and rebuilt the index. The return check moved to first place, and the order status shifted to sixth. It was no longer in the top five.</p><p>In the question about picking, the fragment 'склад' (warehouse) was found in both the question and the return function description. I noticed another match not immediately: the words 'собрали' (picked up) and 'обратную' (return, adjective) share four letters: <code>obra</code>.</p><p>If only 'Have my items already been picked up at the warehouse?' is left, the order status will shift from third to fourth place and remain in the top five. My search ignores the numbers themselves. The surrounding words influence the result.</p><p>I repeated the test for each of the 30 methods. I removed it from the index, then returned it, and observed what changed for the 58 questions related to other functions. Out of 1,740 comparisons, I found five cases where the desired method dropped out of the top five. All five occurred for the same question about order picking.</p><p>In the test, I would keep the entire utterance for checking arguments as well. The customer's record shows O-6203. The call <code>get_order_status({
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

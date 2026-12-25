@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract Prototypes and Declarative Tests</title>
+  <meta name="description" content="I&#x27;ve been experimenting for a long time with how to get AI to write decent code so that after generation, I don&#x27;t have to spend hours refactoring. I don&#x27;t know about you, but for me, this refactoring often leads to me completely rewriting most of what was written. That&#x27;s why I ex">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Contract Prototypes and Declarative Tests</h1>
+    <p>I&#x27;ve been experimenting for a long time with how to get AI to write decent code so that after generation, I don&#x27;t have to spend hours refactoring. I don&#x27;t know about you, but for me, this refactoring often leads to me completely rewriting most of what was written. That&#x27;s why I experience cognitive dissonance every time some people claim that their dark factory works day and night, generating megatons of code, and pushing it directly into production without testing (or with testing by other models). Perhaps I haven&#x27;t opened my third eye like they have. And so, until it opens, I&#x27;m trying to find a mechanism that, on the one hand, saves development time, and on the other hand, doesn&#x27;t require rewriting most of what was written, i.e., again, saves refactoring time. The first attempt (probably like everyone else&#x27;s) was to use shamanic spells — write clean code, use TDD, don&#x27;t repeat yourself, and so on and so forth. This sometimes yielded purely esoteric results — the code turned out to be overcomplicated in a completely straightforward place. The YAGNI shamanic spell helped a little, but not much. All these shamanic spells are shamanic precisely because they are quite abstract, often contradict each other, and in practice, a good developer always finds a compromise between them (and a bad one just codes so it compiles). The second attempt was to use known skills — Matt and superpowers. This was a breakthrough in a sense, because the model stopped rushing to write code immediately. Now it tries to extract as much information from you as possible, and this is clearly beneficial for the task and the project as a whole. But as soon as it comes to implementation, all the skills are immediately forgotten, and the model rushes headlong into coding as it understands it. And its understanding is quite limited: Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125268/?utm_campaign=1125268&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 15:01:23 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I've been experimenting for a long time with how to get AI to write decent code so that after generation, I don't have to spend hours refactoring. I don't know about you, but for me, this refactoring often leads to me completely rewriting most of what was written. </p><p>That's why I experience cognitive dissonance every time some people claim that their dark factory works day and night, generating megatons of code, and pushing it directly into production without testing (or with testing by other models). Perhaps I haven't opened my third eye like they have. </p><p>And so, until it opens, I'm trying to find a mechanism that, on the one hand, saves development time, and on the other hand, doesn't require rewriting most of what was written, i.e., again, saves refactoring time.</p><p>The first attempt (probably like everyone else's) was to use shamanic spells — write clean code, use TDD, don't repeat yourself, and so on and so forth. This sometimes yielded purely esoteric results — the code turned out to be overcomplicated in a completely straightforward place. The YAGNI shamanic spell helped a little, but not much. All these shamanic spells are shamanic precisely because they are quite abstract, often contradict each other, and in practice, a good developer always finds a compromise between them (and a bad one just codes so it compiles).</p><p>The second attempt was to use known skills — Matt and superpowers. This was a breakthrough in a sense, because the model stopped rushing to write code immediately. Now it tries to extract as much information from you as possible, and this is clearly beneficial for the task and the project as a whole. But as soon as it comes to implementation, all the skills are immediately forgotten, and the model rushes headlong into coding as it understands it. And its understanding is quite limited:</p><ul><li><p>It either copy-pastes an approach from neighboring classes, which is far from always the most optimal option.</p></li><li><p>Or it tries to match a pattern to one of the myriad situations it was trained on. In general, the code is poorly written, so it has to choose between bad and even worse. The project's own compromises are almost never taken into account.</p></li></ul><p>And so, consequently, the third attempt. I am a big fan of <a href="https://www.amazon.com/Philosophy-Software-Design-2nd/dp/B0HRG3JVSR?th=1">Ousterhout</a> and <a href="https://www.amazon.com/Code-Complete-Practical-Handbook-Construction/dp/0735619670/ref=sr_1_1?crid=11XWN2CW29KLB&amp;dib=eyJ2IjoiMSJ9.pdwlhyijjSW1PlT5kP8XSBrutenB1H5lPS80G9KBwCkuOZiaqRsO9ATQfR7WQDHgvmQjc1s6UYX4RqFif1vbVSR1fXtvMyNFoluttky4x9g0InW3EswuIvtEhq4_IbHr_tMj_pBijmcNvbySzTcaFIpubreDOSEPYW4K43Jydz4evlJ-q2GjeOJUO1ZYVjeNA7YsDdHLn6DotD7IYGwu7qH6gbHv2Etf4BnEVvUqMiA.uyxwJZcDP9uMCSn_F5X5_-TXXCjRnpaEA0hf7ChBetM&amp;dib_tag=se&amp;keywords=code%2Bcomplete&amp;qid=1798099738&amp;s=books&amp;sprefix=code%2Bcomp%2Cstripbooks-intl-ship%2C284&amp;sr=1-1&amp;th=1">McConnell</a> and also believe that in software, the main emphasis should be on contracts. Behind a good contract, even, in general, a not-so-optimal implementation can be hidden — it's not so important if it doesn't leak through the contract. It can be refactored at any time when it becomes necessary (for example, it becomes obvious that it is difficult to extend).</p><p>It should be noted right away that under a good contract, both of the aforementioned figures mean a fairly wide range of things. This can be:</p><ul><li><p>The contract of a large subsystem (e.g., a cloud provider's API).</p></li><li><p>The contract of one service.</p></li><li><p>The contract of a module living inside a service.</p></li><li><p>The contract of a class living inside a module.</p></li><li><p>A class method.</p></li><li><p>And even a variable or constant. For example, int64 in a variable declaration is a bad contract because it reveals an implementation detail, but money.Money based on it is a good contract because it signifies intent without revealing implementation details.</p></li></ul><p>But contracts are worthy of a separate article, and I won't go too deep into them. Let's assume that contracts are important and move on.</p><p>The next, no less important point is contract testing. I've seen many tests in my life — unit, integration, acceptance, and I can clearly identify one problem — few people try to write tests in a way that makes them easier to read. No matter what language I write in, everywhere I've seen half-page scrolls with mock configuration, dozens of different variables, and at the end, the test sometimes just broke off without a single assert — because all the asserts were implicitly spread across the mocks. </p><p>In fact, we are dealing with the problem of good contracts. Such tests have a bad contract because they do not allow expressing intent properly — what exactly are we checking in this test?</p><p>Through numerous experiments, I have developed a unique style of writing tests for myself, which, in a way, echoes BDD but is not entirely equivalent to it. It looks something like this:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/4a/70/d3/4a70d3c77eb28c9f228e5a9663bcee6c.png"/></figure><p>It almost always implies writing a test fixture that hides implementation details, leaving only the most important thing in the test — what exactly we fed as input and what we expect as output. There are never any mocks in the test; they are implicitly created in the fixture, and when configuring them, even implicit failures on argument mismatch are disabled — they are replaced by explicit asserts that the developer writes in the last block.</p><p>If you think about it, such tests are also, in a sense, contracts. They hide implementation details — the fixture can even be completely rewritten, and the test will remain because it checks behavior, not implementation.</p><p>And now we finally come to where we started — if I want AI to generate code for me that I won't want to rewrite immediately, I give it three artifacts as input:</p><ul><li><p>A business task with context, so it understands what needs to be done and what the current system limitations are. grill-me is great for this.</p></li><li><p>I think through the design of the future change — literally, how different parts will interact with each other. What will be the contract between them. And I give the model this contract. Here is the simplest example from the same domain as the test provided above:</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/d8/df/34/d8df34f6c13025706fd04bcac61a9cc0.png"/></figure><ul><li><p>I think through the test scenarios that need to cover *this contract*, and also give them to the model. I don't write the fixture — only the tests themselves. The model handles the fixture quite well on its own.</p></li></ul><p>And so far, I am happy with the result — at least, I don't have to spend hours reading huge scrolls of code in search of that one error that will then break everything to hell in production. It's not a fact, of course, that this is the last incarnation of my approach; it is constantly evolving, but this is what I've come up with so far.</p><p>I would be glad if this stream of consciousness is useful to someone. Thank you for your attention.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

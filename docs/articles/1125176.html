@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How We Calculated if an AI Developer Pays Off: The DevCost Methodology Using Software Development for Testing as an Example</title>
+  <meta name="description" content="This story is about finding one number instead of a dozen metrics: how, as a CTO, I currently measure development productivity and the contribution of AI in R&amp;D. What problems needed to be solved: First: there are many ways to evaluate development. You can look at speed, quality, deployment freq">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How We Calculated if an AI Developer Pays Off: The DevCost Methodology Using Software Development for Testing as an Example</h1>
+    <p>This story is about finding one number instead of a dozen metrics: how, as a CTO, I currently measure development productivity and the contribution of AI in R&amp;D. What problems needed to be solved: First: there are many ways to evaluate development. You can look at speed, quality, deployment frequency, time to production. As a manager, I lacked a single integrated indicator that would show whether the team was working better or worse. Second: it was necessary to understand how AI affects productivity and see it in numbers. Decisions on how much to spend on models cannot be made based on the feeling of &quot;it seems to have become faster.&quot; Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125176/?utm_campaign=1125176&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 13:11:44 GMT
+    </p>
+  </header>
+  <main>
+<div><h3>How We Calculated if an AI Developer Pays Off: The DevCost Methodology Using Software Development for Testing as an Example</h3><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/66/7b/a6/667ba6c7574aa937a20fcebda3d49965.jpg"/></figure><p><strong>Hello, Habr! My name is Sergey Maev, I am the CTO. We are developing a test management platform. I have a dynamic development team, a large volume of tasks, and both backend and frontend areas.</strong></p><p><em>This story is about finding one number instead of a dozen metrics: how, as a CTO, I currently measure development productivity and the contribution of AI in R&D.</em></p><p><strong>How It All Began</strong></p><p>Over the past year, I've been actively integrating AI into my own development and that of my colleagues. An agent analyzes nightly runs of autotests, a bot fixes simple bugs and creates merge requests itself, and developers initiate load testing through an internal service. We first try these things ourselves, and some of them then go into the product.</p><p>But the more such experiments there are, the more often the question arises: do they yield results? In this article, I'll talk about DevCost: we created this metric to answer that question. The next article will be about the AI developer bot itself.</p><p><strong>The Problem I Faced</strong></p><p>Spoiler alert, there turned out to be two, and they were interconnected.</p><p><strong>First</strong>: there are many ways to evaluate development. You can look at speed, quality, deployment frequency, time to production. As a manager, I lacked a single integrated indicator that would show whether the team was working better or worse.</p><p><strong>Second</strong>: it was necessary to understand how AI affects productivity and see it in numbers. Decisions on how much to spend on models cannot be made based on the feeling of "it seems to have become faster."</p><p>Before DevCost, evaluation was based on the number of MRs, closed tasks, implemented stories, and epics. Code quality was assessed through bug weight (an integrated product quality metric; if you're interested, I'll share more in subsequent articles), and this metric is still in use today.</p><p><strong>But none of these indicators show how much useful work has been done.</strong> Tasks vary greatly: sometimes an entire MR consists of a couple of lines, but it takes a whole day to figure out where to put them. And sometimes it's the other way around: other MRs, for example, during automatic refactoring via IDE, create a huge number of changes in 1 hour. Counting lines of code is also not an option; development was measured like that in the 2000s. Many existing metrics do not provide a weighted answer to have everything in one metric (or even in three).</p><p>Of course, you can sit and build hypotheses on different metrics, combine them into a report each time, laboriously find connections. But this can easily lead to the possibility of manipulating numbers. This increases a CTO's survival rate in a company, but it will last only as long as the product exists.</p><p><strong>What is DevCost</strong></p><p>DevCost (Development Cost) is a metric that shows how "expensive" a code change was compared to other changes and what volume of work the team completed during a period. It's a kind of reverse engineering to determine how many Story points a task is worth. And if you have an estimate in Story points, I think you'll get even more insights than I did.</p><p>First, an inverse analysis of our repositories was conducted: searching for characteristics of changes that truly reflect the complexity of the work. AI assisted at this stage and later in analyzing the results.</p><p>The first working version appeared in June 2026. While searching for answers, my team and I even tried "feeding" a large array of changes into several LLMs for calculation and got results.</p><figure><img alt='Comparison of MR complexity estimation via LLM and
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

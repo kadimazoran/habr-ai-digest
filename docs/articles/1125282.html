@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepSeek V4.1 Flash 1214 has appeared in Token Factory. What has been learned about it in two weeks</title>
+  <meta name="description" content="DeepSeek V4.1 Flash 1214 has appeared in the Token Factory catalog, Selectel&#x27;s service for inference with per-token payment. The model is available in beta under the alias deepseek-v4.1-flash-1214. It accepts text and images, maintains a context of up to 1,048,576 tokens, can reason, call tools">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DeepSeek V4.1 Flash 1214 has appeared in Token Factory. What has been learned about it in two weeks</h1>
+    <p>DeepSeek V4.1 Flash 1214 has appeared in the Token Factory catalog, Selectel&#x27;s service for inference with per-token payment. The model is available in beta under the alias deepseek-v4.1-flash-1214. It accepts text and images, maintains a context of up to 1,048,576 tokens, can reason, call tools, and respond in a structured format. Chinese DeepSeek released this update on December 14. Since then, the model has been tested by independent labs and bloggers. We&#x27;ll tell you what has been confirmed, what hasn&#x27;t, and what&#x27;s important when connecting through Token Factory. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1125282/?utm_campaign=1125282&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 15:30:30 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/b2/14/43/b21443e41dc38cc13ea224c0879e0f61.jpeg"/></figure><p>DeepSeek V4.1 Flash 1214 has appeared in the <a href="https://selectel.ru/services/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=token-factory_article_ai-deepseek1214tf_251226_content">Token Factory</a> catalog, Selectel's service for inference with per-token payment. The model is available in beta under the alias deepseek-v4.1-flash-1214. It accepts text and images, maintains a context of up to 1,048,576 tokens, can reason, call tools, and respond in a structured format.</p><p>Chinese DeepSeek released this update on December 14. Since then, the model has been tested by independent labs and bloggers. We'll tell you what has been confirmed, what hasn't, and what's important when connecting through Token Factory.</p><h2>Benchmarks recalculated</h2><p>Artificial Analysis runs models through its own set of tests and compiles the results into the Intelligence Index. The company is independent of the model developers. At the maximum reasoning level, 1214 scored 40 points there. This is second place out of 18 models in the comparison. Among large open models with 150 billion parameters, the typical result is 29 points. 1214 surpasses it by more than a third.</p><p>Individual figures turned out to be more modest than stated.</p><div><div><table><tbody><tr><td><p><strong>Test</strong></p></td><td><p><strong>1017, DeepSeek data</strong></p></td><td><p><strong>1214, DeepSeek data</strong></p></td><td><p><strong>1214, Artificial Analysis measurement</strong></p></td></tr><tr><td><p>Terminal-Bench 4.1</p></td><td><p>39.2</p></td><td><p>61.1</p></td><td><p>55.6</p></td></tr><tr><td><p>Terminal-Bench Science 0.1</p></td><td><p>11.3</p></td><td><p>46.5</p></td><td><p>41.4</p></td></tr></tbody></table></div></div><p>The measurements for 1214 differ by about five points. The issue might be with the surrounding setup, as DeepSeek ran agent tests in Claude Code, while Artificial Analysis uses its own environment. However, the independent measurement confirmed the growth itself. In Terminal-Bench 4.1, version 1017 <a href="https://huggingnews.com/ai/deepseek-v41-flash-falls-up-to-165-points-short-of-company-claims-in-ind-f4f4cc45">scored</a> 32 points with Artificial Analysis.</p><p>Multi-agent systems should benefit the most from the update. In these systems, one agent assigns tasks, while others search for data, write code, and verify the results. Each agent frequently accesses tools, and latency accumulates throughout the chain. 1214 sends independent calls in parallel, so agents spend less time idle. According to DeepSeek, the task time in Terminal-Bench 4.1 <a href="https://venturebeat.com/technology/deepseek-v4-1-flash-1214-arrives-as-open-weights-under-mit-license-with-autonomous-desktop-control">decreased</a> by a third, from 1.46 to 0.97 hours.</p><h2>How it controls a computer</h2><p>The model can control a computer through agent wrappers like Claude Code or OpenCode. These are run on your machine, and the model is connected via API. A blogger from the Chinese video platform Bilibili <a href="https://kongchang.com/en/articles/deepseek-v4-1-flash-1214-hands-on-54m-more-tokens-half-the-time">asked it</a> to recreate a room from a photo in Blender, using only the interface, without Python scripts. The model completed the task in 22 minutes out of the allotted 80 and performed 294 mouse and keyboard actions. The scene ended up with 112 objects. The chair, however, was not the correct shape.</p><p>The author of the GenAI Assembling newsletter <a href="https://genaiassembling.substack.com/p/deepseek-v41-flash-1214-in-depth">asked</a> it to draw a logo with a whale in Apple Freeform. It took almost 15 minutes. The model traced one contour for 2 minutes and 43 seconds, moving the mouse 360 times. The author praises the accuracy but admits that the speed is currently insufficient. It can be trusted with a background task for half an hour. It is too slow to work alongside a human.</p><h2>Why switch from 1017 to 1214</h2><p>Both versions are available in Token Factory and cost the same. If your project is running on 1017, we recommend experimenting. The architecture and context size remain the same, while the results have improved.</p><div><div><table><tbody><tr><td><p><strong>Test</strong></p></td><td><p><strong>1017</strong></p></td><td><p><strong>1214</strong></p></td></tr><tr><td><p>Bito, overall result</p></td><td><p>73.2%</p></td><td><p>76.5%</p></td></tr><tr><td><p>Bito, long sessions</p></td><td><p>64.9%</p></td><td><p>68.0%</p></td></tr><tr><td><p>OSWorld V2.1, computer control</p></td><td><p>74.9</p></td><td><p>83.3</p></td></tr><tr><td><p>THU-ResearchMath, mathematics</p></td><td><p>42.7</p></td><td><p>65.7</p></td></tr></tbody></table></div></div><p><em>The first two rows are a <a href="https://bito.ai/blog/deepseek-v4-1-flash-1214-vs-1017/">measurement by Bito</a>, the rest are <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214">DeepSeek data</a>.</em></p><p>Bito creates AI agents for developers and tested both versions on code tasks. In long sessions, the model itself diagnosed a service failure, planned a fix, and implemented it. Version 1214 processed 4.3 million context tokens during a session, while 1017 required 9.9 million. At the same price per token, such a session will be cheaper.</p><p>The new version will also be useful for those working with large repositories or long documents. One million context tokens can accommodate a large project in a single request, and this exact version, without context window limitations, is deployed <a href="https://selectel.ru/services/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=token-factory_article_ai-deepseek1214tf_251226_content">in Token Factory</a>.</p><p>You can migrate without rushing. Run a few typical scenarios on 1214 and switch your working project when you are satisfied with the results.</p><h2>How to connect</h2><p>In the <a href="https://my.selectel.ru/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=myselectel_article_ai-deepseek1214tf_251226_content">control panel</a>, open "Products" → Token Factory and click "Create API key". Set a name and expiration date. The key is shown once; you can create up to ten keys per project. Copy the model alias deepseek-v4.1-flash-1214 from the "Model Catalog" tab. A request via curl looks like this.</p><pre><code>curl https://api.tf.selcloud.ru/v1/chat/completions 
+  -H "Authorization: Bearer $TF_API_KEY" 
+  -H "Content-Type: application/json" 
+  -d '{ 
+    "model": "deepseek-v4.1-flash-1214", 
+    "messages": [{"role": "user", "content": "Привет! Расскажи, что ты умеешь."}] 
+  }'</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The API is compatible with OpenAI. If you are already working with 1017, you only need to change the model name.</p><pre><code>import os
+from openai import OpenAI
+client = OpenAI(
+    base_url="https://api.tf.selcloud.ru/v1",
+    api_key=os.environ["TF_API_KEY"],
+)
+response = client.chat.completions.create(
+    model="deepseek-v4.1-flash-1214",
+    messages=[{"role": "user", "content": "Привет! Расскажи, что ты умеешь."}],
+    temperature=1.0,
+    top_p=1.0,
+)
+print(response.choices[0].message.content)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>DeepSeek <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214">recommends</a> a temperature of 1.0 and top_p of 1.0. Set the response length limit with a buffer, otherwise, for complex tasks, the model may not have time to finish the response. The consumption for each model is visible on the "Statistics" tab.</p><div><figure><img loading="lazy" src="https://habrastorage.org/getpro/habr/upload_files/872/b78/ec9/872b78ec933ec8074db743484f4064c9.gif"/></figure><p><strong>Token Factory: inference of open AI models on servers in the Russian Federation</strong></p><p>Connect GLM, DeepSeek, Qwen, and Kimi via OpenAI-compatible API and pay in rubles only for the tokens used.</p><p><a href="https://selectel.ru/services/cloud/token-factory/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=tokenfactory_news_ai-deepseek1214tf_251226_banner_ord"><strong>Learn more → </strong></a></p></div><blockquote><p>Go to the <a href="https://my.selectel.ru/registration?destination=%2Fml%2Fdefault%2Ftoken-factory%2Fcatalog%2F?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=myselectel_article_ai-deepseek1214tf_251226_content">Token Factory model catalog</a> and try DeepSeek V4.1 Flash 1214 in your agents.</p></blockquote></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

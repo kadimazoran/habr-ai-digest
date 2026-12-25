@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I Saved Furniture from a Neural Network Using School Math</title>
+  <meta name="description" content="I asked a neural network to remove the white background from a photo of a bed. When I plugged its output into a formula, I got a mathematically impossible result. To figure out the catch, I had to recall high school algebra and discrete geometry. Read on">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I Saved Furniture from a Neural Network Using School Math</h1>
+    <p>I asked a neural network to remove the white background from a photo of a bed. When I plugged its output into a formula, I got a mathematically impossible result. To figure out the catch, I had to recall high school algebra and discrete geometry. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125280/?utm_campaign=1125280&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 15:16:44 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Imagine you need to remove the white background from a thousand furniture photos, preserving the items themselves and the shadows they cast. Let's try to automate this tedious work with AI.</p><p>For background removal, I chose the <code>rembg</code> library. It supports several neural networks and allows processing images in entire directories. I used the lightweight U²-NetP model for segmenting the main object in an image. The weights file is about 4.6 MB, and this model runs on a standard CPU.</p><p>But before uploading all my assets, let's check how the neural network handles a single image of a bed.</p><p>If the bed loses a leg, I'll notice it even without the original. But what if the shadow underneath becomes twice as light? For comparison, I'll need another identical bed with a correctly cut-out shadow.</p><p>That's why I took an already cut-out bed for the first one. In the <a href="https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/1.webp">DummyJSON</a> catalog, I found just such an image, with a shadow on a transparent background. I saved a 320x320 pixel copy as <code>bed.png</code>. Now I can add a white background myself, let the neural network remove it, and check how accurately it returns what I started with.</p><p>In Python, there's the <code>alpha_composite</code> function from the <code>Pillow</code> library for this. I choose a background color, place the bed on top, and save the result. Where the bed has a shadow, the background darkens. Between the pillows and the wooden slat, the upholstery remains visible. I saved the image as <code>photo.png</code>. Now, I can't click on the background to disable it. The bed, shadow, and background now share a single photograph.</p><figure><img alt="The photo.png file. This is the only image the neural network received" loading="lazy" src="https://habrastorage.org/r/w1560/extt/c2/c5/57/c2c557a4332e002c6c8843ec56b715f8.png" title="The photo.png file. This is the only image the neural network received"/><figcaption><strong><em>The </em></strong><code><strong><em>photo.png</em></strong></code><strong><em> file. This is the only image the neural network received</em></strong></figcaption></figure><p>For myself, I opened <code>bed.png</code> (the original from the catalog) again and, using the same method, placed the bed on a purple background. This created a reference image for verification, <code>target.png</code>. It immediately shows where the purple should show through the shadow and where it has no business appearing.</p><p>All that's left is to cut the bed out of the white rectangle in the first image and place it on the same purple background. Look at what happened above the pillows.</p><figure><img alt="On the left, the reference from target.png. On the right, the result of removing the white background using the neural network's mask, net.png" loading="lazy" src="https://habrastorage.org/r/w1560/extt/e2/35/d7/e235d7c600af97f885de3ee882e6df3e.png" title="On the left, the reference from target.png. On the right, the result of removing the white background using the neural network's mask, net.png"/><figcaption><strong><em>On the left, the reference from </em></strong><code><strong><em>target.png</em></strong></code><strong><em>. On the right, the result of removing the white background using the neural network's mask, </em></strong><code><strong><em>net.png</em></strong></code></figcaption></figure><p>I wouldn't have been able to outline the wooden slat above the pillows so precisely with a mouse. But below it, on the right image, you can see the purple background. That's actually upholstery. And while I was trying to figure out if I could distinguish one shadow from another by eye, the neural network saved me the trouble of comparing them. There's no shadow on the right.</p><p>I could have selected the upholstery in an editor and copied it from the white image. Try doing that with the shadow. Under the bed, on the purple background, you'd get a gray rectangle. Even if you trace the shadow's outline, it won't stop being gray. </p><h3>How the Neural Network Separates the Bed from the Background</h3><p>If I take a black brush in an editor, set the opacity to 50%, and draw over an image, everything under the brush darkens. I can still see the image itself. If I reduce the opacity to zero, the brush leaves no trace at all.</p><p>In the file with the bed from the catalog, <code>bed.png</code>, each point of the image, or pixel, has such a setting. On the wooden leg, the opacity is 100%; in an empty corner, it's 0%. Under the frame, the densest part of the shadow has its own setting, and slightly lower, it's different. I can display only the opacity values. Where I need to keep the entire bed, I use a white dot. Where I can show a new background, I use black. Intermediate values are represented by shades of gray. This results in a white silhouette on a black background. Such an image is called a <strong>mask</strong>.</p><p>At the beginning of the animation, look at the left mask. The shadow is easy to find there, but I can no longer distinguish the white blanket from the brown slat on it. They are equally opaque. Their actual colors are stored separately in the same file.</p><p>I gave the neural network <code>photo.png</code>. In this file, each pixel retains only its color. U²-NetP's task was to build a mask from such a photograph. The network highlighted what it considered the main object in the image with a light color. I saved the output as <code>mask.png</code>. In the animation, it's on the right.</p><p>For this experiment, I replicated U²-NetP's calculations in <code>NumPy</code>, a library for numerical operations in Python. I used the trained network's parameters from <code>rembg</code>. Both masks and the photograph are the same size, 320x320 pixels. They can be overlaid point by point.</p><p>The brightness of a point in <code>mask.png</code> is recorded as an integer from 0 to 255. I used this number as the position of the "Opacity" slider. Zero at one end, 255 at the other, 128 roughly in the middle. However, the network was trained to find the main object in the photo. It doesn't measure how much it darkens the floor.</p><figure><img alt="On the left, under the white slat, a gray spot is visible. On the right, in its place, solid blackness. When the background changes, you can see the result for each mask" loading="lazy" src="https://habrastorage.org/extt/ee/e6/11/eee611b3ca6dff9c5c2ee123561cd90b.gif" title="On the left, under the white slat, a gray spot is visible. On the right, in its place, solid blackness. When the background changes, you can see the result for each mask"/><figcaption><strong><em>On the left, under the white slat, a gray spot is visible. On the right, in its place, solid blackness. When the background changes, you can see the result for each mask</em></strong></figcaption></figure><p>The image, the network's mask, and the original for comparison are in the <code>data</code> folder of the <a href="https://raw.githubusercontent.com/AnnaGamgiya/furniture-alpha/main/article-materials.zip">article-materials.zip</a> archive. The commands for verification are in <code>README.txt</code>.</p><h2>High School Algebra and the Shadow Under the Bed</h2><p>I open the <code>photo.png</code> image in an editor and place the eyedropper under the center of the frame. Here, I'll measure how much the white background has darkened. Then, I'll place it in the same spot on the <code>mask.png</code> mask and see how much of the shadow the program left.</p><figure><img alt="Where to place the eyedropper. I've circled the same pixel in two files with orange circles" loading="lazy" src="https://habrastorage.org/r/w1560/extt/3e/d1/9f/3ed19fd415ccf5da70971a680329bff9.png" title="Where to place the eyedropper. I've circled the same pixel in two files with orange circles"/><figcaption><strong><em>Where to place the eyedropper. I've circled the same pixel in two files with orange circles</em></strong></figcaption></figure><p>To avoid missing the mouse click the second time, I recorded the pixel's address. 160 pixels to the right and 256 down from the top-left corner. The corner itself has the address <code>(0, 0)</code>. In Python, the address can be passed to the <code>getpixel</code> function, which acts like the eyedropper.</p><pre><code>from PIL import Image
+
+photo = Image.open(
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

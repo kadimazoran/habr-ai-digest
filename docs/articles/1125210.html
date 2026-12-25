@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlueVoice TTS: How I Ported Local Speech Synthesis to Android</title>
+  <meta name="description" content="The author describes their experience porting the BlueTTS speech synthesis model to Android, aiming for a local, offline solution for their AI chat application and other uses. They detail the challenges faced, the performance improvements achieved by leveraging Vulkan for GPU acceleration, and the r">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BlueVoice TTS: How I Ported Local Speech Synthesis to Android</h1>
+    <p>The author describes their experience porting the BlueTTS speech synthesis model to Android, aiming for a local, offline solution for their AI chat application and other uses. They detail the challenges faced, the performance improvements achieved by leveraging Vulkan for GPU acceleration, and the resulting features of their BlueVoice TTS application.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125210/?utm_campaign=1125210&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 14:09:15 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Until recently, I used RuVoice TTS (<a href="https://ruvoice-tts.github.io/">https://ruvoice-tts.github.io/</a>). Overall, the program suited me. When I started listening to books, I wanted to try other speech synthesis models and see what quality of voice output could be achieved on a phone.</p><p>Later, when I started developing Anima, an application for communicating with AI characters, the issue of voice output arose again. This time, I wanted to implement full voice communication.</p><p>I didn't want to use paid APIs, subscribe to services, or resort to services like ElevenLabs. Therefore, I started looking for models that could be run directly on the phone.</p><p>I listened to voice samples from several models. When choosing, it was important to consider not only speech quality but also synthesis speed, model size, and phone load. There's no point in a good voice if you have to wait a long time for a response.</p><p>Why BlueTTS</p><p>Among the options considered, I liked BlueTTS (<a href="https://bluetts.com/">https://bluetts.com/</a>) by Maxim Melichov.</p><p>Personally, the BlueTTS voice seemed more natural and pleasant for extended listening. When listening to a book, the noticeable artificiality of the voice can become tiring over time. This doesn't mean RuVoice TTS is worse. It has speech editing capabilities that BlueTTS lacks, but I haven't used them yet. So, for now, I can only speak about my impressions of the sound.</p><p>I was particularly interested that BlueTTS worked quite quickly right in the browser of my POCO X7 Pro.</p><p>I decided to try creating a system speech synthesizer for Android based on it, so I could use it not only in my applications but also in other programs.</p><p>On December 20, I started working on BlueVoice TTS. The first versions ran on the CPU, but there were noticeable pauses between sentences. An attempt to speed up synthesis via NNAPI also did not yield the desired result.</p><p>Then I started to figure out why the model worked faster in the browser. I studied BlueTTS and the MamboTTS source code (<a href="https://github.com/maxmelichov/MamboTTS">https://github.com/maxmelichov/MamboTTS</a>). As a result, I managed to offload part of the computations to the GPU via Vulkan.</p><p>What I Achieved</p><p>After warming up the model on my POCO X7 Pro, the time to receive the first audio data decreased from approximately 3.3 to 1.9 seconds. Reading became smooth, with no noticeable pauses between sentences.</p><p>At the same time, memory consumption increased to about 2.1 GiB. The conditions of the two tests differed, so these numbers should not be taken as an exact comparison of CPU and Vulkan.</p><figure><img alt="Test #18" loading="lazy" src="https://habrastorage.org/r/w1560/extt/c7/a2/ec/c7a2ecaf5dfb6d9cd5da1f4a7143f167.jpg"/><div><figcaption>Test #18</figcaption></div></figure><figure><img alt="Test #32" loading="lazy" src="https://habrastorage.org/r/w1560/extt/2e/c7/6b/2ec76bde7b45704d16ce34581c84c437.jpg"/><div><figcaption>Test #32</figcaption></div></figure><p>For reading books in StoryForge, this result is already satisfactory for me. However, the issue with voice communication in Anima remains open. Good speech synthesis alone does not make a conversation natural.</p><p>In the future, I want to experiment with controlling intonation, stress, and tone of speech, as well as explore the speech-to-speech approach. These are just ideas for now.</p><p>Where to Download</p><p>BlueVoice TTS 0.2.0 runs on Android 10 and newer (ARM64). It offers 15 voices, speech speed and quality settings, and several computation modes: CPU, NNAPI, and Vulkan.</p><p>After the initial model download, voice output works offline.</p><figure><img alt="Main Screen" loading="lazy" src="https://habrastorage.org/r/w1560/extt/f9/bf/02/f9bf02d032c5cfaab258e9f0951d9d3a.jpg"/><div><figcaption>Main Screen</figcaption></div></figure><figure><img alt="System Voice Output" loading="lazy" src="https://habrastorage.org/r/w1560/extt/01/0d/b8/010db82a650bc61cbf44522db8c36477.jpg"/><div><figcaption>System Voice Output</figcaption></div></figure><ul><li><p>Download APK (<a href="https://github.com/KurbanovSM/BlueVoice-TTS/releases/download/v0.2.0/BlueVoice-TTS-0.2.0-arm64.apk">https://github.com/KurbanovSM/BlueVoice-TTS/releases/download/v0.2.0/BlueVoice-TTS-0.2.0-arm64.apk</a>)</p></li><li><p>Source code on GitHub (<a href="https://github.com/KurbanovSM/BlueVoice-TTS">https://github.com/KurbanovSM/BlueVoice-TTS</a>)</p></li></ul><p>I would like to separately thank Maxim Melichov for BlueTTS and BlueV3. I did not train my own voice model but adapted an existing one for use as a system TTS on Android.</p><p>I have tested the application on my phone. Now I would like to know how it works on other devices, especially less powerful ones. I would be glad if someone tries it and shares their results.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

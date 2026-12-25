@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hy4.1 flash from Tencent is out. It handles computers better, costs the same</title>
+  <meta name="description" content="You don&#x27;t usually expect major releases on the eve of Western Christmas. But Tencent decided to finish the year productively and on December 24th, the company released Hy4.1 flash, an update to its lightweight model. The previous version came out in mid-November and lasted just over a month. Th">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hy4.1 flash from Tencent is out. It handles computers better, costs the same</h1>
+    <p>You don&#x27;t usually expect major releases on the eve of Western Christmas. But Tencent decided to finish the year productively and on December 24th, the company released Hy4.1 flash, an update to its lightweight model. The previous version came out in mid-November and lasted just over a month. The new one works more confidently with browsers, forms, and files, the API price is the same, and the weights are open. Let&#x27;s figure out what Tencent managed to change in five weeks and what wasn&#x27;t mentioned in the announcement. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1125204/?utm_campaign=1125204&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 15:00:12 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/7e/4f/a3/7e4fa36dbbf029fbe03375f8940ddee2.jpeg"/></figure><p>You don't usually expect major releases on the eve of Western Christmas. But Tencent decided to finish the year productively and on December 24th, the company <a href="https://huggingface.co/tencent/Hy4.1-flash">released</a> Hy4.1 flash, an update to its lightweight model. The previous version came out in mid-November and lasted just over a month. The new one works more confidently with browsers, forms, and files, the API price is the same, and the weights are open. Let's figure out what Tencent managed to change in five weeks and what wasn't mentioned in the announcement.</p><h2>What kind of model</h2><p>Hy4.1 flash accepts text and images, responds with text, and maintains a context of 1 million tokens. It has a total of 220 billion parameters, but only 12 billion are active per token.</p><p>More than a quarter of the model, 63.5 billion parameters, is occupied by Engram memory. Essentially, it's a huge reference book of frequent combinations of two and three tokens. The model looks up ready-made solutions in it and doesn't waste computation on what's already common.</p><p>It saves attention on long contexts. In 30 out of 42 layers, the model only sees the nearest 512 tokens. The remaining 12 scan the entire context and select up to 2,048 important ones. This is roughly how people read a hundred-page contract, though they are reluctant to admit it.</p><h2>What the tests show</h2><p>In OSWorld 2.1, models are given a real computer and asked to perform a task on it.</p><div><div><table><tbody><tr><td><p><strong>Model</strong></p></td><td><p><strong>Total parameters</strong></p></td><td><p><strong>Active per token</strong></p></td><td><p><strong>OSWorld 2.1</strong></p></td></tr><tr><td><p>Hy4 flash</p></td><td><p>224 billion</p></td><td><p>12 billion</p></td><td><p>68.1%</p></td></tr><tr><td><p>Hy4.1 flash</p></td><td><p>220 billion</p></td><td><p>12 billion</p></td><td><p>74.9%</p></td></tr><tr><td><p>Hy4</p></td><td><p>770 billion</p></td><td><p>49 billion</p></td><td><p>79.9%</p></td></tr></tbody></table></div></div><p>It's five points away from the <a href="https://selectel.ru/blog/tencent-hy4/">flagship Hy4</a>, while having four times fewer active parameters. Tencent explains the improvement by training. The model was trained directly within WorkBuddy, the company's office agent, and more common work tasks were added.</p><figure><img alt="Model comparison by parameters. Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/b4/18/73/b41873becd26f8f8d7e86d8fb4596bbc.png" title="Model comparison by parameters. Source."/><div><figcaption><em>Model comparison by parameters. </em><a href="https://huggingface.co/tencent/Hy4.1-flash"><em>Source</em></a><em>.</em></figcaption></div></figure><p>It still fails every fourth task. The company admits that scenarios involving multiple applications and professional software are the most challenging for it. I would trust it to fill out a form or sort files into folders, but I would leave compiling a report from three programs to a human for now.</p><p>Frontend performance has also improved. According to Tencent, flash outperforms even the older Hy4 in SVG and 2D animations. However, there are no results for Terminal-Bench or SWE-bench in its profile. If you are choosing a model for code, you will have to test it yourself.</p><p>Another figure is circulating in the news without context. Hy4.1 flash is allegedly 25% faster and uses 30% fewer tokens. These are <a href="https://finance.biggo.com/news/d3eab071-6df9-466e-aea4-34283dd3f848">reports</a> from beta testers.</p><h2>Price and hardware</h2><p>In the Tencent Cloud API, a million input tokens cost 0.5 yuan, and output tokens cost 2 yuan. This is approximately $0.07 and $0.28, the same as Hy4 flash.</p><p>For your own server, there is an official INT4 version at 215 GB, with launch recipes designed for eight GPUs. Enthusiasts have already <a href="https://pasqualepillitteri.it/en/news/45915/tencent-hy41-flash-open-weights">compressed the model</a> to 59 GB of memory. This compressed version matches the full version in 91% of tokens. It's enough for home experimentation, but I wouldn't recommend it for production.</p><figure><img alt="Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/e1/27/4a/e1274abe7119289ea85852c01e823271.png" title="Source."/><div><figcaption><a href="https://pasqualepillitteri.it/en/news/45915/tencent-hy41-flash-open-weights"><em>Source</em></a><em>.</em></figcaption></div></figure><p>Tencent's license is proprietary, based on Apache 2.0. The model can be used freely within the company. Separate permission is required for those who sell API access to it and earn more than $50 million per year or have more than 100 million users per month. Most readers have no need to worry yet.</p><div><figure><img loading="lazy" src="https://habrastorage.org/getpro/habr/upload_files/dbd/50d/bb6/dbd50dbb6316408a3d20c62b3ced3f3c.gif"/></figure><p><strong>AI Router — access to 400+ models from a single panel</strong></p><p>Connect an OpenAI-compatible gateway with a single API key. Configure end-to-end analytics, track limits, and quota resources.</p><p><a href="https://promo.selectel.ru/ai-router/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=airouter_news_ai-hy4flash_251226_banner_ord"><strong>Launch AI Router →</strong></a></p></div><h2>Conclusions</h2><p>In five weeks, Tencent has significantly improved the model in office routine tasks without increasing the price. For an agent that browses websites and fills out forms, Hy4.1 flash already looks like a viable option. It's more complicated with code, as there are no figures for that yet.</p><blockquote><p><strong>Do you already trust AI agents to manage your computer?</strong> Tell us in the comments what tasks you've delegated and what the results were.</p></blockquote></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

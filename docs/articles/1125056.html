@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood: A Systems Programming Language from the Creators of OpenCode</title>
+  <meta name="description" content="The Anomaly team, behind the OpenCode AI agent, has introduced Blood, a general-purpose systems programming language that compiles to native code and WebAssembly. While the authors position it as a universal tool, its architecture and toolchain are initially adapted for a rapid development cycle, in">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Blood: A Systems Programming Language from the Creators of OpenCode</h1>
+    <p>The Anomaly team, behind the OpenCode AI agent, has introduced Blood, a general-purpose systems programming language that compiles to native code and WebAssembly. While the authors position it as a universal tool, its architecture and toolchain are initially adapted for a rapid development cycle, including with coding agents. The project is in early pre-alpha, with the current release at the time of writing being 0.0.23. Let&#x27;s dive in. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1125056/?utm_campaign=1125056&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 25 Dec 2026 16:00:32 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/w1560/extt/85/60/da/8560da533c1dd3d41d2e85afb22437f6.png"/></figure><p>The Anomaly team, behind the OpenCode AI agent, has <a href="https://github.com/anomalyco/blood">introduced Blood</a> — a general-purpose systems programming language that compiles to native code and WebAssembly. While the authors position it as a universal tool, its architecture and toolchain are initially adapted for a rapid development cycle, including with coding agents.</p><p>The project is in early pre-alpha, with the current release at the time of writing being 0.0.23. Let's dive in.</p><h2>Why Another Language?</h2><p>Traditional system languages were designed with the assumption of a human writing code, parsing compiler messages, and holding context in mind. In the scenario with AI agents, the bottleneck is not generation speed but verification speed and result predictability: the agent quickly proposes many options, and the compiler must show in milliseconds what exactly broke.</p><h2>Three Architectural Decisions</h2><p>To accelerate this cycle for both humans and neural networks, Blood relies on three fundamental decisions: static memory control without manual lifetimes, explicit effects in signatures, and incremental checking at the function level. Let's discuss each.</p><h3>Memory Without Manual Lifetimes</h3><p>Blood has no garbage collector and no explicit lifetime annotations. The compiler statically tracks data ownership and borrowing on its own, and the language syntax resembles a simplified Rust.</p><p>For comparison, a function returning a slice of a longer string in Rust:</p><pre><code>fn longer&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {&#x20;   if x.len() &gt;= y.len() { x } else { y }&#x20;}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A similar example from the official Blood website:</p><pre><code>fn longer(x: str, y: str) -&gt; view str {&#x20;   if x.len() &gt;= y.len() { x } else { y }&#x20;}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The keyword <code>view</code> denotes a borrowed reference. The compiler itself checks that it does not outlive the value it refers to.</p><h3>Typed Side Effects: needs, provide, fails</h3><p>In pure Blood code, a function must explicitly declare in its signature which system services it accesses and what errors it can return:</p><pre><code>fn save_note(path: str, body: [u8]) -&gt; u64&#x20;  needs { std.sys.Fs, std.sys.Clock }&#x20;  fails { std.sys.IoError }</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The <code>needs</code> block lists dependencies on services, and <code>fails</code> lists possible errors. In tests, any effect can be substituted in memory via the <code>provide</code> block, without creating temporary directories or complex mocks. For an AI agent, this offers a practical advantage: from a single signature, it's immediately clear what side effects a function causes.</p><h3>Incremental Checking</h3><p>The compiler locally caches artifacts and builds a dependency graph at the level of individual definitions. According to the creators' <a href="https://github.com/anomalyco/blood">report</a>, incremental checking after changing a single line in a compiler function across a monorepo codebase of 3.6 million lines takes about 0.2 seconds. This refers specifically to type and ownership checking without full recompilation and linking. Linking is still slower. In the developers' benchmarks, it took 9.5 seconds after a small change, compared to 0.7 seconds for Rust. Tests are also run selectively: the <code>blood test</code> command skips tests whose results could not have been affected by the changes made.</p><h2>Other Language Features</h2><p>In addition to the basic architecture, the project's documentation and repository list the following mechanisms:</p><ul><li><p><strong>Refinement Types.</strong> Validation rules are specified directly in the type definition:</p></li></ul><pre><code>type Month = u8 where self &gt;= 1 &amp;&amp; self &lt;= 12</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>A call with a literal outside the range, like <code>quarter(13)</code>, is rejected at compile time, while dynamic external data undergoes mandatory runtime checks via <code>.check</code>.</p><ul><li><p><strong>No unsafe in regular code.</strong> Standard <code>.blood</code> files do not have <code>unsafe</code> blocks. Low-level operations are moved to trusted standard library intrinsics or local FFI packages. The compiler can remove redundant array boundary checks if a loop condition proves their redundancy.</p></li><li><p><strong>Model Checking.</strong> A built-in verification tool iterates through all reachable states of a given finite model, checks invariant compliance, and, if violated, provides the shortest trace to reproduce the issue.</p></li><li><p><strong>Generative Tests.</strong> You describe a rule, and the compiler runs the code with random data. Upon failure, it automatically shrinks the problematic example to the simplest one—for instance, instead of 535 random lines, it finds a minimal case with one line and shows the command for exact reproduction.</p></li></ul><div><figure><img loading="lazy" src="https://habrastorage.org/getpro/habr/upload_files/dbd/50d/bb6/dbd50dbb6316408a3d20c62b3ced3f3c.gif"/></figure><p><strong>AI Router — Access to 400+ Models from a Single Panel</strong></p><p>Connect an OpenAI-compatible gateway with a single API key. Configure end-to-end analytics, track limits, and quota resources.</p><p><a href="https://promo.selectel.ru/ai-router/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=airouter_news_ai-blood_251226_banner_ord"><strong>Launch AI Router →</strong></a></p></div><h2>Tooling</h2><p>The authors have bundled the entire toolchain and core libraries into a single repository. A unified binary (CLI) combines the compiler, build system, package manager, linter, profiler, benchmark runner, LSP server, and test runner. It also includes the basic standard library (std) and custom packages covering HTTP, JSON, YAML, regular expressions, compression algorithms, a PostgreSQL client (pkg/pg), and a UI framework (pkg/ui). Furthermore, the language comes not only with human-readable documentation but also with rules for language models—the <code>skills/blood/SKILL.md</code> file provides ready-to-use context for coding agents, describing the compiler and the effect system.</p><h2>Benchmarks</h2><p>We compared utilities written in Blood with classic tools in C and Rust:</p><ul><li><p>bgrep searching a 50 MB log for a regular expression—36.3 ms versus 86.2 ms for ripgrep 14 (2.37 times faster);</p></li><li><p>filtering 15 MB of JSON (bjq)—15 times faster than jq;</p></li><li><p>data compression—1.38 times faster than libdeflate;</p></li><li><p>decoding 4K JPEG—1.23 times faster than libjpeg-turbo;</p></li><li><p>a single self-contained WebAssembly module with six typical tasks (<a href="https://github.com/anomalyco/blood/blob/dev/bench/wasm/README.md">bench/wasm/README.md</a>) after gzip compression—25–27% smaller than the Rust equivalent with SIMD (Rust used the standard std without recompiling for size).</p></li></ul><p>It's worth noting that these measurements show the performance of specific implementations on particular tasks, not an overall superiority of Blood over Rust or C.<br/><br/>In a separate benchmark repository <a href="https://github.com/anomalyco/blood-benchmarks">anomalyco/blood-benchmarks</a>, the authors themselves document scenarios where Blood lags behind competitors, and some early results are marked as exploratory due to noise on cloud virtual machines.</p><p>An independent re-verification by <a href="https://www.bitdoze.com/blood-programming-language/">Bitdoze</a> showed that bgrep spends about 37 ms just on process initialization (compared to ~1 ms for ripgrep). Ultimately, it depends on the data volume: on a 50 MB log, startup time dominates, and ripgrep is 1.9 times faster (28 ms vs. 53 ms), but on a 472 MB file, scanning itself dominates, and bgrep wins by a factor of two (106 ms vs. 209 ms).</p><h2>Project Status</h2><p>The project explicitly states that Blood is in early pre-alpha and not yet ready for production. Current issues include gaps in memory checking; the static analyzer is still under development. Built-in cryptography and TLS modules have not undergone independent audits—the documentation and release notes carry a direct warning: "Do not use them in production."</p><p>At its current stage, Blood appears as an interesting playground for local CLI utilities and experiments with AI code generation. Production readiness is still a long way off. Nevertheless, the approach itself—designing a systems language with a focus on ultra-fast incremental verification—deserves attention.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

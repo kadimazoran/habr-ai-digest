@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>90% in the Top 6: Claude Opus Tested My RAG, and I Had to Turn Off Half of It</title>
+  <meta name="description" content="In the first part, I built a GGUF for pplx-embed-v2-context, an embedder from Perplexity, and praised it for encoding text chunks while seeing neighbors. Then I started testing my RAG piece by piece, mainly using agents on Claude Opus 5.5. With neighbors, the search turned out to be worse. And not j">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>90% in the Top 6: Claude Opus Tested My RAG, and I Had to Turn Off Half of It</h1>
+    <p>In the first part, I built a GGUF for pplx-embed-v2-context, an embedder from Perplexity, and praised it for encoding text chunks while seeing neighbors. Then I started testing my RAG piece by piece, mainly using agents on Claude Opus 5.5. With neighbors, the search turned out to be worse. And not just with them. But now, on a test set of 490 questions on construction regulations, the correct chunk appears in the top six 90% of the time. Without BM25 and without a re-ranker. In the article: Qdrant settings, a test that catches a silently corrupted index, Opus vs. a 35B local model, and a list of what had to be turned off. See the beginning of the story: how I built GGUF. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125458/?utm_campaign=1125458&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 12:43:03 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img alt="See the beginning of the story: how I built GGUF" loading="lazy" src="https://habrastorage.org/r/w1560/extt/db/60/99/db6099f974cbf33d33bb7337bbfea416.png" title="See the beginning of the story: how I built GGUF"/><figcaption>See the beginning of the story: <a href="https://habr.com/ru/articles/1122210/">how I built GGUF</a></figcaption></figure><p>In the <a href="https://habr.com/ru/articles/1122210/">first part</a>, I built a GGUF for pplx-embed-v2-context, an embedder from Perplexity, and praised it for encoding text chunks while seeing neighbors. Then I started testing my RAG piece by piece, mainly using agents on Claude Opus 5.5. With neighbors, the search turned out to be worse. And not just with them.</p><p>But now, on a test set of 490 questions on construction regulations, the correct chunk appears in the top six 90% of the time. Without BM25 and without a re-ranker. In the article: Qdrant settings, a test that catches a silently corrupted index, Opus vs. a 35B local model, and a list of what had to be turned off.</p><h3>In Brief</h3><ul><li><p><strong>90% is 440 out of 490 questions</strong> on a dataset of 26 thousand chunks. On the live database, where there are seven times more regulations, it's 68% so far, with a re-ranker 73%.</p></li><li><p><strong>Turning things off helped the most.</strong> Without section search, the correct chunk became the first twice as often.</p></li><li><p><strong>The document number in the query corrupts the vector.</strong> We cut it out, and retrieve the document itself separately: first place 51 → 77%.</p></li><li><p><strong>Only a strong model rewrites the query before searching.</strong> Claude Opus improved hits from 41 to 56%, the local 35B model dropped it to 24%.</p></li><li><p><strong>float16 for Context vectors loses nothing</strong>, but binary compression breaks the search.</p></li></ul><p>For those who haven't read the beginning. I'm building a construction "local NotebookLM on steroids" with a cost estimator inside: it finds answers in regulations and projects and selects norms for the estimate. It all lives on a laptop with a Radeon 890M and 32 GB of total memory, next to a 35B language model. The laptop didn't ask for this.</p><h3>Server: Three Rules After Stumbling</h3><p>The launch commands are in the first part: queries are processed by the CPU in 44 ms, documents by the GPU. We added rules to them:</p><ol><li><p><strong>A long query is an explicit error.</strong> The query window is 256 tokens; my 503 control queries fit with about 30% buffer. If a longer one comes, the service will refuse, not silently truncate.</p></li><li><p><strong>Custom llama.cpp build.</strong> The embedder doesn't update with other programs.</p></li><li><p><strong>Model, head, and build are verified by SHA-256 on startup.</strong> If they don't match, it won't start.</p></li></ol><p>The third rule was hard-won. One day I looked into the logs and saw that in production runs, the old Qwen was searching for norms, not Late, which I had diligently implemented. Qwen was the default, and Late wouldn't fit in memory alongside the 35B. There were no errors. Everything worked, just not the right thing.</p><h3>Qdrant: What I Installed</h3><pre><code>from qdrant_client import QdrantClient, models
+
+client = QdrantClient("http://localhost:6333")
+client.create_collection(
+    "docs_ctx",
+    vectors_config=models.VectorParams(
+        size=1024, distance=models.Distance.COSINE,
+        datatype=models.Datatype.FLOAT16, on_disk=True),
+)
+# index the filter field - before uploading points
+client.create_payload_index("docs_ctx", "dataset", models.PayloadSchemaType.KEYWORD)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>I tested compression on 400 lines of estimates and 4000 norm cards:</p><div><div><table><tbody><tr><th><p>Storage</p></th><th><p>Correct norm in top 10</p></th><th><p>Top 10 same as float32</p></th></tr><tr><td><p>float32</p></td><td><p>26.25%</p></td><td><p>100%</p></td></tr><tr><td><p><strong>float16</strong></p></td><td><p><strong>26.25%</strong></p></td><td><p><strong>100%</strong></p></td></tr><tr><td><p>int8</p></td><td><p>26.75%</p></td><td><p>96%</p></td></tr><tr><td><p>binary</p></td><td><p>21.75%</p></td><td><p>47%</p></td></tr></tbody></table></div></div><p>float16 is twice as light and loses nothing. int8 is four times lighter, and its gain is two lines out of 400, nothing to celebrate.</p><p><strong>Exact search instead of a graph.</strong> On 56 thousand cards, a full scan took 18.5 ms, approximate HNSW graph search took 14.9 ms, but the graph shifted the results in 4 out of 103 cases. For 4 milliseconds, I prefer the correct answer: <code>SearchParams(exact=True)</code>. On hundreds of thousands of vectors, measure again.</p><p><strong>Short collection name on Windows</strong>, up to 40 characters. With a long name, the index path exceeds 260 characters, and after restarting, Qdrant cannot load the collection.</p><h3>Debugging: Are the Index and Server Still Friends?</h3><p>The most unpleasant embedder errors don't crash: the dimensionality is the same, the search finds something. They are caught easily. We take random chunks from the index, recompute them, and compare:</p><pre><code>import numpy as np
+
+def drift(client, name, embed, n=50):
+    sample = client.query_points(
+        name, query=models.SampleQuery(sample=models.Sample.RANDOM),
+        limit=n, with_payload=["text"], with_vectors=True).points
+    cos = []
+    for p in sample:
+        old, new = np.array(p.vector), embed(p.payload["text"], "document")
+        cos.append(old @ new / np.linalg.norm(old) / np.linalg.norm(new))
+    return min(cos)
+
+assert drift(client, "docs_ctx", embed) &gt; 0.9998, "index and server have diverged"</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The <code>embed</code> function is from the example <a href="https://huggingface.co/almax1989/pplx-embed-v2-context-0.6b-GGUF">on Hugging Face</a>. The server for verification needs to be run with <code>--pooling none</code> and the same context window as during the build.</p><p>How to interpret the worst cosine similarity:</p><div><div><table><tbody><tr><th><p>Cosine Similarity</p></th><th><p>What it meant for me</p></th></tr><tr><td><p>0.9998 and above</p></td><td><p>everything is fine, even if the index was computed by the GPU and checked by the CPU</p></td></tr><tr><td><p>around 0.9993</p></td><td><p>a different llama.cpp build (my previous embedder diverged like this)</p></td></tr><tr><td><p>0.95-0.99</p></td><td><p>the document was averaged with the <code>[D]</code> tag</p></td></tr></tbody></table></div></div><h3>How I Reached 90%</h3><p>These comparisons were computed by cloud agents on Claude Opus 5.5. I have one rule: what we measure and who wins at what score is recorded before the count. Otherwise, both the model and I will definitely find something to be proud of.</p><p>We started with 186 questions and 13 thousand chunks of regulations:</p><div><div><table><tbody><tr><th><p>Schema</p></th><th><p>Correct chunk in top 6</p></th></tr><tr><td><p>Qwen3-Embedding-0.6B</p></td><td><p>138 out of 186, 74%</p></td></tr><tr><td><p>Context + BM25</p></td><td><p>150 out of 186, 81%</p></td></tr><tr><td><p><strong>Context, vector only</strong></p></td><td><p><strong>162 out of 186, 87%</strong></p></td></tr></tbody></table></div></div><p>BM25 is word matching search, which is recommended to be used alongside vectors almost always. Here, it corrupted 12 questions and didn't fix any. Pure vector search didn't improve results with Russian morphology either.</p><p>Then Claude wrote another 304 questions without looking at the search results, and the database grew to 26 thousand chunks. It turned out to be 440 correct out of 490, the very 90%. This is not an increase from 87%, but a re-measurement on a larger set.</p><h4>A Technique You Can Use Today</h4><p>"What is the temperature in living rooms according to SP 60.13330?" The number helps a human, but hinders the vector. Therefore, I cut out the number, search by the clean query, and retrieve chunks from the mentioned document to the top. Simplified like this:</p><pre><code>import re
+
+REF = re.compile(r"(?&lt;!\w)(?:(?:по|согласно|из|в)\s+)?"
+                 r"(?:СП|СНиП|ГОСТ(?:\s+Р)?)\s+(\d[\d.-]*\d)", re.I)
+
+def search(question, limit=6):
+    refs = REF.findall(question)
+    clean = " ".join(REF.sub(" ", question).split()) or question
+    hits = client.query_points("docs_ctx", query=embed(clean, "query"), limit=64).points
+    hits.sort(key=lambda h: not any(r in h.payload["doc"] for r in refs))
+    return hits[:limit]</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><div><div><table><tbody><tr><th><p>182 questions with document number</p></th><th><p>In first place</p></th><th><p>In top 6</p></th></tr><tr><td><p>Question as is</p></td><td><p>93, 51%</p></td><td><p>150, 82%</p></td></tr><tr><td><p>Number removed</p></td><td><p>116, 64%</p></td><td><p>158, 87%</p></td></tr><tr><td><p><strong>Removed, document boosted</strong></p></td><td><p><strong>141, 77%</strong></p></td><td><p><strong>166, 91%</strong></p></td></tr></tbody></table></div></div><p>I added the number to almost all these questions myself, for the sake of experience. A hard filter by document yields the same result, as long as the human didn't mistype the number: with an incorrect one, it found nothing in 80 out of 80 questions. Boosting in the same situation found 65.</p><p>On the live database, boosting the mentioned document had already worked for me before, so removing it added less: first place 45 → 51% on 262 questions (p = 0.02).</p><h3>Opus vs. Local 35B</h3><p>Another popular tip for RAG: let the language model rewrite the query first. The cost estimator writes in its own words, the norm compiler in its own, so the model will translate. I checked on 103 lines of estimates:</p><div><div><table><tbody><tr><th><p>Who rewrote</p></th><th><p>Correct norm in top 3</p></th></tr><tr><td><p>Nobody</p></td><td><p>42 out of 103, 41%</p></td></tr><tr><td><p>Qwen3-4B</p></td><td><p>35 out of 103, 34%</p></td></tr><tr><td><p>Local 35B model</p></td><td><p>25 out of 103, 24%</p></td></tr><tr><td><p><strong>Claude Opus 5.5</strong></p></td><td><p><strong>58 out of 103, 56%</strong></p></td></tr></tbody></table></div></div><p>Both the gain from Opus and the harm from 35B are proven (p = 0.002-0.003). My 35B tried very hard; it would have been better if it rested. The technique works, but only with a strong model. And everything must run on my laptop, so it wasn't implemented.</p><h3>Live Database: Coming Down to Earth</h3><p>In the first part, I promised to talk about the migration. The database has been migrated: 599 thousand chunks, 47 hours instead of my predicted 11.5. I'm not much of a forecaster.</p><p>Then came a cold shower. Where regulations are mixed with projects, simply changing the model resulted in a draw: 115 correct out of 186 for Context and 118 for Qwen. Limiting the search to regulations improved it to 131. And then I took the same 490 questions, 185 thousand chunks of regulations, and started turning things off:</p><div><div><table><tbody><tr><th><p>Chat Search</p></th><th><p>In first place</p></th><th><p>In top 6</p></th></tr><tr><td><p>Everything enabled: BM25, words, sections</p></td><td><p>20%</p></td><td><p>47%</p></td></tr><tr><td><p>Without BM25, with sections</p></td><td><p>19%</p></td><td><p>53%</p></td></tr><tr><td><p>Without BM25 and without sections</p></td><td><p>39%</p></td><td><p>68%</p></td></tr><tr><td><p>Plus re-ranker on 20 chunks</p></td><td><p>46%</p></td><td><p>73%</p></td></tr></tbody></table></div></div><p>Section search was my pride: find a chapter and include its chunks. It turned out that the same model voted twice for the same query and suppressed the correct answer. The re-ranker is useful but takes about 10 seconds per question.</p><h3>What About Neighbors?</h3><p>The very feature for which Context was invented. I concatenated neighboring chunks of regulations into a window of up to 2048 tokens and took the vector of each. Correct chunk in first place: <strong>was 63%, became 53%</strong> (p = 0.01). It seems that neighboring points are already about the same thing, and the common window brings them even closer. Now one chunk is one document. For texts where a paragraph cannot be understood without its beginning, it might be the opposite.</p><p>One neighbor helped: a line from a real estimate where the cost estimator has already applied this norm. For example, they write "cable channel," but in the norm, it's "plastic conduits." I place the example next to the card using <code>&lt;|chunk_sep|&gt;</code>, take the vector of the second chunk, and the correct norm appears in the top six in 73% of lines instead of 38%. On external statements, it's more modest: 53% instead of 13%, and the example as a separate entry worked no worse. There's still a long way to go to reach 90% on estimates.</p><h3>What to Take Away</h3><ol><li><p>Collect 100-200 questions with known answers. Without them, everything else is a matter of taste.</p></li><li><p>Start with a pure vector search. Add BM25, sections, and re-ranker one by one and calculate how many questions were fixed and how many were broken.</p></li><li><p>Remove document numbers from the text for the vector and do not let a weak model rewrite the query.</p></li><li><p>Verify the index against the server after every update.</p></li></ol><p>Model and sample code: <a href="https://huggingface.co/almax1989/pplx-embed-v2-context-0.6b-GGUF">pplx-embed-v2-context-0.6b-GGUF</a>. Beginning of the story: <a href="https://habr.com/ru/articles/1122210/">how I built GGUF</a> and <a href="https://habr.com/ru/articles/1121328/">llama.cpp pitfalls on Vulkan</a>. I'll talk about the older sister, the voracious Late, separately; she deserves it.</p><p>Between articles, I write on Telegram: <a href="http://t.me/wearefired">t.me/wearefired</a>. It's shorter and more sweary there.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

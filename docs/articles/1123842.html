@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Translation] Why Haiku cost me only 2x less than Opus instead of 40x: LLM token pricing and caching</title>
+  <meta name="description" content="You don&#x27;t have to read this article if you can immediately explain what&#x27;s wrong with this picture and why it&#x27;s actually logical. Most developers who use LLMs every day can&#x27;t answer this, and in the era of LLMs, this is a critical knowledge gap. Look a little closer... A little mo">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>[Translation] Why Haiku cost me only 2x less than Opus instead of 40x: LLM token pricing and caching</h1>
+    <p>You don&#x27;t have to read this article if you can immediately explain what&#x27;s wrong with this picture and why it&#x27;s actually logical. Most developers who use LLMs every day can&#x27;t answer this, and in the era of LLMs, this is a critical knowledge gap. Look a little closer... A little more... And now let&#x27;s figure it out! Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1123842/?utm_campaign=1123842&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 14:00:00 GMT
+    </p>
+  </header>
+  <main>
+<div><p>You don't have to read this article if you can immediately explain what's wrong with this picture and why it's actually logical. Most developers who use LLMs every day can't answer this, and in the era of LLMs, this is a critical knowledge gap.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/2c/cc/bc/2cccbc1f22397de5561d88759502d2aa.png"/></figure><p>Look a little closer... A little more... And now let's figure it out!</p><p>Why did Opus end up only about twice as expensive as Haiku?! Shouldn't Haiku be somewhere around 40 times cheaper?</p><ul><li><p><strong>Opus:</strong> $981 for 2.56B tokens – that's <strong>$383 per billion tokens</strong></p></li><li><p><strong>Haiku:</strong> $317 for 1.74B tokens – that's <strong>$182 per billion tokens</strong></p></li></ul><p>Could it be a calculation error? Or were sub-agent threads not accounted for? Or are the prices just wrong? No, it's all about the fact that the screenshot shows <strong>blended</strong> tokens, and there are actually far more token types than it seems!</p><p>It all comes down to how differently I use these two models. Let's first break down the three main factors, and then we'll get back to the solution.</p><h3>1. Output tokens vs. Input tokens</h3><p>Every time an agent's chat involves a tool call or a new message, its entire context window [1] is sent back to your LLM provider as <strong>input tokens</strong> for the model to process and generate new <strong>output tokens</strong>: reasoning + tool calls + response text. The system prompt, message history, list of available tools, previous reasoning, etc. – all of this is part of that context window.</p><p>Output tokens are usually 5 times more expensive than input tokens. For example, Opus costs $4 per million input tokens and $20 per million output tokens. For Haiku, it's $0.10 and $0.50 respectively.</p><p>Therefore, if a cheaper model uses an absurd amount of output tokens, it can end up being significantly more expensive than the higher-tier model. This was the case with Gemini earlier this year when their Flash lineup got bogged down in endless reasoning, and it's still happening with Grok 4.7.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/8c/a4/1d/8ca41d3948c2d1893181c8a699fcf035.png"/></figure><h3>2. Cache Read / Cache Write</h3><p>If you were to run the entire context window, say 100k input tokens, through the LLM every single time, you'd run out of money very quickly. That's why providers came up with token caching: they cache your current conversation at a premium price (<strong>cache write</strong>) so that the next time you add a new chunk of context, you pay pennies for the already cached tokens (<strong>cache read</strong>) [2].</p><p>Let's break it down with Opus as an example:</p><ul><li><p><strong>Cache write (5-minute TTL):</strong> $5 per million tokens (1.25x the base input price)</p></li><li><p><strong>Cache write (1-hour TTL):</strong> $8 per million tokens (2x the base input price)</p></li><li><p><strong>Cache read:</strong> $0.20 per million tokens (only 0.05x the base input price; Haiku only offers 0.1x, meaning a 90% discount instead of 95%)</p></li></ul><h4>Example with numbers</h4><p>Suppose I'm having a conversation with Opus with a context of 100k tokens. Let's calculate how much I'll pay for input tokens:</p><ul><li><p><strong>Request 1:</strong> writing 100k to the 1-hour cache ($0.80)</p></li><li><p><em>Next, the model makes a tool call, adding 1,000 input tokens (reasoning plus new data).</em></p></li><li><p><strong>Request 2:</strong> reading 100k from cache ($0.02) and writing the new 1k to the 1-hour cache ($0.008)</p></li></ul><p>Thanks to this mechanism, you pay very little for input tokens with major providers because the vast majority of input tokens you send are read from the cache.</p><h4>What else affects the caching bill</h4><ul><li><p><strong>Cache guarantees</strong> – many providers like Google don't guarantee a specific cache TTL at all. Right now, Gemini 4 Neon gives you a “best effort implicit 24h cache,” meaning literally “we'll cache this for any time from 0 seconds to 24 hours, good luck.”</p></li><li><p><strong>Cache write and read prices</strong> – many providers charge more for cache writes and offer smaller discounts for reads (e.g., OpenAI charges 2.5x for a 12-hour cache write, xAI's Grok 4.7 offers only a 75% discount on reads, and Fireworks and Groq offer 50% by default).</p></li><li><p><strong>Cache hit ratio</strong> – the proportion of your input tokens that actually hit the cache. This metric heavily depends on the harness, inference provider, and even the specific model: for instance, my average cache hit ratio is 98.6% on GPT-6.3 Astra but only 95.8% on Gemini 4 Neon. Even a couple of percentage points difference can lead to a huge difference in the bill. Prompt caching works by prefix (i.e., the common initial part of the prompt that matches between requests is cached), so if the system prompt contains even a tiny dynamic piece (like the current date and time), your cache hit ratio will plummet.</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/2f/32/69/2f3269ff8fc6abbdb2afdbda2bfa07d9.png"/></figure><h3>3. Long-Context Pricing</h3><p>There's a common trap in token pricing: Haiku costs $0.10 per million input tokens UP TO a threshold of 100k total input tokens. As soon as a request exceeds 100k (and cache reads and writes are also counted), the price for the ENTIRE prompt jumps to $0.50 – a 5x difference! And what's worse: output tokens become exactly as expensive, a 5x increase. The same applies to many other models, so I advise extreme caution: the threshold will vary, but if the price jumps this much, it's almost never worth it.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/c8/d1/ec/c8d1ecde56384d218cd8e0a7c8c31eb5.png"/></figure><h3>The Solution</h3><p>Haiku ended up being so expensive, and Opus so cheap, because I use them in completely different ways. When I interact with Opus, it solves multi-step problems and constantly sends Anthropic's servers the same chat history for each tool call, reasoning step, etc. Haiku, on the other hand, I almost always run in short bursts to analyze or classify a piece of data, so a single Haiku run involves very few steps (median 6-11). For example, I run a swarm of Haiku when I need to process all my chats from the last 3 months looking for specific model behaviors to improve my tooling and better understand my LLMs.</p><p>Here's how each factor stacks up on top of the 40x price difference:</p><ol><li><p>When hitting the cache, Haiku only gets a 0.1x (90% discount) instead of Opus's 0.05x (95% discount), which immediately halves its price advantage on cached reads.</p></li><li><p>The main cost driver for Haiku turned out to be output tokens (~38% of the bill): Haiku's proportion of output tokens among all tokens was 7.6 times higher than Opus's (2.66% vs. 0.35%).</p></li><li><p>Since these agents ran in short sessions (median 6-11 steps) for classification and data analysis, Haiku's cache hit ratio was 89.6% compared to Opus's 98.75% (more than 8 times higher miss rate). Plus, they used the default 1-hour cache write, which is insanely expensive (2x the base input) and absolutely unnecessary for short data analysis, so the full price of the hourly write had to be paid much more often.</p></li><li><p>That task involved hundreds of Haiku agents with a context of 150k-200k, which immediately triggered the 5x multiplier on top of everything else – $0.50 per million input, $2.50 per million output, and $1.00 per million for the 1-hour cache write (all 4x cheaper than Opus's base input). Requests over 100k accounted for 94% of the total Haiku bill.</p></li><li><p>Opus, on the other hand, had a cache hit ratio of 98.75% because these were mostly long, multi-step chats, and Opus doesn't have long-context surcharges – the price doesn't increase 5x after 100k input tokens.</p></li></ol><p>The sum of all these factors resulted in the absurd situation where Haiku ended up being 2x cheaper than Opus, not 40x.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/97/23/31/97233110103b84de3c27f5f6cbc0a4ef.png"/></figure><h3>Tips for the Future</h3><ul><li><p>If you just need a one-shot answer from the API, don't use caching.</p></li><li><p>If you have an agent that needs to perform very few quick steps, use a 5-minute cache.</p></li><li><p>It's almost always more sensible to run more agents and perform more steps than to hit the model's long-context pricing tier.</p></li><li><p>If you're not using a subscription, look into the Batch API – you can get an additional 50% discount there.</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/09/76/06/097606e48fe6358f86dcf9cb3fb30d6c.png"/></figure><hr/><p><strong>Notes</strong></p><p>[1] Some APIs (like OpenAI's Responses API) optimize network transfer: only the last message goes over the wire, but their servers store your history and still charge you for the entire context. Others, like Anthropic, simply require you to resend the entire chat history each time.</p><p>[2] This is a significant simplification. In reality, it's about KV caching – providers don't cache the raw text itself, but rather the intermediate states of the model's attention mechanism for matching prompt prefixes.</p><p><em>Original article in English (with interactive graph versions): </em><a href="https://zmievsa.org/posts/token-costs-and-caching-explained/"><em>zmievsa.org/posts/token-costs-and-caching-explained/</em></a><em>.</em></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

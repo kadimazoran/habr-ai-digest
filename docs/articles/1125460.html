@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why a neural network gets stuck for thousands of steps during training</title>
+  <meta name="description" content="When training almost any neural network, everyone has observed a pattern where rapid accuracy growth is replaced by a long plateau, followed by a jump to the desired result only at the end. From a human perspective, it looks like the model thought for a long time, and then it had an epiphany. Is thi">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why a neural network gets stuck for thousands of steps during training</h1>
+    <p>When training almost any neural network, everyone has observed a pattern where rapid accuracy growth is replaced by a long plateau, followed by a jump to the desired result only at the end. From a human perspective, it looks like the model thought for a long time, and then it had an epiphany. Is this true? This article analyzes what a neural network actually does on a plateau and whether it can be accelerated. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125460/?utm_campaign=1125460&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 12:44:36 GMT
+    </p>
+  </header>
+  <main>
+<div><p>When training almost any neural network, everyone has observed a pattern where rapid accuracy growth is replaced by a long plateau, followed by a jump to the desired result only at the end. From a human perspective, it looks like the model thought for a long time, and then it had an epiphany. Is this true?</p><p>This article analyzes what a neural network actually does on a plateau and whether it can be accelerated.</p><h3>Experiment</h3><p>Serious researchers work with large, serious neural networks. This is understandable, but firstly, I don't have that, and secondly, researching basic primitives on such networks is impossible due to their complexity. So, if we want to examine clean lines, the best option is micro-networks.</p><p>Let's take a small network and a simple world. The task is as follows: there are short sequences of numbers and a few rules. "The sequence is growing." "The sequence is decreasing." "The sequence has a peak." "The sequence has a trough." The network is not given the rules; it is shown several sequences with "yes" and "no" answers, and based on these answers, the micro-network must understand the rule and answer for a new sequence. This is one game. Then the next one begins, with its own rule, and so on for thousands of times. The network remains the same: whatever it learned in one game, it carries over to the next.</p><p>The micro-network quickly learns growth and decrease. The problem arises with peaks and troughs. It sees that there is a break in the sequence, but it cannot distinguish in which direction it is pointing, and whether it is a peak or a trough, based on the answers. The accuracy for these two rules stops at 0.75 and stays there until about step 3300.</p><h3>Looking Inside</h3><p>At first glance, the micro-network simply hasn't learned to distinguish a peak from a trough yet. Let's check: we take the stuck network, don't change anything in it, and see if these sequences differ in its internal features. They differ almost perfectly: 0.98, where 1 is flawless, and 0.5 is random guessing; an untrained network has 0.65. So, the network distinguishes the sequences. It doesn't distinguish the games: it doesn't understand which of the two breaks it is being asked about. The distinction has been learned, but it is not used in the answer. What is it waiting for then?</p><p>Let's take a sequence with a peak and no trough, and two different games. In the first, "peak" is the target, and the correct answer is "yes." In the second, "trough" is the target, and for the same sequence, the correct answer is "no." From the examples, the network understands that it's about a break, but it doesn't distinguish which specific one. Therefore, in both games, the answer is the same, and in one of them, there is a mandatory error. After the first game, the network is corrected in one direction, and after the second, in the opposite direction. Since the weights are the same, the corrections (gradient from one example) cancel each other out.</p><p>If we measure these corrections, they are 2–2.7 times stronger on the ambiguous sequences than on the others. The world loudly reports an error, but in both directions simultaneously; the corrections add up, and the sum is almost zero. This means the network is being pulled in both directions at once, and from the outside, it seems like nothing is happening to the weights.</p><p>Why does the micro-network eventually leave the plateau? The descriptions of the two games within the network are almost identical, but with a tiny difference. While it's small, the answer doesn't notice it. But if it accidentally starts to notice, the corrections cancel out slightly less, the difference grows, the answer uses it more, and then everything rolls on its own, like a snowball. The jump lasts a few hundred steps, and the rest of the time the network waits. Some networks do this earlier, some later.</p><h3>What Didn't Help, and What Did</h3><p>Let's try to solve this problem with standard methods.</p><p>More examples. In another, more complex world, the network itself chose what to ask about, and received 4.5 times more ambiguous examples than usual. But by step 10,000, it had 0.80 compared to 0.77; the micro-network did not leave the plateau. The pull became stronger, but still in opposite directions.</p><p>Different architecture. From the very beginning, I gave the network a ready-made way to link the game description to the sequence. It left the plateau at step 3400, while the regular one did at 3262, meaning it didn't help. Although, by the way, I expected the opposite.</p><p>It's logical to assume that if the corrections add up to zero, they need to be summed differently.</p><p>To do this, we first determine the type of sequence. We take two ambiguous sequences from the same game: if the network is corrected in the same direction for them, they are of the same type; if in different directions, they are of different types. A small auxiliary network learns on such pairs. It doesn't need separate labeling: the network calculates the signs of the corrections at each step anyway. Usually, they are simply summed, but here we first compare them.</p><div><div><table><tbody><tr><td><p></p></td><td><p><strong>Sequence with a peak</strong></p></td><td><p><strong>Sequence with a trough</strong></p></td><td><p><strong>Sum</strong></p></td></tr><tr><td><p>Game "peak", as is</p></td><td><p>+</p></td><td><p>−</p></td><td><p>0</p></td></tr><tr><td><p>Game "trough", as is</p></td><td><p>−</p></td><td><p>+</p></td><td><p>0</p></td></tr><tr><td><p>Game "peak", second column inverted</p></td><td><p>+</p></td><td><p><strong>+</strong></p></td><td><p><strong>++</strong></p></td></tr><tr><td><p>Game "trough", second column inverted</p></td><td><p>−</p></td><td><p><strong>−</strong></p></td><td><p><strong>−−</strong></p></td></tr></tbody></table></div></div><p>Now that the types of sequences are known, a simple thing can be done: invert the sign of the correction for sequences of the second type. Let's see what happens. In the "peak" game, the sequence with a peak pulled towards plus, the sequence with a trough towards minus, resulting in zero. We inverted the second one, and both pull towards plus. In the "trough" game, it's the opposite, and both pull towards minus.</p><p>The corrections no longer cancel out, and the games have diverged: one towards plus, the other towards minus. Now, we need to record this in the network. Inside it, each game has its own description, a set of numbers. We take the direction within it that the network uses very little. Finding it is simple. The game description consists of eight numbers. A hundred steps before the start, we look at how they change from game to game and take the direction along which they change the least (the last principal component, less than 0.02% of the total variance). It's empty there, and the new entry won't overwrite anything. And we gradually shift the "peak" games in one direction and the "trough" games in the other along this direction. Then the network itself notices that they are now different and starts using this. In fact, we have separated the features, and now they don't cancel each other out.</p><div><div><table><tbody><tr><td><p><strong>Network</strong></p></td><td><p><strong>Average step to exit plateau</strong></p></td></tr><tr><td><p>Regular</p></td><td><p>3262</p></td></tr><tr><td><p>With built-in differentiation capability</p></td><td><p>3400</p></td></tr><tr><td><p>Corrections randomly separated</p></td><td><p>2775</p></td></tr><tr><td><p><strong>Corrections separated by pairs</strong></p></td><td><p><strong>1750</strong></p></td></tr></tbody></table></div></div><p>All 8 networks in the experiment left the plateau much earlier. There was no additional data or hints (although the fact that the questions are intentionally from the same game could be considered a hint; in classic training, additional data processing would be required). Only how the network learns changed. I started separating the corrections from step 1000, so the plateau lasted 750 steps instead of over two thousand. Random separation also helped a little, but only 6 out of 8 networks: apparently, random division sometimes partially guesses the sequence type.</p><p>However, by step 6000, all networks converged. The network learns faster, but not better.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/ac/ad/c6/acadc641ccad594d68d5ee433a84f978.png"/></figure><p>Let's try a more difficult world. A new dispute comes to an already trained network, but for some questions, the world answers randomly, like a coin toss. The previous method started working worse. The coin toss also pulls in both directions, and some effort was spent on noise. 6 out of 8 networks left the plateau, but on average only by step 9200. Without the method, only 2 left.</p><p>What was added. Previously, the auxiliary network had to assign each sequence to one of the sides. It was allowed a third answer: "none." For a real dispute, the corrections are consistent; for a coin toss, they are not, and it fell silent on the coin tosses itself, in all 16 (two times eight) tested networks. The same 6 out of 8 left, but by step 7800. Part of the gain might be because separation also started earlier. The sides of a real dispute are still found in noise with a delay; this is the next task for experiments.</p><h3>Conclusion.</h3><p>Hidden work on the plateau has been studied before. Gopalan and Hu showed that the transformer's attention is restructured even before the jump. Pak et al. found abilities in models that already exist internally but cannot be elicited by ordinary queries. The dispute of corrections has also been written about. The most famous method, PCGrad, removes the part of the corrections that contradicts the neighboring task. Unlike it, I didn't cut out the disputed part but redirected it, preserving what the network needs to learn.</p><p>Yes, the networks are small, the world is artificial, and yes, this is not an LLM. But it's worth understanding that often the network already contains the correct distinction, but for the network itself, it doesn't exist yet.</p><p>And when a model persistently makes mistakes, perhaps there is not enough data or the neural network is too small. Or perhaps the model already distinguishes everything, but it is being pulled equally strongly in two directions. In that case, there's no need to add datasets and layers to the network, just separate the disputing parties.</p><p>Code, results of all networks, and graph: <a href="http://github.com/Kamilgr1/plateau-tug-of-war">github.com/Kamilgr1/plateau-tug-of-war</a></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

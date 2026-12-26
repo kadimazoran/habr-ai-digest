@@ -7255,6 +7255,14 @@
     "summary": "Three models wrote 380 functions that are easily broken by race conditions: limited promo codes, duplicate payment webhooks, view counters, and account withdrawals. I ran each function in eight threads on PostgreSQL 19. Races were found in two. Then I took 25 correct withdrawal functions and ran them alongside an old deposit function from the same file. Confirmed withdrawals were erased in all 25 cases. Read more",
     "title": "AI Wrote 380 Functions for PostgreSQL. Races Found in Two, and Withdrawals Still Disappeared"
   },
+  "https://habr.com/ru/articles/1123842/?utm_campaign=1123842&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 14:00:00 GMT",
+    "slug": "1123842",
+    "source_url": "https://habr.com/ru/articles/1123842/?utm_campaign=1123842&utm_source=habrahabr&utm_medium=rss",
+    "summary": "You don't have to read this article if you can immediately explain what's wrong with this picture and why it's actually logical. Most developers who use LLMs every day can't answer this, and in the era of LLMs, this is a critical knowledge gap. Look a little closer... A little more... And now let's figure it out! Read more",
+    "title": "[Translation] Why Haiku cost me only 2x less than Opus instead of 40x: LLM token pricing and caching"
+  },
   "https://habr.com/ru/articles/1124266/?utm_campaign=1124266&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Wed, 23 Dec 2026 14:18:10 GMT",
@@ -7311,6 +7319,14 @@
     "summary": "StepJEPA changes how an AI language model drafts its work. When a model writes out a solution, it spends time on every word and punctuation mark. StepJEPA teaches it to perform intermediate calculations without words. The question and answer remain in plain text, while the entire step between them can be represented by two sets of numbers. On the ProntoQA logic test, the authors of StepJEPA achieved 98.6% correct answers. In the same paper, another version of the model stumbled on a glasses purchase problem. One glass costs ₽500. Every second glass is sold at 60% of the regular price. How much would sixteen glasses cost? For convenience, we used a round price per glass and recalculated all sums from the study in the same proportion. One purchase, three different outcomes. Which one would a customer see? Read more",
     "title": "StepJEPA, 98.6%, and the Mystery of Sixteen Glasses"
   },
+  "https://habr.com/ru/articles/1124482/?utm_campaign=1124482&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 14:25:02 GMT",
+    "slug": "1124482",
+    "source_url": "https://habr.com/ru/articles/1124482/?utm_campaign=1124482&utm_source=habrahabr&utm_medium=rss",
+    "summary": "In one of my projects, user settings were periodically reset. The file remained valid, write operations completed successfully, and the write itself was performed by atomically replacing the file. The problem turned out to be related to the interaction of two independent processes: the main application window and a component running in the system tray. Each stored its own copy of the settings and could overwrite the changes made by the other process. This case is interesting because data loss doesn't require file corruption or simultaneous write operations. It's enough for one of the participants to use an outdated snapshot of the shared state. This problem is well-known in databases as a Lost Update. I decided to investigate how it manifests when working with ordinary settings files and what mechanisms truly prevent it. Read more",
+    "title": "How Two Correctly Working Processes Destroyed User Settings"
+  },
   "https://habr.com/ru/articles/1124786/?utm_campaign=1124786&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Thu, 24 Dec 2026 13:42:54 GMT",
@@ -7358,6 +7374,14 @@
     "source_url": "https://habr.com/ru/articles/1124818/?utm_campaign=1124818&utm_source=habrahabr&utm_medium=rss",
     "summary": "When developers first try to automate video editing with AI, the architecture is almost always the same simple one: \"Transcribe audio via Whisper, feed the text to an LLM, ask it to generate an ffmpeg command, and execute it via subprocess.\" This works on a synthetic demo of two clean MP4 files. But on the very first real video — a phone recording, a podcast with pauses, a screencast with variable FPS, or a vertical Reels — this pipeline falls apart. Below is an analysis of the specific pitfalls we encountered while developing Pipe2.ai, and the architecture that allows for predictable video assembly from chat and honest cost calculation before rendering begins. Read more",
     "title": "Why \"LLM + FFmpeg\" Breaks on Real Videos — and How We Built a Pay-Per-Use AI Editing Agent"
+  },
+  "https://habr.com/ru/articles/1124914/?utm_campaign=1124914&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 15:00:05 GMT",
+    "slug": "1124914",
+    "source_url": "https://habr.com/ru/articles/1124914/?utm_campaign=1124914&utm_source=habrahabr&utm_medium=rss",
+    "summary": "«Having killed the sounds, I dissected music like a corpse. I believed harmony with algebra,» says Pushkin's Salieri, and it sounds like a confession of a crime. Text has been treated this way for a long time and without remorse: syllables, sentence length, rare words, stresses are counted – and numbers are obtained, which reveal how complex the writing is, whose style it is, and what meter the verses are written in. Today, it's easier to ask a neural network the same questions, and it will readily answer, only it will answer differently the second time. A formula, in this sense, is more boring and reliable: on the same text, it always gives one number, and it shows what it consists of, be it long sentences, rare words, or three genitive cases in a row. Moreover, the formula doesn't care if there are ten texts or ten million; it processes a couple of million characters per second on a regular processor, without model requests and without token charges. Over the decades, many such formulas have accumulated for the Russian language, from the Flesch index with recalculated coefficients to the Burroughs delta, which identifies the author. Seven years ago, I started collecting them into a single Python library, and today ruTS has almost everything invented for text analysis. Below, I will show with pictures what it can do and how it is structured. We will even get to Pushkin, whose iambic, I'll say right away, passes the test of algebra. «So, she was called Tatiana.» Getting acquainted with the library is easiest with a single text, and since the title is taken from «Onegin,» let it be the entire novel. ruTS is installed with one command: `pip install ruts`, and you don't have to search for the text itself, because the library has ready-made datasets, including a collection of Russian classics. >>> from ruts import BasicStats, ReadabilityStats >>> from ruts.datasets import RussianLiterature >>> corpus = RussianLiterature() >>> corpus.download() >>> onegin = next(corpus.get_texts(author=\"Пушкин\", title=\"Евгений Онегин\")) >>> bs = BasicStats(onegin) >>> bs.n_sents, bs.n_words, bs.n_unique_words (1998, 24340, 8988) Almost two thousand sentences, twenty-four thousand words, and nearly nine thousand different word forms among them. You can't count this by hand anymore, so it's time to ask the formulas how complex this text is. >>> rs = ReadabilityStats(onegin) >>> rs.print_stats() Metric | Value --------------------------------------------------- Flesch-Kincaid Test | 0.88 Flesch Reading Ease | 74.60 Coleman-Liau Index | 3.64 SMOG Index | 3.97 Automated Readability Index | 2.93 LIX Readability Index | 38.80 RIX Readability Index | 3.24 Solovyov, Ivanova, Solnyshkina Formula | 1.28 Matskovsky Formula | 8.53 Tuldava Formula | 2.10 Dale-Chall Index | 4.21 Gunning Fog Index | 5.52 Consensus Grade | 4.00 Counting Pushkin",
+    "title": "Believing Harmony with Algebra: ruTS, or Why Count Syllables in the Age of Neural Networks"
   },
   "https://habr.com/ru/articles/1125176/?utm_campaign=1125176&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -7438,6 +7462,62 @@
     "source_url": "https://habr.com/ru/articles/1125280/?utm_campaign=1125280&utm_source=habrahabr&utm_medium=rss",
     "summary": "I asked a neural network to remove the white background from a photo of a bed. When I plugged its output into a formula, I got a mathematically impossible result. To figure out the catch, I had to recall high school algebra and discrete geometry. Read on",
     "title": "How I Saved Furniture from a Neural Network Using School Math"
+  },
+  "https://habr.com/ru/articles/1125434/?utm_campaign=1125434&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 10:26:23 GMT",
+    "slug": "1125434",
+    "source_url": "https://habr.com/ru/articles/1125434/?utm_campaign=1125434&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Today I wanted to talk about how my bots are set up. It turned out to be a three-line post: one bot manages X, the second handles VPN, the third writes responses on Profi.ru. I looked at it myself and realized that such a post is not very useful. No one can replicate the setup from it. Therefore, I have collected what is actually inside the bots: their instructions and skills with rules that have accumulated over time. All this is in an open repository: https://github.com/OAIWEB/one-job-one-bot-kit I have removed server addresses, keys, client names, and work logs from it. The scheme itself remains. Read more",
+    "title": "One job, one bot: publishing instructions and skills of my bots"
+  },
+  "https://habr.com/ru/articles/1125444/?utm_campaign=1125444&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 11:03:21 GMT",
+    "slug": "1125444",
+    "source_url": "https://habr.com/ru/articles/1125444/?utm_campaign=1125444&utm_source=habrahabr&utm_medium=rss",
+    "summary": "When a large language model generating an application from your prompt outputs source code, it looks to the uninitiated as if the neural network wrote the code itself, like a real programmer. I'll try to show a situation using one prompt that breaks this perception by forcing the neural network to tell us the references for the generated code. And if we also compare the answers of competing models, you might get a slight suspicion that the generated source code seems to be pieced together from borrowed code fragments found here and there on the internet. Read more",
+    "title": "Vibe-coding as unintentional copy-paste"
+  },
+  "https://habr.com/ru/articles/1125458/?utm_campaign=1125458&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 12:43:03 GMT",
+    "slug": "1125458",
+    "source_url": "https://habr.com/ru/articles/1125458/?utm_campaign=1125458&utm_source=habrahabr&utm_medium=rss",
+    "summary": "In the first part, I built a GGUF for pplx-embed-v2-context, an embedder from Perplexity, and praised it for encoding text chunks while seeing neighbors. Then I started testing my RAG piece by piece, mainly using agents on Claude Opus 5.5. With neighbors, the search turned out to be worse. And not just with them. But now, on a test set of 490 questions on construction regulations, the correct chunk appears in the top six 90% of the time. Without BM25 and without a re-ranker. In the article: Qdrant settings, a test that catches a silently corrupted index, Opus vs. a 35B local model, and a list of what had to be turned off. See the beginning of the story: how I built GGUF. Read more",
+    "title": "90% in the Top 6: Claude Opus Tested My RAG, and I Had to Turn Off Half of It"
+  },
+  "https://habr.com/ru/articles/1125460/?utm_campaign=1125460&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 12:44:36 GMT",
+    "slug": "1125460",
+    "source_url": "https://habr.com/ru/articles/1125460/?utm_campaign=1125460&utm_source=habrahabr&utm_medium=rss",
+    "summary": "When training almost any neural network, everyone has observed a pattern where rapid accuracy growth is replaced by a long plateau, followed by a jump to the desired result only at the end. From a human perspective, it looks like the model thought for a long time, and then it had an epiphany. Is this true? This article analyzes what a neural network actually does on a plateau and whether it can be accelerated. Read more",
+    "title": "Why a neural network gets stuck for thousands of steps during training"
+  },
+  "https://habr.com/ru/articles/1125468/?utm_campaign=1125468&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 13:08:30 GMT",
+    "slug": "1125468",
+    "source_url": "https://habr.com/ru/articles/1125468/?utm_campaign=1125468&utm_source=habrahabr&utm_medium=rss",
+    "summary": "One memorable metaphor comes to mind: \"Imagine a pack of super-predators suddenly dropped into the African savanna.\" It referred to modern AI, which has uncontrollably burst into our society. Let's really imagine this, not metaphorically, but literally. There was a savanna, harmoniously balanced by natural evolution, where everyone is a mortal enemy to each other and the law of the strong prevails, and the struggle for survival is the main goal. And then suddenly (by evolutionary standards), some monkeys turn into people with developed brains. These people become those very \"super-predators\" for the savanna. Their still weak minds give them a cardinal advantage, especially when, after some time, they acquire guns, traps, and fast cars. Now for a new evolutionary turn. \"It's never happened before, and here it is again\" – this is spot on. Read more",
+    "title": "Why the \n\"pack of super-predators\"\nis a bad metaphor for AI"
+  },
+  "https://habr.com/ru/articles/1125472/?utm_campaign=1125472&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 13:20:49 GMT",
+    "slug": "1125472",
+    "source_url": "https://habr.com/ru/articles/1125472/?utm_campaign=1125472&utm_source=habrahabr&utm_medium=rss",
+    "summary": "We asked GPT-6.2 Sol to create minutes for the same meeting twice. The first time, it captured 40 out of 48 points correctly. The second time, also 40. I would praise its consistency, but when we compared the two lists, we found only 37 common points. And this is just comparing Sol with itself. In total, we collected 60 minutes from 15 language models (USA, China, Russia). We looked at which agreements they missed. We also checked if speaker diarization (separating speakers by name) is useful and how models perform when they see names before utterances. See the results",
+    "title": "Battle of the Protocolists: 15 Language Models at One Meeting"
+  },
+  "https://habr.com/ru/articles/1125484/?utm_campaign=1125484&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 14:22:04 GMT",
+    "slug": "1125484",
+    "source_url": "https://habr.com/ru/articles/1125484/?utm_campaign=1125484&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Modern deep neural networks (and transformers in particular) solve many complex problems. However, if you look at their internal structure from the perspective of circuit engineering and physics, you can notice several architectural problems: Read more",
+    "title": "K-Nets: Neural Networks Based on Kirchhoff's Laws Without Softmax, LayerNorm, and Backprop"
   },
   "https://habr.com/ru/companies/1c/articles/1071340/?utm_campaign=1071340&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -7574,6 +7654,14 @@
     "source_url": "https://habr.com/ru/companies/alfa/articles/1124140/?utm_campaign=1124140&utm_source=habrahabr&utm_medium=rss",
     "summary": "Hi, my name is Danila Poluektov, and I'm a Data Scientist at Alfa-Bank. If you've ever developed ML models, you're probably familiar with the situation where the model is ready, but there are still several days of documentation writing ahead. We decided to figure out how much of this work could be delegated to AI and developed our own agent — AutoDoc. In this article, I'll explain how we taught it to understand code, explore experiments in MLflow, gather information from Jira and Confluence, and prepare a draft of the documentation in half an hour, as well as the difficulties we encountered along the way. Read more",
     "title": "AutoDoc — How We Built an AI Agent for ML Model Documentation at Alfa-Bank"
+  },
+  "https://habr.com/ru/companies/amiga_ru/articles/1125494/?utm_campaign=1125494&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 15:22:31 GMT",
+    "slug": "1125494",
+    "source_url": "https://habr.com/ru/companies/amiga_ru/articles/1125494/?utm_campaign=1125494&utm_source=habrahabr&utm_medium=rss",
+    "summary": "We discussed the task with the client precisely, but there's nothing in the correspondence. Ah, yes, it was during a call... Now we need to find which one and recall how it ended. This is how \"Stenograf\" began: first, a script for searching records, then a service with short summaries and links to project correspondence. We explain why we built our own, even though there are already plenty of transcription services. Read more",
+    "title": "Why We Wrote Our Own \"Stenograf\" When There Are Already Plenty of Transcription Services"
   },
   "https://habr.com/ru/companies/aspro/articles/1088582/?utm_campaign=1088582&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -8022,6 +8110,22 @@
     "source_url": "https://habr.com/ru/companies/bothub/articles/1124804/?utm_campaign=1124804&utm_source=habrahabr&utm_medium=rss",
     "summary": "While developers save tokens, the Russian language presents them with homonyms, polysemy, and tricky pronouns. In a small experiment at the intersection of linguistics and function calling, I explore why 'Monday' might be linked to delivery costs and how much people's habit of speaking in their own words can cost an AI agent. Read on",
     "title": "What an AI agent loses when it's left with five functions out of thirty"
+  },
+  "https://habr.com/ru/companies/bothub/articles/1125400/?utm_campaign=1125400&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 15:10:07 GMT",
+    "slug": "1125400",
+    "source_url": "https://habr.com/ru/companies/bothub/articles/1125400/?utm_campaign=1125400&utm_source=habrahabr&utm_medium=rss",
+    "summary": "When a provider writes about an \"OpenAI-compatible API\" in their documentation, developers often expect switching from /chat/completions to the new /responses to be as simple as changing the URL and a couple of field names. In practice, integrations rarely fail on a basic \"hello world\" – they break on contract details: an ignored parameter, an empty output_text, a new SSE event type in the stream, or a fluctuating timeout when calling tools. To test how Chat Completions and Responses APIs behave in a real multi-provider environment, I ran 93 test requests using a single script through the BotHub API on 9 model IDs from four families: OpenAI, Anthropic, DeepSeek, and Google (8 working models and 1 disabled alias). In this analysis, I compared protocol discrepancies against primary specifications, compiled an actual compatibility matrix, identified three types of failures, and correlated measurements with relevant studies from 2025–2026. Read more",
+    "title": "Chat Completions and Responses API: Why Integration Can Break"
+  },
+  "https://habr.com/ru/companies/bothub/articles/1125450/?utm_campaign=1125450&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 11:53:24 GMT",
+    "slug": "1125450",
+    "source_url": "https://habr.com/ru/companies/bothub/articles/1125450/?utm_campaign=1125450&utm_source=habrahabr&utm_medium=rss",
+    "summary": "A company integrated AI into its internal processes. The pilot was successful, leading to increased load, and now a swarm of agents makes dozens of requests instead of one from a \"meatbag.\" Along with the benefits, two problems arise: a growing API bill and dependence on a supplier who can unilaterally change pricing policies and access rules. Businesses are seeking a balance between costs and efficiency, and open-weight models help achieve this. The increasing demand for Chinese models is also noted in the statistics of LLM provider BotHub. Read more",
+    "title": "Chinese Open-Weight LLMs: Why Businesses Care About More Than Just Token Price"
   },
   "https://habr.com/ru/companies/cinimex/articles/1088534/?utm_campaign=1088534&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -9174,6 +9278,14 @@
     "source_url": "https://habr.com/ru/companies/otus/articles/1117494/?utm_campaign=1117494&utm_source=habrahabr&utm_medium=rss",
     "summary": "Demand for software remains high, but finding a job as a developer is becoming increasingly difficult. Companies that were recently eager to hire juniors are now freezing hiring and desperately seeking software architects. Let's figure out what's behind this paradox and how justified the talk about a crisis in the IT labor market is. What's with the market?",
     "title": "[Translation] Hundreds of applications and not a single offer. What's happening with the IT market?"
+  },
+  "https://habr.com/ru/companies/otus/articles/1118060/?utm_campaign=1118060&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Sat, 26 Dec 2026 13:05:57 GMT",
+    "slug": "1118060",
+    "source_url": "https://habr.com/ru/companies/otus/articles/1118060/?utm_campaign=1118060&utm_source=habrahabr&utm_medium=rss",
+    "summary": "A local LLM can be excellent at writing code and fail at basic configuration setup. To understand which models can be trusted with real development tasks, the author tested 17 LLMs with their own AI agent, performing over 500 runs. The experiment's results show when it's worth sacrificing speed for quality and why only two models were sufficient for daily work. Choose your LLM",
+    "title": "[Translation] I Tested 17 Local AI Agent Models for Code Development. I Kept Only Two"
   },
   "https://habr.com/ru/companies/oxygendc/articles/1119070/?utm_campaign=1119070&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",

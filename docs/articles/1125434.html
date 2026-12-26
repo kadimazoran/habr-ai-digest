@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One job, one bot: publishing instructions and skills of my bots</title>
+  <meta name="description" content="Today I wanted to talk about how my bots are set up. It turned out to be a three-line post: one bot manages X, the second handles VPN, the third writes responses on Profi.ru. I looked at it myself and realized that such a post is not very useful. No one can replicate the setup from it. Therefore, I ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>One job, one bot: publishing instructions and skills of my bots</h1>
+    <p>Today I wanted to talk about how my bots are set up. It turned out to be a three-line post: one bot manages X, the second handles VPN, the third writes responses on Profi.ru. I looked at it myself and realized that such a post is not very useful. No one can replicate the setup from it. Therefore, I have collected what is actually inside the bots: their instructions and skills with rules that have accumulated over time. All this is in an open repository: https://github.com/OAIWEB/one-job-one-bot-kit I have removed server addresses, keys, client names, and work logs from it. The scheme itself remains. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125434/?utm_campaign=1125434&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 10:26:23 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Today I wanted to talk about how my bots are set up. It turned out to be a three-line post: one bot manages X, the second handles VPN, the third writes responses on Profi.ru. I looked at it myself and realized that such a post is not very useful. No one can replicate the setup from it.</p><p>Therefore, I have collected what is actually inside the bots: their instructions and skills with rules that have accumulated over time. All this is in an open repository: <a href="https://github.com/OAIWEB/one-job-one-bot-kit">https://github.com/OAIWEB/one-job-one-bot-kit</a></p><p>I have removed server addresses, keys, client names, and work logs from it. The scheme itself remains.</p><h3>Why each bot has one job</h3><p>If all tasks are handled by one bot, the rules for different jobs end up in the same history and start interfering with each other. A Profi.ru order, an employee key, and an X post require different tones and different restrictions.</p><p>A cost estimator needs to write to the client using formal address and start with "Good day." On X, I write informally and concisely. The VPN bot should not write keys in the chat at all; it needs a path to a file. In one context, a bot might adopt a tone or rule from a neighboring task.</p><p>I have separated tasks into individual bots. Each has its own system prompt defining its role boundaries and its own set of skills in files. If a task is not its responsibility, it returns it to me.</p><p>There are four general rules for all bots:</p><ol><li><p>One area of responsibility.</p></li><li><p>Nothing goes out on its own; first, a draft is sent to me.</p></li><li><p>Secrets are not written in the chat.</p></li><li><p>A new rule is added to the skill file, and the bot reads it before working.</p></li></ol><h3>Cost Estimator for Profi.ru</h3><p>I send the cost estimator an order: a screenshot, text, or a link to the technical specifications. It prepares two drafts.</p><p>The first draft is the response text. It starts with "Good day," is 3–5 sentences long, restates the task in the client's words, and ends with a suggestion to schedule a 15–20 minute call.</p><p>The second draft is the commercial proposal. Files and PDFs are not supported in the Profi.ru chat, so the proposal is assembled as a series of PNG images, like slides. The structure is constant: how the task was understood, the solution, stages and deadlines, price per stage, summary, monthly support, what is needed from the client, next step. Prices are stored separately in <code>prices.json</code> with a draft marker so I can adjust the figure and regenerate the slides with a single command.</p><p>The cost estimator has two skills in the repository.</p><p><code>order-response</code> describes how to parse an order, when it's better to decline it, and how to write a response without being overly formal. Orders outside the scope of work, work "for a review," and requests to violate platform rules are declined.</p><p><code>pricing-and-market</code> describes the pricing. First, we look at market ranges for similar orders to stay competitive. Then, we calculate where the client is losing money: applications that don't convert to payment or employee hours spent on routine tasks. My rule from the website: implementation cannot cost more than what the client is losing. I state the exact amount after a 30–40 minute task analysis. I do not offer discounts. If the budget is lower, I reduce the scope: remove a stage or start with a pilot. The contract is signed before starting, and payment is made in stages.</p><h3>VPN Bot</h3><p>The VPN bot is responsible for servers, keys for my devices and employees, diagnosing "not working" issues, changing IPs, and renewing VPS.</p><p>The main rule there is about secrets. Passwords, private keys, and config strings are not written in the chat. The bot provides the path to the file. The user receives the key within a private instruction file.</p><p>Purchasing, renewing, revoking a key, and restarting services only happen after my approval. Before making changes on the server, a backup of the configuration is created. A backup server is maintained separately from the main one, with its own inventory.</p><p>In the repository, this is the <code>server-and-keys</code> skill: preparing VPS, issuing and revoking keys, checking health, changing IP, and renewing. Instead of real addresses, it uses <code>&lt;SERVER_IP&gt;</code>, <code>&lt;SSH_KEY&gt;</code>, and <code>&lt;CLIENT_ID&gt;</code>.</p><h3>X Producer</h3><p>This bot finds topics, prepares draft posts and replies, and analyzes what worked. I publish them myself.</p><p>It shows one draft card at a time. It doesn't send a new one until I respond to the current one. If a draft is weak, the bot rewrites it and shows the corrected version.</p><p>It has four skills:</p><ul><li><p><code>x-bot-crew-ops</code> assigns daily tasks to roles: research, hooks, response goals, analysis. Before starting work, it records a check that can be performed formally.</p></li><li><p><code>x-growth-hacks</code> collects reach-boosting techniques and separately lists bait techniques that I don't use.</p></li><li><p><code>x-reply-thread-check</code> requires reading the entire thread before replying and deciding if a reply is necessary at all.</p></li><li><p><code>x-thread-craft-scout</code> analyzes strong posts on a topic and extracts their structure.</p></li></ul><p>Nearby are two templates. <code>voice-guide.md</code> describes my voice and a stop list. <code>rules-learned.md</code> is a log of rules: each successful or failed post adds a line, and the bot reads this file before the next task.</p><h3>Instagram Commentator</h3><p>This bot leaves short comments under other people's Reels from my account <a href="https://habr.com/users/osy">@osy</a>.and. The comment must be understandable to someone who has just watched the video.</p><p>The rules are strict. One session per day, up to 10 comments. Between comments, there's a random pause of 2 to 5 minutes. The entire session fits within 40 minutes.</p><p>Before commenting, the bot must analyze the video. For this, there is the <code>understand.sh</code> script: it downloads the Reel, prints the caption and speech transcription with timestamps, and also extracts frames. Without this, a joke often misses the mark because the video is viewed without sound in the browser.</p><p>If Instagram shows any warning, the session ends immediately. If a comment disappears after being sent, that also ends the session.</p><p>The repository contains an anonymized version of the skill and an example script with setup via environment variables.</p><h3>What's inside the repository</h3><p>In the root, there's a README with the scheme of the four bots and instructions on how to connect a bot folder to Claude Code, Cursor, or any agent with a system prompt. Then, there are four folders in <code>bots/</code>, each containing <code>INSTRUCTIONS.md</code> with the role boundaries and a <code>skills/</code> folder.</p><p>The license is MIT. The set can be rewritten for your own tasks by substituting your values for the placeholders.</p><p>I have arrived at a simple scheme: one bot does one job and gives me a draft.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Completions and Responses API: Why Integration Can Break</title>
+  <meta name="description" content="When a provider writes about an &quot;OpenAI-compatible API&quot; in their documentation, developers often expect switching from /chat/completions to the new /responses to be as simple as changing the URL and a couple of field names. In practice, integrations rarely fail on a basic &quot;hello world">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Chat Completions and Responses API: Why Integration Can Break</h1>
+    <p>When a provider writes about an &quot;OpenAI-compatible API&quot; in their documentation, developers often expect switching from /chat/completions to the new /responses to be as simple as changing the URL and a couple of field names. In practice, integrations rarely fail on a basic &quot;hello world&quot; – they break on contract details: an ignored parameter, an empty output_text, a new SSE event type in the stream, or a fluctuating timeout when calling tools. To test how Chat Completions and Responses APIs behave in a real multi-provider environment, I ran 93 test requests using a single script through the BotHub API on 9 model IDs from four families: OpenAI, Anthropic, DeepSeek, and Google (8 working models and 1 disabled alias). In this analysis, I compared protocol discrepancies against primary specifications, compiled an actual compatibility matrix, identified three types of failures, and correlated measurements with relevant studies from 2025–2026. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1125400/?utm_campaign=1125400&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 15:10:07 GMT
+    </p>
+  </header>
+  <main>
+<div><p>When a provider or gateway writes about an "OpenAI-compatible API" in their documentation, developers often expect switching from <code>/chat/completions</code> to the new <code>/responses</code> to be as simple as changing the URL and a couple of field names. In practice, integrations rarely fail on a basic "hello world" – they break on contract details: an ignored parameter, an empty <code>output_text</code>, a new SSE event type in the stream, or a fluctuating timeout when calling tools.</p><p>To test how Chat Completions and Responses APIs behave in a real multi-provider environment, I ran 93 test requests using a single script through the <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub</a> API on 9 model IDs from four families: OpenAI, Anthropic, DeepSeek, and Google (8 working models and 1 disabled alias). In this analysis, I compared protocol discrepancies against primary specifications, compiled an actual compatibility matrix, identified three types of failures, and correlated measurements with relevant studies from 2025–2026.</p><h3>How Protocols Differ by Specification</h3><p>In March 2025, OpenAI released the Responses API to replace the Assistants API, positioning it as the primary format for agent tasks and reasoning models. The old Chat Completions API remains available, with no announced deprecation date. In January 2026, the open standard <a href="https://www.openresponses.org/specification">Open Responses</a> emerged, aiming to unify different providers through flexible blocks (<code>items</code>) and a typed state machine for streaming. </p><p>Summarizing the <a href="https://developers.openai.com/api/docs/guides/migrate-to-responses">official OpenAI migration guide</a>, the <a href="https://learn.microsoft.com/en-us/azure/developer/ai/how-to/azure-openai-to-responses">Microsoft Azure guide</a>, and the <a href="https://www.openresponses.org/specification">Open Responses</a> specification, the key differences are as follows:</p><div><div><table><tbody><tr><td><p><strong>Contract Node</strong></p></td><td><p><strong>Chat Completions (/chat/completions)</strong></p></td><td><p><strong>Responses API (/responses)</strong></p></td></tr><tr><td><p>Input Context</p></td><td><p><code>messages</code> array</p></td><td><p><code>input</code> field (string or items array) + <code>instructions</code></p></td></tr><tr><td><p>Strict JSON / Schema</p></td><td><p>Top-level <code>response_format</code></p></td><td><p><code>text.format</code> (<code>json_object</code> / <code>json_schema</code>)</p></td></tr><tr><td><p>Reasoning Parameter</p></td><td><p><code>reasoning_effort</code></p></td><td><p><code>reasoning: {"effort": "..."}</code></p></td></tr><tr><td><p>Tool Call in Response</p></td><td><p><code>choices[0].message.tool_calls[]</code> (<code>function.name</code>, <code>id</code>)</p></td><td><p><code>type: "function_call"</code> element in <code>output[]</code> (<code>name</code>, <code>id</code> + <code>call_id</code>)</p></td></tr><tr><td><p>Text Extraction</p></td><td><p><code>choices[0].message.content</code></p></td><td><p>Iterate through <code>output[]</code> by <code>type: "message"</code> (or <code>output_text</code>)</p></td></tr><tr><td><p>Completion Signal</p></td><td><p><code>finish_reason</code> (<code>stop</code>, <code>tool_calls</code>, <code>length</code>)</p></td><td><p><code>status</code> (<code>completed</code>, <code>incomplete</code>) + <code>incomplete_details</code></p></td></tr><tr><td><p>Token Count (<code>usage</code>)</p></td><td><p><code>prompt_tokens</code>, <code>completion_tokens</code></p></td><td><p><code>input_tokens</code>, <code>output_tokens</code></p></td></tr><tr><td><p>Streaming (SSE)</p></td><td><p>Stream of <code>choices[].delta</code> chunks + <code>data: [DONE]</code></p></td><td><p>Named events (<code>response.created</code>, <code>response.output_text.delta</code>, <code>response.completed</code>)</p></td></tr></tbody></table></div></div><p>On paper, the migration looks like a neat renaming of fields. Problems arise when a single "OpenAI-compatible" gateway sits behind different upstream providers and models with their own quirks.</p><h3>How I Tested and What Are the Limitations</h3><p>Testing was conducted on December 23, 2026, using a single endpoint without URL substitution: <code>[https://bothub.chat/api/v2/openai/v1](https://bothub.chat/api/v2/openai/v1)</code>. To prevent ready-made libraries from masking failures with their auto-retries and hidden modifications, I built the scripts using Python's standard libraries (<code>urllib.request</code>, <code>json</code>, <code>time</code>) – this way, the actual response status and server data are visible.</p><p><strong>Test Runs:</strong></p><ul><li><p><strong>Run 1</strong> (14 requests, 7 scenarios): <code>gpt-4o-mini</code> and <code>gpt-4o-mini-2024-07-18</code>.</p></li><li><p><strong>Run 2</strong> (27 requests, 9 scenarios): <code>gpt-5-mini</code>, <code>claude-sonnet-4.5</code>, <code>deepseek-chat</code>.</p></li><li><p><strong>Run 3</strong> (52 requests, 13 scenarios): recent lightweight and mid-tier models from four families — <code>gpt-5.4-mini</code>, <code>claude-sonnet-5.6</code>, <code>deepseek-v4.1-flash-1214</code>, <code>gemini-3.8-flash</code> (I added strict JSON schema <code>json_schema</code> and reasoning parameters here).</p></li></ul><p><strong>Execution Method:</strong></p><p>Strictly 1 request per scenario, without loops or retries. Before each run, I performed a <code>GET /models</code> request; all three times, it returned <code>HTTP 200</code> and a list of 416 models. I also made 3 additional requests outside the table to investigate the single timeout from the third run.</p><p>The API key was taken from the <code>BOTHUB_API_KEY</code> environment variable, and tokens and account IDs (<code>id</code>, <code>jti</code>, <code>sub</code>) were redacted before saving logs.</p><p><strong>Important:</strong> This is a snapshot from a single day and a single gateway, without long-term stability tests or checks on all flagship models. A single run per scenario cannot yield percentage-based stability conclusions – it only helps identify real-world pitfalls.</p><p>Below is a fragment of the settings from <code>check_protocols_round3.py</code>, illustrating how the payload with a strict schema and tools differs between the two protocols:</p><pre><code>CITY_SCHEMA = { 
+    "type": "object",
+    "properties": {"city": {"type": "string"}, "country": {"type": "string"}},
+    "required": ["city", "country"],
+    "additionalProperties": False,
+}
+
+# Chat Completions: response_format at the top level
+payload_chat_schema = {
+    "model": model,
+    "messages": [{"role": "user", "content": PROMPT_SCHEMA}],
+    "response_format": {
+        "type": "json_schema",
+        "json_schema": {"name": "city_info", "strict": True, "schema": CITY_SCHEMA},
+    },
+}
+
+# Responses API: format moves to text.format
+payload_responses_schema = {
+    "model": model,
+    "input": PROMPT_SCHEMA,
+    "text": {
+        "format": {
+            "type": "json_schema",
+            "name": "city_info",
+            "strict": True,
+            "schema": CITY_SCHEMA,
+        }
+    },
+}
+
+# Control test for a "silent" failure: Chat Completions parameter in /responses
+payload_wrong_param = {
+    "model": model,
+    "input": PROMPT_JSON,
+    "response_format": {"type": "json_object"},
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>And to make the test repeatable on your own models in a couple of minutes without third-party packages, I'm attaching a minimal working script using Python's standard library:</p><pre><code>import json, os, time, urllib.error, urllib.request
+
+BASE_URL = os.environ.get("BOTHUB_BASE_URL", "https://bothub.chat/api/v2/openai/v1").rstrip("/")
+API_KEY = os.environ["BOTHUB_API_KEY"]
+MODEL = os.environ.get("BOTHUB_MODEL", "gpt-5.4-mini")
+
+TESTS = [
+    ("chat_basic", "/chat/completions", {
+        "model": MODEL,
+        "messages": [{"role": "user", "content": "Answer in one word: What is the capital of France?"}],
+    }),
+    ("responses_basic", "/responses", {
+        "model": MODEL,
+        "input": "Answer in one word: What is the capital of France?",
+    }),
+    ("responses_schema", "/responses", {
+        "model": MODEL,
+        "input": "Return data about the capital of France: city and country.",
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "name": "city_info",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"city": {"type": "string"}, "country": {"type": "string"}},
+                    "required": ["city", "country"],
+                    "additionalProperties": False,
+                },
+            }
+        },
+    }),
+    ("responses_wrong_param", "/responses", {
+        "model": MODEL,
+        "input": 'Return JSON like {"city": "...", "country": "..."} for the capital of France.',
+        "response_format": {"type": "json_object"},
+    }),
+]
+
+for name, path, payload in TESTS:
+    req = urllib.request.Request(
+        BASE_URL + path,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+    )
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            dt = time.perf_counter() - t0
+            print(f"{name}: HTTP {resp.status} ({dt:.2f}s) | keys={list(body.keys())[:6]}")
+    except urllib.error.HTTPError as e:
+        print(f"{name}: HTTP {e.code} | {e.read().decode('utf-8', 'replace')[:200]}")
+    except Exception as e:
+        print(f"{name}: ERROR | {type(e).__name__}: {e}")</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p><strong>What I Chose Not to Test:</strong></p><ul><li><p>I tested 9 IDs (8 working light and mid-tier models plus 1 disabled alias) with 1 run per scenario. Heavy models (<code>*-astra</code>, <code><em>-fable</em></code>, <code><em>-pro</em></code><em>, </em><code>:tee</code>) were excluded to test the mass working layer (<code>mini</code>, <code>flash</code>, <code>sonnet</code>) within a single short run.</p></li><li><p>I did not test <code>parallel_tool_calls</code>, MCP, server-side chains (<code>store</code>, <code>previous_response_id</code>), multimodality (vision/audio), long contexts, or load testing.</p></li><li><p>Conclusions are tied to specific model IDs on the test date – they cannot be generalized to all 416 catalog entries.</p></li></ul><h3>What the BotHub Test Revealed</h3><p>Out of 93 requests, 85 returned <code>HTTP 200</code>, 7 failed with <code>403</code>, and 1 timed out.</p><p><strong> Summary Table for All Three Runs:</strong></p><div><div><table><tbody><tr><td><p><strong>Run</strong></p></td><td><p><strong>Model</strong></p></td><td><p><strong>Family</strong></p></td><td><p><strong>Chat (2xx)</strong></p></td><td><p><strong>Responses (2xx)</strong></p></td><td><p><strong>What Went Wrong</strong></p></td></tr><tr><td><p>1</p></td><td><p><code>gpt-4o-mini</code></p></td><td><p>OpenAI</p></td><td><p>0/4</p></td><td><p>0/3</p></td><td><p>All 7 requests — <code>403 MODEL_DISABLED</code> (not in <code>GET /models</code>)</p></td></tr><tr><td><p>1</p></td><td><p><code>gpt-4o-mini-2024-07-18</code></p></td><td><p>OpenAI</p></td><td><p>4/4</p></td><td><p>3/3</p></td><td><p>Both formats worked; <code>reasoning</code> received in <code>/responses</code></p></td></tr><tr><td><p>2</p></td><td><p><code>gpt-5-mini</code></p></td><td><p>OpenAI</p></td><td><p>4/4</p></td><td><p>5/5</p></td><td><p>Different <code>model</code> echo across protocols; <code>response_format</code> ignored</p></td></tr><tr><td><p>2</p></td><td><p><code>claude-sonnet-4.5</code></p></td><td><p>Anthropic</p></td><td><p>4/4</p></td><td><p>5/5</p></td><td><p>Empty <code>output_text</code> on <code>json_object</code>; markdown wrapper on <code>response_format</code>; text + <code>tool_calls</code> in one response</p></td></tr><tr><td><p>2</p></td><td><p><code>deepseek-chat</code></p></td><td><p>DeepSeek</p></td><td><p>4/4</p></td><td><p>5/5</p></td><td><p>Markdown wrapper on <code>response_format</code>; fluctuating <code>service_tier</code> (<code>default</code>, <code>auto</code>, <code>flex</code>)</p></td></tr><tr><td><p>3</p></td><td><p><code>gpt-5.4-mini</code></p></td><td><p>OpenAI</p></td><td><p>6/6</p></td><td><p>7/7</p></td><td><p><code>response_format</code> ignored in <code>/responses</code>; <code>reasoning_effort</code> not echoed in chat</p></td></tr><tr><td><p>3</p></td><td><p><code>claude-sonnet-5.6</code></p></td><td><p>Anthropic</p></td><td><p>6/6</p></td><td><p>7/7</p></td><td><p>Empty <code>output_text</code> in 2 scenarios; markdown wrapper on <code>response_format</code>; <code>reasoning</code> block depends on parameters</p></td></tr><tr><td><p>3</p></td><td><p><code>deepseek-v4.1-flash-1214</code></p></td><td><p>DeepSeek</p></td><td><p>6/6</p></td><td><p>7/7</p></td><td><p>New SSE events <code>response.reasoning_text.*</code>; 3 different upstreams in one run</p></td></tr><tr><td><p>3</p></td><td><p><code>gemini-3.8-flash</code></p></td><td><p>Google</p></td><td><p>5/6</p></td><td><p>7/7</p></td><td><p>120.39s timeout on chat + <code>tools</code>; <code>/responses</code> lacks <code>status</code> field (checked); empty <code>output_text</code> in 2 scenarios</p></td></tr></tbody></table></div></div><p><strong>Timing and Key Scenario Measurements for Run 3:</strong></p><figure><img alt="Timing Measurements. Run 3" loading="lazy" src="https://habrastorage.org/r/w1560/extt/3c/d0/50/3cd050470c8611e3e49161365d10e82f.jpeg" title="Timing Measurements. Run 3"/><div><figcaption>Timing Measurements. Run 3</figcaption></div></figure><h3>Three Types of Failures Caught by the Test</h3><h4>1. Loud Failure: 403 Before Request Parsing</h4><p>In the first run, I requested the familiar short alias <code>gpt-4o-mini</code>. It was not present in <code>GET /models</code>, and all 7 requests – to both <code>/chat/completions</code> and <code>/responses</code> – returned the same response in 0.48–0.65s:</p><pre><code>{
+  "status": "error",
+  "error": {
+    "message": "Model gpt-4o-mini is disabled for api",
+    "code": "MODEL_DISABLED"
+  }
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>However, the versioned <code>gpt-4o-mini-2024-07-18</code> was listed and passed all 7 scenarios with HTTP 200. If a <code>403 MODEL_DISABLED</code> occurs during migration, it's not an issue with <code>tools</code>, streaming, or the new API – the request failed at the access level for a specific ID, before parameter validation even occurred.</p><h4>2. Silent Failures: HTTP 200 That Breaks the Parser</h4><p>The most problematic type of bug: monitoring shows 100% successful <code>2xx</code> responses, but the logic falls apart. My runs identified seven such points.</p><ul><li><p><code><strong>response_format</strong></code><strong> in </strong><code><strong>/responses</strong></code><strong> is silently ignored.</strong> Across all 7 working models in the second and third runs, the old parameter <code>response_format: {"type": "json_object"}</code> in <code>/responses</code> returned <code>200</code> without warnings. The gateway honestly reported <code>text.format: {"type": "text"}</code> in the response (and <code>gemini-3.8-flash</code> lacked the <code>text</code> field entirely).<br/>Consequently, <code>claude-sonnet-4.5</code>, <code>claude-sonnet-5.6</code>, <code>deepseek-chat</code>, and <code>gemini-3.8-flash</code> wrapped the JSON in a markdown enclosure, causing <code>json.loads()</code> to fail. For OpenAI models and <code>deepseek-v4.1-flash-1214</code>, a clean JSON output occurred incidentally due to the prompt – this can be easily overlooked in smoke tests. With the correct <code>text.format</code> (<code>json_object</code> and <code>json_schema</code> with <code>strict: true</code>) in the third run, everything worked, and the <code>city_info</code> schema was confirmed.</p></li><li><p><strong>Empty </strong><code><strong>output_text</strong></code><strong> with a valid response inside </strong><code><strong>output[]</strong></code><strong>.</strong> In 5 requests across three models (<code>claude-sonnet-4.5</code>, <code>claude-sonnet-5.6</code>, <code>gemini-3.8-flash</code> in scenarios with <code>text.format</code>), an HTTP 200 and <code>error: null</code> were received (Claude had <code>status: "completed"</code>, Gemini lacked the <code>status</code> field entirely), while <code>output_text</code> was an empty string, and the JSON itself was located within an element of <code>type: "message"</code> in <code>output[]</code>.</p></li></ul><p>An example with <code>claude-sonnet-5.6</code>:</p><pre><code>{
+  "object": "response",
+  "status": "completed",
+  "error": null,
+  "model": "anthropic/claude-sonnet-5.6",
+  "output": [
+    {
+      "id": "item_li363v7",
+      "type": "reasoning",
+      "status": "completed"
+    },
+    {
+      "id": "msg_tmp_fom5jd9yy2x",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"city\": \"Париж\", \"country\": \"Франция\"}"
+        }
+      ]
+    }
+  ],
+  "output_text": ""
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>If the code only reads <code>response["output_text"]</code>, it will get an empty string despite a formally successful response.</p><ul><li><p><code><strong>output[0]</strong></code><strong> is </strong><code><strong>reasoning</strong></code><strong>, not text.</strong> In <code>/responses</code>, the <code>type: "reasoning"</code> block appeared first, even without reasoning parameters. With <code>claude-sonnet-5.6</code>, the composition of <code>output</code> also varied by settings: without them and with <code>reasoning.effort</code>, it was <code>[message]</code>, but with <code>text.format</code>, it became <code>[reasoning, message]</code>. Using a hardcoded index <code>output[0]</code> here is doomed.</p></li><li><p><strong>Missing </strong><code><strong>status</strong></code><strong> and truncated response from Gemini.</strong> In 6 non-streaming <code>/responses</code> responses from <code>gemini-3.8-flash</code>, the <code>status</code> field was absent (17 top-level keys compared to 34 for <code>claude-sonnet-5.6</code>), although the streaming <code>response.completed</code> event included the status. Additionally, in a one-word response "Paris," the model consumed 139 <code>reasoning_tokens</code> out of 142 output tokens.</p></li><li><p><strong>Different tool wrappers and "chatty" calls.</strong> In Chat Completions, the function is located in <code>choices[0].message.tool_calls[0].function</code> with a single <code>id</code>, while in Responses, it's in the element <code>type: "function_call"</code> with separate <code>id</code> and <code>call_id</code> (<code>call_id</code> is needed to return the result). When calling <code>get_weather</code>, <code>claude-sonnet-4.5</code> also returned the text "Let me check" – text and function calls cannot be considered mutually exclusive.</p></li><li><p><strong>Unexpected SSE events and fluctuating stream structure.</strong> In the <code>/responses</code> stream for <code>deepseek-v4.1-flash-1214</code>, events like <code>response.reasoning_text.delta</code> and <code>response.reasoning_text.done</code> appeared (23 <code>data:</code> lines instead of the usual 10–14) – a parser with a strict whitelist would fail. <br/>Meanwhile, <code>data: [DONE]</code> was received on the gateway for all <code>/responses</code> streams. For <code>gemini-3.8-flash</code> in <code>/chat/completions</code>, the response format depended on the route and scenario: in <code>reasoning_effort: low</code> and diagnostic <code>tools</code> requests (D1–D3), the <code>google/</code> prefix and the <code>provider</code> field were missing, a <code>reasoning_details</code> block appeared (~1664 characters in encrypted form – including directly within the streaming <code>delta</code> chunks in D2), and the stream itself appended a raw <code>providerRaw</code> object at the end.</p></li><li><p><strong>Fluctuating metadata and the </strong><code><strong>user</strong></code><strong> field.</strong> The <code>model</code> echo did not match the request: <code>gpt-5-mini</code> was returned as <code>gpt-5-mini-2025-08-07</code> in Chat and <code>gpt-5-mini</code> in Responses; models from the third run had the vendor prefix (<code>openai/gpt-5.4-mini</code>); and <code>gemini-3.8-flash</code> inconsistently showed up with or without the prefix in the same Chat request. <br/>According to <code>provider</code> in Chat, <code>deepseek-v4.1-flash-1214</code> used three different upstreams in a single run: <code>Perplexity</code>, <code>Sail Research</code>, and <code>Morph</code> (<code>deepseek-chat</code> in the second run used <code>DeepInfra</code>), leading to variations in hidden fields (<code>reasoning</code>, <code>reasoning_details</code>, <code>annotations</code>) and a fluctuating <code>service_tier</code>. <br/>Finally, in <code>/responses</code>, 5 out of 8 working models had the gateway return the account ID in the <code>user</code> field (<code>gemini-3.8-flash</code> did not have it) – this can be easily missed when logging raw responses.</p></li></ul><h4>3. Time-Based Failure: API is Live, but Client Doesn't Wait</h4><p>The only main matrix failure in the third run was <code>gemini-3.8-flash</code> on <code>/chat/completions</code> + <code>tools</code>: a timeout at 120.39s (<code>TimeoutError: The read operation timed out</code>). To understand if this was a refusal or a long response, I made 3 retries outside the table:</p><div><div><table><tbody><tr><td><p><strong>Request (gemini-3.8-flash)</strong></p></td><td><p><strong>Code</strong></p></td><td><p><strong>Time, s</strong></p></td><td><p><strong>What Was Received</strong></p></td></tr><tr><td><p>D1: <code>/chat/completions</code> + <code>tools</code>, no stream, 180s timeout</p></td><td><p>200</p></td><td><p><strong>135.73</strong></p></td><td><p><code>tool_calls</code> (<code>get_weather</code>), 282 <code>reasoning_tokens</code></p></td></tr><tr><td><p>D2: same payload with <code>stream: true</code></p></td><td><p>200</p></td><td><p><strong>4.58</strong></p></td><td><p>chunks with <code>tool_calls</code>, 244 <code>reasoning_tokens</code></p></td></tr><tr><td><p>D3: same payload with <code>tool_choice: "required"</code></p></td><td><p>200</p></td><td><p><strong>25.84</strong></p></td><td><p><code>tool_calls</code> (<code>get_weather</code>), 313 <code>reasoning_tokens</code></p></td></tr><tr><td><p>For comparison: <code>/responses</code> + <code>tools</code> (from matrix)</p></td><td><p>200</p></td><td><p><strong>4.25</strong></p></td><td><p><code>function_call</code> (<code>get_weather</code>), 186 <code>reasoning_tokens</code></p></td></tr></tbody></table></div></div><p>The server did not crash – the non-streaming request with <code>tools</code> simply stretched to 135 seconds, triggering standard 60–120s timeouts. In this case, streaming or <code>/responses</code> reduced the waiting time by approximately 30 times.</p><h3>What Studies Say and How It Aligns with Practice</h3><p>My 93 requests represent a point-in-time snapshot from a single gateway over one evening. To determine if these were random bugs or a systemic issue with OpenAI Responses compatibility, I compared my measurements with studies and analyses from 2025–2026.</p><div><div><table><tbody><tr><td><p><strong>Study / Source</strong></p></td><td><p><strong>Authors' Findings</strong></p></td><td><p><strong>Alignment with My Runs</strong></p></td></tr><tr><td><p><a href="https://www.researchgate.net/publication/417463545_Moving_Fast_and_Breaking_Clients_An_Empirical_Study_of_API_Breaking_Changes_in_Python_LLM_SDKs_and_Agent_Frameworks">Moving Fast and Breaking Clients?</a> (December 2026)</p></td><td><p>LLM libraries break APIs in 35.5% of releases (vs. 21.7% for mature libraries); only 2.9% of removals are preceded by a warning. The main source of instability is middleware and frameworks (median 40.7% of breaking releases), not base SDKs (22.7%).</p></td><td><p>Aligned at the gateway level: the more layers and upstreams (<code>Perplexity</code>, <code>Sail Research</code>, <code>Morph</code>, <code>DeepInfra</code>) between the code and the model, the more metadata, <code>message</code> fields, and <code>model</code> echoes diverge.</p></td></tr><tr><td><p><a href="https://arxiv.org/html/2505.04084v1">An Empirical Study of OpenAI API Discussions on Stack Overflow</a> (arXiv, May 2025)</p></td><td><p>The most painful areas are tool invocation, asynchronicity, and compatibility breaks due to model deprecation or version changes.</p></td><td><p>Both "hard" failures in my matrix fell precisely into these categories: <code>403 MODEL_DISABLED</code> on the <code>gpt-4o-mini</code> alias and a 120s timeout on <code>tools</code> for <code>gemini-3.8-flash</code>.</p></td></tr><tr><td><p><a href="https://arxiv.org/html/2606.09395v1">Empirical Study for Structured Output Control in LLMs for Software Engineering</a> (arXiv, June 2026) + <a href="https://github.com/BerriAI/litellm/issues/37125">LiteLLM Issue #37125</a> (August 2026)</p></td><td><p>Format errors cascade and break subsequent steps without client-side validation. In the LiteLLM bug report, <code>responses()</code> silently dropped <code>response_format</code> without error and without transferring it to <code>text.format</code>.</p></td><td><p>Exactly my main "silent" bug: <code>response_format</code> in <code>/responses</code> returned <code>200</code> for all 7 models, the echo remained <code>text</code>, and 4 models produced a markdown wrapper.</p></td></tr><tr><td><p><a href="https://benchlm.ai/blog/posts/chat-completions-to-responses-api">OpenAI Responses API vs Chat Completions: Migrate and Test</a> (BenchLM, September 2026)</p></td><td><p>Four migration pitfalls: different <code>usage</code> fields, missing <code>finish_reason</code>, <code>output[0]</code> as <code>reasoning</code>, and <code>output_text</code> limitations as an SDK helper.</p></td><td><p>Fully matched, and at the gateway level, two field effects were added: empty <code>output_text</code> with a populated <code>output[]</code>, and the absence of <code>status</code> for <code>gemini-3.8-flash</code>.</p></td></tr></tbody></table></div></div><p>In short: no failure is unique to a single gateway. One vendor's documentation always presents a clean schema, but on an aggregator, the protocol differences are compounded by variations between upstreams.</p><h3>Checklist: What to Verify Before Going Live</h3><ol><li><p><strong>Verify Model IDs against </strong><code><strong>GET /models</strong></code><strong>, not from memory.</strong> A short alias might result in <code>403 MODEL_DISABLED</code>, even if a specific snapshot is functional.</p></li><li><p><strong>Do not read </strong><code><strong>output[0]</strong></code><strong> or rely solely on </strong><code><strong>output_text</strong></code><strong>.</strong> Iterate through <code>output[]</code>, select elements with <code>type == "message"</code> (or <code>type == "function_call"</code>), and extract text from <code>content[].text</code>.</p></li><li><p><strong>Check the </strong><code><strong>text.format</strong></code><strong> echo after switching to </strong><code><strong>/responses</strong></code><strong>.</strong> If you keep the old <code>response_format</code>, the gateway might return <code>200</code> with a wrapper that causes <code>json.loads()</code> to fail.</p></li><li><p><strong>Do not hardcode checks for strict </strong><code><strong>response.model == requested_model</strong></code><strong> or the presence of </strong><code><strong>status</strong></code><strong>.</strong> Vendor prefixes, snapshots, and truncated responses (like from <code>gemini-3.8-flash</code>) can easily break rigid checks.</p></li><li><p><strong>Make your SSE parser tolerant to new events.</strong> <code>/responses</code> streams might include <code>response.reasoning_text.delta</code>, extra <code>reasoning</code> blocks, and a final <code>data: [DONE]</code>.</p></li><li><p><strong>For </strong><code><strong>tools</strong></code><strong>, account for streaming or adequate timeouts.</strong> A non-streaming tool invocation with internal reasoning can exceed 120 seconds, even with a live model.</p></li><li><p><strong>Redact sensitive fields from logs.</strong> In <code>/responses</code>, some models return the account ID in the <code>user</code> field – this should be cleaned along with the API key.</p></li></ol><p><strong>The bottom line is simple:</strong> both protocols (<code>/chat/completions</code> and <code>/responses</code>) in <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub</a> work with all 8 tested working models from OpenAI, Anthropic, DeepSeek, and Google – including streaming, strict <code>json_schema</code>, and tools. </p><p>The practical benefit of such a multi-provider gateway turned out to be precisely in the testing process itself: using a single API key and a single <code>base_url</code>, I could access 416 models in the catalog with one script and run both protocols across four different vendors without separate accounts, VPNs, or subscriptions. However, never take the "OpenAI compatible" label at face value: a short test run on your specific models and schemas is essential before deployment.</p><p>If you want to test your integration before migrating, take the minimal <code>urllib</code> script (attached above), insert your <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">BotHub</a> API key, and run 5–7 basic scenarios. It will take a couple of minutes and immediately reveal actual responses, hidden fields, and delays before they surface in production.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

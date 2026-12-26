@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe-coding as unintentional copy-paste</title>
+  <meta name="description" content="When a large language model generating an application from your prompt outputs source code, it looks to the uninitiated as if the neural network wrote the code itself, like a real programmer. I&#x27;ll try to show a situation using one prompt that breaks this perception by forcing the neural network">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vibe-coding as unintentional copy-paste</h1>
+    <p>When a large language model generating an application from your prompt outputs source code, it looks to the uninitiated as if the neural network wrote the code itself, like a real programmer. I&#x27;ll try to show a situation using one prompt that breaks this perception by forcing the neural network to tell us the references for the generated code. And if we also compare the answers of competing models, you might get a slight suspicion that the generated source code seems to be pieced together from borrowed code fragments found here and there on the internet. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125444/?utm_campaign=1125444&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 11:03:21 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/1e/23/4f/1e234fee7829ec39f6d6b0ca5edd701a.jpg"/></figure><p>When a large language model (LLM) generating an application from your prompt outputs source code, it looks to the uninitiated as if the neural network wrote the code itself, like a real programmer.</p><p>I'll try to show a situation using one prompt that breaks this perception by forcing the neural network to tell us the references for the generated code.</p><p>And if we also compare the answers of competing models, you might get a slight suspicion that the generated source code seems to be pieced together from borrowed code fragments found here and there on the internet.</p><h3>Preparing the prompt</h3><p>For simplicity of the experiment, let's give the language model a trivial task: program a one-page HTML website with a text input form plus a PHP handler on the server-side that sends the received text to a Telegram channel via a bot.</p><p>Let's assume we've written down the statement of this task in the following prompt:</p><blockquote><p><em>Write the code for a web application consisting of a one-page HTML frontend with a simple text input form for an article and a server-side PHP handler for this form.</em></p><p><em>The text received from the form should be immediately sent as a new post to the Telegram channel @example_example_example using the bot @example_example_example_bot.</em></p></blockquote><p>Let's add a requirement to specify so-called supporting links – these are internet sources that inspired the neural network to prepare the answer. Since the essence of our request is related to generating application source code, we can assume that such inspiration will be code examples on the basis of which the model was once trained and which most closely match the details of the prompt.</p><p>As a result, we have the final prompt:</p><blockquote><p><em>Write the code for a web application consisting of a one-page HTML frontend with a simple text input form for an article and a server-side PHP handler for this form.</em></p><p><em>The text received from the form should be immediately sent as a new post to the Telegram channel @example_example_example using the bot @example_example_example_bot.</em></p><p><em>Add supporting links to the response, indicating the sources on which you generated the corresponding code fragments of the application.</em></p></blockquote><p>Now let's give this prompt to the following participants of the experiment:</p><ul><li><p>the large language model Gemini 4 Hydrogen, available through the "<a href="https://google.com/ai">AI Mode</a>" function in standard Google Search;</p></li><li><p>the large language model Alice AI LLM from Yandex, integrated into the AI assistant chat <a href="https://alice.yandex.ru/">Alice AI</a>;</p></li><li><p>the large language model GigaChat Base 4 from Sberbank, integrated into the AI assistant chat <a href="https://giga.chat/">GigaChat</a>.</p></li></ul><p>It is clear that here we are comparing universal text models, which by their nature of training will always be weaker in programming tasks than specialized code models like GigaChat Code, Gemini Argon for programmers, Gemini Carbon for complex projects, or platforms like GigаCode with an ensemble of fine-tuned code models on board.</p><p>Nevertheless, universal models are quite sufficient to demonstrate the idea from the beginning of the article. Therefore, let's proceed to consider the answers from the named neural networks.</p><h3>Gemini's Response</h3><p>The text of the responses and screenshots of the pages in all iterations of the experiment were quite large, so from here on out, I have hidden them under spoilers. Between the spoilers, I've left brief information about the essence of what's shown in the screenshots. The screenshot of the beginning of the response was uninformative, but I attached it here as a reminder of which prompt was executed in this case.</p><details><summary>Screenshot of the beginning of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/fb/8e/2e/fb8e2ebcff08243ae60fed4685240c9d.png"/></figure></div></details><details><summary>Screenshot of references at the end of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/14/57/de/1457de1a29648fd80e53c9abd4e37d9a.png"/></figure></div></details><p>Here, the model reported in the reference links block that it relied on 4 sources during the preparation of the response, and even listed all the elements "glanced" from them.</p><blockquote><p><em>Generally speaking, the "AI Mode" used in the experiment is partly similar to the "AI Overviews" function, and thus, it can be assumed that the language model's overview response, consisting of generated source code and explanatory text with links to sources, is prepared similarly, and the criteria for selecting sources are approximately the same as described in the <a href="https://habr.com/ru/companies/first/articles/1099758/">article</a> about the practice of getting into the "AI Quick Overview" block.</em></p><p><em>That is, in theory, our prompt, which was essentially a compilation directive rather than a pure search query, should still be first parsed by the neural network as a search query to find sources where a similar task has already been solved, and then based on their "notes," compile the "glanced" solutions into the proposed source code.</em></p><p><em>Only considering that the task we chose is typical, and therefore could have been solved identically by many sources, but slightly differently, we would then like to ask Google for a relevance scoring formula – why was solution A considered more relevant by the language model than a roughly similar solution from source B.</em></p></blockquote><details><summary>Generated source code...</summary><div><pre><code>File index.html
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Publishing an article to Telegram&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        textarea { width: 100%; height: 200px; padding: 10px; margin: 10px 0; box-sizing: border-box; font-size: 16px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #0088cc; color: #fff; border: none; border-radius: 4px; }
+        button:hover { background: #006699; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h2&gt;New post to channel @example_example_example&lt;/h2&gt;
+    &lt;form action="send.php" method="POST"&gt;
+        &lt;label for="article_text"&gt;Article text:&lt;/label&gt;
+        &lt;textarea id="article_text" name="article_text" placeholder="Enter post text..." required&gt;&lt;/textarea&gt;
+        &lt;button type="submit"&gt;Publish to Telegram&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+File send.php
+
+&lt;?php
+// Bot and channel configuration
+$botToken = 'YOUR_BOT_TOKEN'; // Token from @BotFather for @example_example_example_bot
+$chatId   = '@example_example_example'; // Username of the public channel
+
+// Check if the form was submitted using the POST method
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not supported.');
+}
+
+// Get and clean the text from the form
+$text = trim($_POST['article_text'] ?? '');
+
+if ($text === '') {
+    exit('Error: Article text cannot be empty.');
+}
+
+// Formulate the request to the Telegram Bot API sendMessage method
+$apiUrl = "https://api.telegram.org/bot{$botToken}/sendMessage";
+$payload = [
+    'chat_id' =&gt; $chatId,
+    'text'    =&gt; $text,
+];
+
+// Send POST request via cURL
+$ch = curl_init($apiUrl);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+
+$response = curl_exec($ch);
+$curlError = curl_error($ch);
+curl_close($ch);
+
+// Process the result
+if ($curlError) {
+    exit("cURL connection error: " . htmlspecialchars($curlError));
+}
+
+$result = json_decode($response, true);
+
+if (!empty($result['ok'])) {
+    echo 'Article successfully published to the channel! &lt;a href="index.html"&gt;Write another&lt;/a&gt;';
+} else {
+    $errorDesc = $result['description'] ?? 'Unknown API error';
+    echo 'Telegram API error: ' . htmlspecialchars($errorDesc);
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre></div></details><h3>Alice's Response</h3><details><summary>Screenshot of the beginning of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/ee/66/82/ee668213333a416765730b276c548d87.png"/></figure></div></details><details><summary>Screenshot of references at the end of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/d5/1d/b2/d51db26fd6fa811ffebee971656d8ca2.png"/></figure></div></details><p>Here, the model also reported in the last block of the response that it relied on 3 sources with reasons for interest. However, it's not entirely clear why the nuances of sending a message via cURL were investigated by the model on a private resource, rather than through the official documentation page, as Gemini did (its screenshot mentioned the "PHP Manual: Basic cURL examples" guide).</p><details><summary>Generated source code...</summary><div><pre><code>File index.html
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Publishing an article to Telegram&lt;/title&gt;
+    &lt;style&gt;
+        body   { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; }
+        label  { display: block; margin-bottom: 6px; font-weight: bold; }
+        textarea, input { width: 100%; box-sizing: border-box; margin-bottom: 12px;
+                         padding: 8px; font: inherit; }
+        textarea { height: 220px; resize: vertical; }
+        button { padding: 10px 24px; cursor: pointer; }
+        .msg   { padding: 10px; margin-top: 16px; border-radius: 4px; display: none; }
+        .ok    { background: #dff0d8; color: #2e6b2e; }
+        .err   { background: #f2dede; color: #a33; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;New post to Telegram channel&lt;/h1&gt;
+
+    &lt;form id="postForm" method="POST" action="send.php"&gt;
+        &lt;label for="title"&gt;Article title&lt;/label&gt;
+        &lt;input type="text" id="title" name="title" maxlength="200" required&gt;
+
+        &lt;label for="article"&gt;Article text&lt;/label&gt;
+        &lt;textarea id="article" name="article" maxlength="4000" required&gt;&lt;/textarea&gt;
+
+        &lt;button type="submit"&gt;Publish&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;div id="message" class="msg"&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+File send.php
+
+&lt;?php
+// ===== Settings =====
+$botToken = 'YOUR_BOT_TOKEN';              // token from @BotFather
+$chatId   = '@example_example_example';    // channel username
+$apiUrl   = "https://api.telegram.org/bot{$botToken}/sendMessage";
+
+// ===== Receiving and validating data =====
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not supported.');
+}
+
+$title   = trim($_POST['title'] ?? '');
+$article = trim($_POST['article'] ?? '');
+
+if ($title === '' || $article === '') {
+    http_response_code(400);
+    exit('Please fill in the title and article text.');
+}
+
+// Assemble the post text
+$postText = "&lt;b&gt;" . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . "&lt;/b&gt;\n\n"
+          . $article;
+
+// ===== Sending to Telegram via cURL =====
+$ch = curl_init($apiUrl);
+curl_setopt_array($ch, [
+    CURLOPT_POST           =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_POSTFIELDS     =&gt; [
+        'chat_id'    =&gt; $chatId,
+        'text'       =&gt; $postText,
+        'parse_mode' =&gt; 'HTML',   // formatting: bold title
+    ],
+]);
+$response = curl_exec($ch);
+$error    = curl_error($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
+// ===== Parsing the result =====
+header('Content-Type: text/html; charset=UTF-8');
+
+if ($response === false || $httpCode !== 200) {
+    echo '&lt;h2&gt;Error sending&lt;/h2&gt;';
+    echo '&lt;p&gt;' . htmlspecialchars($error ?: 'HTTP ' . $httpCode, ENT_QUOTES, 'UTF-8') . '&lt;/p&gt;';
+    exit;
+}
+
+$data = json_decode($response, true);
+
+if (!empty($data['ok'])) {
+    echo '&lt;h2&gt;Post published!&lt;/h2&gt;&lt;p&gt;&lt;a href="index.html"&gt;Write another one&lt;/a&gt;&lt;/p&gt;';
+} else {
+    echo '&lt;h2&gt;Telegram returned an error&lt;/h2&gt;';
+    echo '&lt;p&gt;' . htmlspecialchars($data['description'] ?? 'unknown error', ENT_QUOTES, 'UTF-8') . '&lt;/p&gt;';
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre></div></details><h3>GigaChat's Response</h3><details><summary>Screenshot of the beginning of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/5f/c7/0f/5fc70fc7dc82f88ba039c6543ab3ee43.png"/></figure></div></details><p>Here, the model indicated from the very beginning of the response the number of pages studied – 25 resources, Carl! And at the end, it laid out these sources as if it had "cut" a hodgepodge of code lines from the application's source code patterns.</p><details><summary>Screenshot of references at the end of the response...</summary><div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/15/04/a8/1504a83e803120161f1ada6f172187d3.png"/></figure></div></details><details><summary>Generated source code...</summary><div><pre><code>File index.html
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Post to channel&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;New post to Telegram channel&lt;/h1&gt;
+  &lt;form method="post" action="post.php"&gt;
+    &lt;label&gt;
+      Article text:&lt;br&gt;
+      &lt;textarea name="article" rows="10" cols="60" required&gt;&lt;/textarea&gt;
+    &lt;/label&gt;&lt;br&gt;
+    &lt;button type="submit"&gt;Publish&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+File post.php
+
+&lt;?php
+// Constants - replace with your values.
+const BOT_TOKEN = '123456789:AA...';      // bot token from @BotFather
+const CHANNEL   = '@example_example_example'; // or a numeric ID like -100...
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method Not Allowed');
+}
+
+// 1. Read and clean text from the form.
+$text = trim($_POST['article'] ?? '');
+if ($text === '') {
+    http_response_code(400);
+    exit('Empty text');
+}
+
+// 2. Send to Telegram.
+$url = 'https://api.telegram.org/bot' . BOT_TOKEN . '/sendMessage';
+$data = [
+    'chat_id'    =&gt; CHANNEL,
+    'text'       =&gt; $text,
+    'parse_mode' =&gt; 'HTML',
+];
+
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_POST           =&gt; true,
+    CURLOPT_POSTFIELDS     =&gt; http_build_query($data),
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_TIMEOUT        =&gt; 15,
+    CURLOPT_SSL_VERIFYPEER =&gt; true,
+]);
+$result = curl_exec($ch);
+$err    = curl_error($ch);
+curl_close($ch);
+
+// 3. Respond to the user.
+if ($err !== '') {
+    http_response_code(502);
+    exit('cURL error: ' . htmlspecialchars($err, ENT_QUOTES, 'UTF-8'));
+}
+
+$decoded = json_decode($result, true);
+if (!is_array($decoded) || !($decoded['ok'] ?? false)) {
+    http_response_code(502);
+    $desc = $decoded['description'] ?? 'unknown Telegram error';
+    exit('Telegram API: ' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8'));
+}
+
+echo 'Post published to channel ' . htmlspecialchars(CHANNEL, ENT_QUOTES, 'UTF-8');</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre></div></details><h3>A look at the code</h3><p>In all the generated source codes above, at least one copy-paste is noticeable, letter for letter. For example, compare how the check for the form "arrival" is implemented with the return of status 405. Also, compare how the extraction and validation of form fields are done identically, letter for letter, with the return of status 400.</p><p>The issue of trust in the sources used could be a separate topic. In our experiment, the models were given a simple task. When developing more complex applications, the importance of trusting someone else's codebase, which becomes the inspiration for the neural network, will instantly increase.</p><p>After all, if the list of references – in addition to official docs, specifications, APIs, libraries, and the like – includes resources from private individuals and firms, the neural network might easily inject dubious algorithms into your source code based on such a reference. And this already entails unpredictable risks.</p><h3>How the law views this</h3><p>From the above, we can confidently assume: language models do not invent, do not program, do not write code – they simply synthesize what they were trained on from the internet.</p><p>When receiving generated code from a neural network, you should always assume a high probability of unintentional copy-paste – verbatim reproduction of parts of the training dataset. You must always review all code before inserting it into your project, otherwise, you risk violating the following legal norms.</p><p><strong>Right to author attribution.</strong> All open-source software licenses require attribution of the author in your source code. Usually, such attribution is done as a comment line at the top of the file. A neural network typically omits these mentions, turning the use of code proposed by the model into illegal reproduction according to Article 1270 "Exclusive right to a work" of the <a href="https://pravo-search.minjust.ru/bigs/showDocument.html?id=CD39B92D-C20A-4681-9618-3A54D55FED81">fourth</a> part of the <a href="https://minjust.gov.ru/ru/pages/grazhdanskij-kodeks/">Civil Code</a> of the Russian Federation.</p><p><strong>Right of access to code.</strong> If the neural network copies a piece of someone else's code distributed under a license like GNU GPL or AGPL into your code, you are obliged to license your project under the same license and provide its full source code to anyone who requests it.</p><p><strong>Trade secret rights.</strong> If proprietary code of some company accidentally leaked into the model's training dataset, and the neural network generates a fragment in your source code based on it, you will automatically become a violator of someone else's intellectual property according to Article 1301 "Liability for violation of the exclusive right to a work" of the fourth part of the Civil Code of the Russian Federation (link to this part above).</p><p><strong>Patent rights.</strong> Even if the neural network dilutes the generated code with dissimilar variable names, functions, methods, classes, or insignificant changes in the order of operators to make it seem unrecognizable, it may still happen that the algorithm used as the basis for the solution was patented by another company. In jurisdictions where software methods and data processing algorithms are patented, such use of generated code will be considered patent infringement.</p><h3>How LLM providers protect themselves</h3><p>They simply shift responsibility to the vibe-coder to the extent permitted by current legislation. Read their agreements and see for yourself.</p><p>OpenAI's <a href="https://openai.com/ru-RU/policies/terms-of-use/">Terms of Use</a> and Anthropic's <a href="https://www.anthropic.com/legal/consumer-terms">Consumer Terms of Service</a>, for example, transfer all rights to the generated response to the user, and also warn that the responses may not always be accurate, may contain significant inaccuracies, and you should not rely on them without prior verification.</p><p>They specifically emphasize the possibility of content similarity – that due to the nature of artificial intelligence, responses may not be unique, and other users may receive identical data.</p><p><a href="https://yandex.ru/legal/alice_chat/ru/">Terms of Use</a> of the "Alice AI" Service from Yandex, in clause 3.2, also shift the responsibility for the use and verification of generative content to the user.</p><p>So, when you are vibe-coding, pay very close attention to what exactly you are letting into your project from the neural network's output. It's appropriate to joke here: vibe-coding is not a toy for children!</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Two Correctly Working Processes Destroyed User Settings</title>
+  <meta name="description" content="In one of my projects, user settings were periodically reset. The file remained valid, write operations completed successfully, and the write itself was performed by atomically replacing the file. The problem turned out to be related to the interaction of two independent processes: the main applicat">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How Two Correctly Working Processes Destroyed User Settings</h1>
+    <p>In one of my projects, user settings were periodically reset. The file remained valid, write operations completed successfully, and the write itself was performed by atomically replacing the file. The problem turned out to be related to the interaction of two independent processes: the main application window and a component running in the system tray. Each stored its own copy of the settings and could overwrite the changes made by the other process. This case is interesting because data loss doesn&#x27;t require file corruption or simultaneous write operations. It&#x27;s enough for one of the participants to use an outdated snapshot of the shared state. This problem is well-known in databases as a Lost Update. I decided to investigate how it manifests when working with ordinary settings files and what mechanisms truly prevent it. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 14:25:02 GMT
+    </p>
+  </header>
+  <main>
+<div><p>My application had a rather unexpected way of reverting settings changes. It didn't require finding a reset button, deleting the configuration file, or restoring it from a backup. Simply selecting "Exit" from the system tray was enough. Moreover, if the application was closed in a different sequence, all changes made were saved successfully.</p><p>Let me illustrate with a simplified example. Suppose I got tired of the light theme and decided to switch to a dark one. I open the settings, choose my preferred theme, and close the main application window. I check the contents of the settings file – everything is fine, <code>dark</code> is written to disk. I can even launch the main window again and confirm that the chosen theme has indeed been saved.</p><p>All that remains is to exit the application via the system tray. After that, I open the same file again and find <code>light</code> in it. The next time I launch the application, I'm greeted by the familiar light theme. And the most interesting part of this whole story is that there's no way to change the theme in the tray itself.</p><h3>Contents</h3><ol><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#tray">The Tray Closed Last</a></p></li><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#lock">Two Writes That Don't Overlap</a></p></li><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#runs">What Remained on Disk After 120 Runs</a></p></li><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#flush">Test for Zero Writes</a></p></li><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#store">When Both Processes Change Settings</a></p></li><li><p><a href="https://habr.com/ru/articles/1124482/?utm_campaign=1124482&amp;utm_source=habrahabr&amp;utm_medium=rss#sql">A Familiar Error in PostgreSQL</a></p></li></ol><a></a><h3>1. The Tray Closed Last</h3><p>In <a href="https://habr.com/ru/articles/1101974/">NetRuleRouter</a>, I can close the main window and continue using the application through the tray icon. Different processes are responsible for the window and the tray. Both use the same Rust code for handling interface settings and the same file on disk. This behavior is standard for GUI applications.</p><p>In the previous implementation, each process read <code>ui-preferences.json</code> on startup and saved its own copy on exit. If the light theme was set in the file when the tray started, it would continue to use that theme until exit. Saving from the main window changed the file's content. It didn't affect the copy the tray had already loaded into memory.</p><figure><img alt="Fig. 1. By the time the tray exits, dark has already been written to disk, but light is still in the process's memory." loading="lazy" src="https://habrastorage.org/r/w1560/extt/6e/d3/66/6ed36609dfdead5fecdfe0a6cfad7216.png" title="Fig. 1. By the time the tray exits, dark has already been written to disk, but light is still in the process's memory."/><div><figcaption><em>Fig. 1. By the time the tray exits, <code>dark</code> has already been written to disk, but <code>light</code> is still in the process's memory.</em></figcaption></div></figure><p>If I close the tray process first, it will write the light theme over the light theme. Then the main window will save the dark theme, and the next time I launch the application, I'll see exactly what I chose. Only the order of exiting changed. Hours could pass between the two writes.</p><p>This is where I see the flaw in my application's design. When closing the window, I expect it to save my changes. In the code, this requirement became a rule for each process – save everything in its memory before exiting. As a result, even reading settings on startup turned into a deferred write.</p><h4>If a Switch is Added to the Tray</h4><p>It's easy to prevent the tray from writing. But let's assume tomorrow a language selection option appears in its menu. I change the theme in the window and the language in the tray. Now each process has its own change, yet the application's settings are still shared. If I split them into two files, I'll also have to decide how the window will know about the language selected in the tray on the next launch.</p><p>Suppose both read <code>light, en</code>. The window prepared <code>dark, en</code>, and the tray prepared <code>light, ru</code>. I need the result <code>dark, ru</code>. Neither process has this snapshot. No matter how I change the order of their termination, the desired combination won't appear.</p><figure><img alt="Fig. 2. If the language is saved last, the original theme will be restored. If the order is reversed, the original language will be restored." loading="lazy" src="https://habrastorage.org/r/w1560/extt/f6/65/8c/f6658c1316895da7e2cb6564081951c8.png" title="Fig. 2. If the language is saved last, the original theme will be restored. If the order is reversed, the original language will be restored."/><div><figcaption><em>Fig. 2. If the language is saved last, the original theme will be restored. If the order is reversed, the original language will be restored.</em></figcaption></div></figure><a></a><h3>2. Two Writes That Don't Overlap</h3><p>This example has a useful debugging property. You can guarantee that two processes will never be inside the write function simultaneously, and still lose the theme. In the Rust test program, the parent process ensures this condition.</p><p>It launches two child processes. Each reads the file, changes one field in its own copy, prints <code>READY</code>, and waits for permission to continue. After receiving both signals, the parent allows the first process to write the file and waits for its completion. Only then does the second process acquire the free lock and write <code>light, ru</code>. It read the value <code>light</code> before it signaled readiness.</p><figure><img alt="Fig. 3. The dashed line indicates the part of the operation performed by only one process at any given moment." loading="lazy" src="https://habrastorage.org/r/w1560/extt/d5/7d/18/d57d18788ef2a06a3b4826d4897dae36.png" title="Fig. 3. The dashed line indicates the part of the operation performed by only one process at any given moment."/><div><figcaption><em>Fig. 3. The dashed line indicates the part of the operation performed by only one process at any given moment.</em></figcaption></div></figure><p>On the right, the entire read-modify-write (RMW) cycle is under the lock. The second process reads <code>dark, en</code> and only changes the language. It's easy to miss a condition here that would make even this lock useless. If, after reading, all fields from its own copy are applied to the fresh data, the theme will become light again. To merge, you need to know which fields the user actually changed.</p><p>&lt;spoiler title="How Settings Replacement Can Lead to a Missing File"&gt;</p><details><summary>How Settings Replacement Can Lead to a Missing File</summary><div><p>Another problem was discovered with saving settings. Data was written to a temporary file, then the old file was deleted, and the temporary file was renamed. If the process terminated between the deletion and the rename, there would be nothing to read at the usual path on the next launch.</p><p>On the test stand, instead of an emergency process termination, a deliberately failed <code>rename</code> call with a non-existent source file is used. After pre-deleting the target file, there's nothing to read. If the deletion is skipped, the old data remains at the old path after the same error.</p><p>In the corrected code, the temporary file replaces the target file without a separate deletion. This eliminates the interval during which settings had no file at the required path. Data integrity during power outages was not tested in this experiment.</p></div></details><a></a><h3>3. What Remained on Disk After 120 Runs</h3><p>The entire settings file on the test stand fits into two lines – <code>theme=light</code> and <code>language=en</code>. The processes are real, and the sequence of their actions reproduces the error mechanism. The old NetRuleRouter build was not run for these experiments.</p><p>The program includes ten scenarios, from a control run with a single process to two processes selecting different themes. Each scenario is run 12 times with a new file. The repetitions help verify if the same result is consistently achieved with a given sequence of events. The frequency of settings resets among users cannot be estimated from these runs.</p><details><summary>How to Reproduce Lost Updates in Two Processes on Rust</summary><div><pre><code>use std::{ env, fs, io::{self, BufRead, BufReader, Write}, path::{Path, PathBuf}, process::{Child, ChildStdin, ChildStdout, Command, Stdio}, time::Instant, }; fn read(path: &amp;Path) -&gt; String { fs::read_to_string(path).expect(
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K-Nets: Neural Networks Based on Kirchhoff&#x27;s Laws Without Softmax, LayerNorm, and Backprop</title>
+  <meta name="description" content="Modern deep neural networks (and transformers in particular) solve many complex problems. However, if you look at their internal structure from the perspective of circuit engineering and physics, you can notice several architectural problems: Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>K-Nets: Neural Networks Based on Kirchhoff&#x27;s Laws Without Softmax, LayerNorm, and Backprop</h1>
+    <p>Modern deep neural networks (and transformers in particular) solve many complex problems. However, if you look at their internal structure from the perspective of circuit engineering and physics, you can notice several architectural problems: Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125484/?utm_campaign=1125484&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 14:22:04 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Modern deep neural networks (and transformers in particular) solve many complex problems. However, if you look at their internal structure from the perspective of circuit engineering and physics, you can notice several architectural problems:</p><ul><li><p><strong>Complex nonlinearities (</strong><code><strong>Softmax</strong></code><strong>):</strong> require computing exponentials and global normalization across all sequence elements. This results in quadratic complexity <img alt="\mathcal{O}(T^2)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/69/69a/69a6c21adeae3d9256262bc405af94c5.svg"/> with respect to context length and is poorly transferable to simple hardware.</p></li><li><p><strong>Global normalization (</strong><code><strong>LayerNorm</strong></code><strong>):</strong> necessitates computing the mean and variance across the entire feature vector at each layer. This leads to a loss of computational locality, and in recurrent circuits, it destroys the system's potentiality.</p></li><li><p><strong>Activation outliers:</strong> due to the absence of hard physical signal boundaries in the layers, strong peak outliers occur. When attempting to compress such a model to 4 bits (<code>INT4</code>) without prior calibration, the quality noticeably degrades.</p></li><li><p><strong>Backpropagation of error (</strong><code><strong>backprop</strong></code><strong>):</strong> requires storing the graph of all intermediate activations in memory and propagating gradients backward through the entire network. In a physical analog chip, there are simply no feedback loops for this.</p></li></ul><p>On modern graphics cards, these problems are compensated by immense computational power and low-level optimizations like <code>FlashAttention</code>. However, in real physical systems (whether analog electronic circuits or biological neural networks), such global operations are absent. Everything there operates on basic conservation laws: currents divide according to Kirchhoff's rules, weak noise dissipates to ground, charge accumulates in capacitors, and connection conductances change locally.</p><p>In this article, we will examine the architecture of <strong>Kirchhoff Networks (</strong><code><strong>K-Nets</strong></code><strong>)</strong>, where familiar digital primitives are replaced by a mathematical model of a resistive-capacitive circuit. We will look at how the basic element of such a network is structured, provide PyTorch code, and test the results on real tasks.</p><h4>The Basic Cell: A Current Divider with a Grounded Sink</h4><p>At the core of the entire architecture lies an elementary electrical cell, which we have named <strong>Grounded Group Kirchhoff Activation (</strong><code><strong>Grounded GKA</strong></code><strong>)</strong>. Instead of passing the entire feature vector through <code>LayerNorm</code> and <code>Softmax</code>, we divide the features into small local groups of <img alt="N" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/8/8d/8d9/8d9c307cb7f3c4a32822a51922d1ceaa.svg"/> channels (e.g., <img alt="N = 8" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/6c/6ca/6ca0baeffc037bb59c297777794b6ad2.svg"/>).</p><p>Physically, each such group represents a parallel resistive-capacitive node connected to a power bus with a reference voltage <img alt="V_{\mathrm{ref}} = \gamma_N = \kappa\sqrt{N}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/7/71/71e/71e0af287ec5f45440d9a9c0002296d1.svg"/> and to a common ground (<img alt="\mathrm{GND} = 0\text{ В}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/2/28/28a/28a17ed5733807a692d8bc4f49032e9b.svg"/>). The node consists of four simple elements:</p><ol><li><p><strong>Local Automatic Gain Control (AGC):</strong> the input signal within the group is normalized by its root mean square (RMS). This makes the cell insensitive to the input signal's scale without referencing other groups.</p></li><li><p><strong>Upper controlled conductances (<img alt="G_{g,1}, \dots, G_{g,N}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/f/f5/f53/f535bfea39361c6a5bc6ca8d104404ae.svg"/>):</strong> nonlinear resistors that connect the power bus <img alt="V_{\mathrm{ref}}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/a/a1/a18/a18d287e678f9584b57b0c6efa37cd7c.svg"/> to the output nodes of the neurons <img alt="y_{g,i}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/b/b0/b00/b009e28410767451f54949c630430388.svg"/>. The conductance of each channel increases with a positive input signal <img alt="z_{g,i}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/3/3c/3c6/3c6af42fc2686708bcce0663828a8d53.svg"/> and decreases to zero with a strong negative one:</p></li></ol><img alt="G_{g,i}(z_{g,i}) = \left(\mathrm{softplus}(-z_{g,i}) + \delta\right)^{-2}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/8/87/87b/87bfdb3a91e45ffa3689e7df0a9b2fb9.svg"/><ol><li><p><strong>Grounded Sink (<img alt="G_{g,0}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c9/c9b/c9ba1a2c0cc62fbcb5e8bd432d7b8f75.svg"/>):</strong> an additional conductance that connects the node directly to ground. In the classic <code>Softmax</code>, the sum of probabilities is always one, so even if pure noise is input, one of the outputs must activate. Here, with weak excitation (<img alt="z_{g,i} \ll 0" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/63/63b/63b373b4972d65c72c449c1957b16d7b.svg"/>), the conductances <img alt="G_{g,i}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/3/30/306/306054250e56e7736f217adf47e4c30d.svg"/> tend to zero, and all current flows through the sink <img alt="G_{g,0}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c9/c9b/c9ba1a2c0cc62fbcb5e8bd432d7b8f75.svg"/> to ground. As a result, we get zeros at the output without division by zero or extraneous noise.</p></li><li><p><strong>Parallel Memory Capacitors (<img alt="C_{g,1}, \dots, C_{g,N}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/8/8c/8c4/8c43e0c3400390cbc6ca4f9375d35c1e.svg"/>):</strong> capacitances connected between each output node and ground. The voltage across such a capacitor is the output signal of the neuron <img alt="y_{g,i}(t)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c1/c1f/c1f1e5611a9a7d4d82d0a53e2f7a436f.svg"/>.</p></li></ol><p>According to Kirchhoff's first law, the equilibrium voltage at the output of each channel is determined by a simple conductance divider:</p><img alt="y^*_{g,i} = \gamma_N \frac{G_{g,i}}{G_{g,0} + \sum_{j=1}^N G_{g,j}}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/f/fe/fe1/fe1e7c867e95390daeb8367763698c2f.svg"/><p>If there are capacitors in the circuit (<img alt="C_{g,i} &gt; 0" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/d/d0/d06/d06d185f381fd8ceec0ed51f3b182276.svg"/>), the voltage does not jump instantaneously but gradually charges towards the equilibrium value <img alt="y^*_{g,i}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/2/26/267/267a6f4a71f40f2ff5436b6d5be0591d.svg"/>. We obtain the continuous <strong>K-Field</strong> model. If the capacitors are removed (<img alt="C_{g,i} \to 0" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/9/99/999/999ca547b9a1eca518df315e44ee42aa.svg"/>), the cell acts as an instantaneous algebraic divider without any exponentials or global normalization.</p><p>Interestingly, this circuit almost literally replicates the behavior of a biological neuron's membrane. The upper conductances correspond to excitatory sodium channels, the grounded sink acts like leaky potassium channels (which return the neuron to its resting state), and the membrane capacitance plays the role of the capacitor <img alt="C_{g,i}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c9/c99/c99dd67651515a8771ad62fa2d64f2dd.svg"/>.</p><figure><img alt="Equivalent circuit of the elementary Grounded GKA cell: local AGC, upper controlled conductances, grounded sink, and parallel memory capacitors" loading="lazy" src="https://habrastorage.org/r/w1560/extt/45/05/45/4505457222dc7365074c6a98a3a8f9bd.png" title="Equivalent circuit of the elementary Grounded GKA cell: local AGC, upper controlled conductances, grounded sink, and parallel memory capacitors"/><div><figcaption>Equivalent circuit of the elementary Grounded GKA cell: local AGC, upper controlled conductances, grounded sink, and parallel memory capacitors</figcaption></div></figure><p>Below is an implementation of such a cell in PyTorch. If the <code>dynamic=False</code> flag is set, it operates as a static divider. If <code>dynamic=True</code>, capacitive memory is added, which is conveniently computed on the GPU via Fast Fourier Transform (<code>irfft</code>) without slow time loops:</p><pre><code>import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class DynamicGroundedGKA(nn.Module):
+    def __init__(self, d_model: int, group_size: int = 8, kappa: float = 1.6, dynamic: bool = False):
+        super().__init__()
+        self.d_model = d_model
+        self.N = group_size
+        self.G = d_model // group_size
+        self.gamma_N = kappa * math.sqrt(group_size)
+        self.dynamic = dynamic
+        self.theta_0 = nn.Parameter(torch.zeros(self.G))
+        if dynamic:
+            self.psi = nn.Parameter(torch.zeros(d_model))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        B, T, D = x.shape
+        xg = x.view(B, T, self.G, self.N)
+        
+        # 1. Local AGC per group of N channels
+        rms = torch.sqrt(xg.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+        z = xg / rms
+        
+        # 2. Nonlinear conductances and grounded sink G0
+        cond = (F.softplus(-z) + 1e-3).pow(-2)
+        g0 = torch.exp(torch.clamp(self.theta_0, -8.0, 8.0)).view(1, 1, self.G, 1)
+        y_eq = (self.gamma_N * cond / (g0 + cond.sum(dim=-1, keepdim=True))).view(B, T, D)
+
+        if not self.dynamic:
+            return y_eq
+
+        # 3. Capacitive relaxation via causal convolution (FFT)
+        alpha = torch.sigmoid(self.psi).view(1, D, 1)
+        decay = 1.0 - alpha
+        t_idx = torch.arange(T, device=x.device, dtype=x.dtype).view(1, 1, T)
+        kernel = alpha * (decay ** t_idx)
+        
+        y_in = y_eq.transpose(1, 2)
+        n_fft = 1 &lt;&lt; (2 * T - 1).bit_length()
+        y_out = torch.fft.irfft(torch.fft.rfft(y_in, n=n_fft) * torch.fft.rfft(kernel, n=n_fft), n=n_fft)[..., :T]
+        return y_out.transpose(1, 2)</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h4>From Flat Attention to Linear Tree (K-Tree) and Strict Signal Boundaries</h4><p>If we connect such cells into a single continuous network (<code>K-Field</code>), we can derive several architectural modes directly from the same current balance equation:</p><ol><li><p><strong>Flat Limit (</strong><code><strong>K-Flat</strong></code><strong>, <img alt="\mathcal{O}(T^2)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/69/69a/69a6c21adeae3d9256262bc405af94c5.svg"/>):</strong> if we remove the hierarchy and capacitances, we get a direct analog of a transformer block, but using algebraic conductance dividers instead of exponential <code>Softmax</code>.</p></li><li><p><strong>Hierarchical Tree (</strong><code><strong>K-Tree</strong></code><strong>, <img alt="\mathcal{O}(T)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c5/c50/c508738c4351cd884124d3594a683c97.svg"/>):</strong> in electrical engineering, there is a classic method called <strong>Kron reduction</strong> (elimination of internal nodes of an electrical circuit through Schur complement). If we divide a long sequence of tokens into local blocks of <img alt="m" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/6f/6f8/6f8f57715090da2632453988d9a1501b.svg"/> elements and collapse internal nodes into coarser super-nodes, then at the upper levels of the hierarchy, information exchange between distant text segments occurs through a conductance tree. The computational complexity drops from quadratic <img alt="\mathcal{O}(T^2)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/6/69/69a/69a6c21adeae3d9256262bc405af94c5.svg"/> to linear <img alt="\mathcal{O}(T)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c5/c50/c508738c4351cd884124d3594a683c97.svg"/>. This eliminates the need to store a gigantic KV cache: the entire past context is already collapsed into the tree nodes and capacitor charges.</p></li></ol><p>In addition to linear complexity, this physical scheme yields three more important mathematical consequences (formalized as five theorems in the preprint):</p><ul><li><p><strong>State confinement in a hypercube:</strong> the voltage at any node cannot physically drop below ground (<img alt="0\text{ В}" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/0/07/073/07316838e14c6aaaee62fe3f3be9f216.svg"/>) and cannot exceed the bus voltage <img alt="V_{\mathrm{ref}} = \gamma_N" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/b/b4/b4e/b4eecb5db902d71d23252461794d6f1d.svg"/>. If residual connections are built as convex combinations with bounded weights, no infinite outliers will occur in any layer. This allows weights and activations to be compressed into 4 bits (<code>W4A4</code> / <code>INT4</code>) without any calibration datasets: the quantization step is predetermined by the circuit's physics.</p></li><li><p><strong>Local learning without </strong><code><strong>backprop</strong></code><strong>:</strong> since the circuit is described by a single variational potential (Zallice co-content at <img alt="k = 1.5" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/4/47/475/4756b12e03db8b236919fa0bcbe88ca3.svg"/>), it can be trained using <code>Equilibrium Propagation</code>. The network first relaxes freely to equilibrium, then a weak target signal is applied to the output, and each connection updates its conductance strictly locally based on the difference of squared voltages across its ends. No global gradient graph is required.</p></li><li><p><strong>Why </strong><code><strong>LayerNorm</strong></code><strong> interferes with physics:</strong> it is rigorously proven in the paper that inserting standard <code>LayerNorm</code> into a recurrent circuit destroys the symmetry of the Jacobian matrix. The system ceases to be potential (loses its Lyapunov function), and local learning without <code>backprop</code> begins to converge noticeably worse.</p></li></ul><h4>What the Tests on Real Hardware Showed</h4><p>To test the theory in practice, we conducted four experiments on a standard NVIDIA Tesla T4 graphics card in Google Colab. All models are written in pure PyTorch without using custom CUDA or Triton kernels.</p><h3>1. Scaling by Sequence Length (up to T = 8192)</h3><p>We compared the time for one full training step (forward and backward pass) and peak video memory consumption for 4-layer models (<img alt="D = 256" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/a/aa/aa4/aa4691e6412d9c7d9bee3db624247837.svg"/>) as the context length increased from 128 to 8192 tokens.</p><div><div><table><tbody><tr><th><p>Length <img alt="T" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/b/b9/b9e/b9ece18c950afbfa6b0fdbfa4ff731d3.svg"/></p></th><th><p>Pre-LN Transformer</p></th><th><p><code>K-Tree</code> (<img alt="\mathcal{O}(T)" loading="lazy" src="https://habrastorage.org/getpro/habr/formulas/c/c5/c50/c508738c4351cd884124d3594a683c97.svg"/>)</p></th><th><p><code>K-Field</code> (RC-field)</p></th><th><p><code>K-Tree</code> Speedup</p></th></tr><tr><td><p>128</p></td><td><p>8.49 ms</p></td><td><p>38.95 ms</p></td><td><p>33.79 ms</p></td><td><p>0.22x</p></td></tr><tr><td><p>512</p></td><td><p>22.33 ms</p></td><td><p>38.28 ms</p></td><td><p>56.45 ms</p></td><td><p>0.58x</p></td></tr><tr><td><p>1024</p></td><td><p>67.48 ms</p></td><td><p>39.74 ms</p></td><td><p>62.01 ms</p></td><td><p><strong>1.70x</strong></p></td></tr><tr><td><p>2048</p></td><td><p>216.15 ms</p></td><td><p>75.64 ms</p></td><td><p>123.42 ms</p></td><td><p><strong>2.86x</strong></p></td></tr><tr><td><p>4096</p></td><td><p>734.13 ms</p></td><td><p>154.93 ms</p></td><td><p>240.59 ms</p></td><td><p><strong>4.74x</strong></p></td></tr><tr><td><p>8192</p></td><td><p>2945.41 ms</p></td><td><p><strong>307.03 ms</strong></p></td><td><p><strong>507.72 ms</strong></p></td><td><p><strong>9.59x</strong></p></td></tr></tbody></table></div></div><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

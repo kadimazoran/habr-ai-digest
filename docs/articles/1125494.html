@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why We Wrote Our Own &quot;Stenograf&quot; When There Are Already Plenty of Transcription Services</title>
+  <meta name="description" content="We discussed the task with the client precisely, but there&#x27;s nothing in the correspondence. Ah, yes, it was during a call... Now we need to find which one and recall how it ended. This is how &quot;Stenograf&quot; began: first, a script for searching records, then a service with short summaries">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why We Wrote Our Own &quot;Stenograf&quot; When There Are Already Plenty of Transcription Services</h1>
+    <p>We discussed the task with the client precisely, but there&#x27;s nothing in the correspondence. Ah, yes, it was during a call... Now we need to find which one and recall how it ended. This is how &quot;Stenograf&quot; began: first, a script for searching records, then a service with short summaries and links to project correspondence. We explain why we built our own, even though there are already plenty of transcription services. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/amiga_ru/articles/1125494/?utm_campaign=1125494&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 15:22:31 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/26/c2/d7/26c2d77aa1c1caca621d63d9e073b1d3.png"/></figure><p>Hola, Amigos! This is Dmitry Tarasov, CEO of <a href="https://amiga.ru/">Amiga</a>.</p><p>It happens that I'm looking for something in correspondence with a client on Telegram. I've tried different search queries, searched my own messages. And then it dawns on me that we discussed this during a call.</p><p>This made me want to be able to search all my calls just like I search correspondence. I remember a couple of words from a conversation, type them into the search, and listen to what we decided in the end.</p><p>I solved this problem for myself quite quickly. I wrote a Python script, transcribed the recordings on my Mac, and organized them by project folders. I gained the ability to search through meetings. The Amiga team still had to search through me :)</p><p>Now we have our own service called "Stenograf" (Stenographer). You can select a project, specify who spoke, approximately when, and search across all these meetings at once. From the results, you can jump to the exact moment in the recording where the desired phrase was spoken.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/ed/28/d6/ed28d62b6a5fb4b8cf8912c33895ae17.png"/></figure><h3>What I Search For There</h3><p>When I review an estimate before sending it to a client, I periodically wonder where a particular task came from. Did the client ask for it? Did we suggest it? And did the client like our suggestion so much that they are willing to pay for it?</p><p>For example, we were calculating a service for video consultations. A person pays for an hour, clicks a link, and talks to a specialist. If they finish in half an hour, what do we do with the remaining money? And if the person wants to rewatch the consultation later, do we record it?</p><p>If you ask me if we discussed recording with the client, I'll say yes. We even talked about who would have access to the video later. But recording was not included in the cost of the first version.</p><p>Why? We revisited this issue during the same meeting and discussed that we could launch without recording. Later, the client asked for a separate estimate of how much it would cost to record and store the video. We also calculated the recalculation based on actual time separately.</p><p>Therefore, I usually look for other mentions of the same task during the meeting. On the first match, I would confirm I was right and go figure out where the recording was omitted from the estimate.</p><h3>How We Did It</h3><p>Back to my script. I extracted audio from video using ffmpeg, converted it to a single channel and a frequency of 16 kHz. Then, on a Mac with Apple Silicon, I ran mlx-whisper.</p><pre><code>result = mlx_whisper.transcribe( 
+    wav, 
+    path_or_hf_repo="mlx-community/whisper-large-v3-turbo", 
+    language="ru", 
+    verbose=False, 
+) 
+
+with open(out_json, "w", encoding="utf-8") as f: 
+    json.dump(result, f, ensure_ascii=False) 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>For searching, <code>result["text"]</code> would have been sufficient for me. But I saved the entire response, and within <code>segments</code>, each piece of text has a start and end time. This means we already know which second to rewind to when I find the desired phrase in the text.</p><p>By the way, if you're building something similar, pay attention to where you store intermediate files. I always saved the audio to <code>audio_16k.wav</code>. If the file already exists, why extract it from the video again?</p><p>Because I might have put the next meeting in the same folder :) In that case, the script would successfully transcribe the previous one and save the result under the new one's name.</p><p>While you're using it yourself, you at least know that you need a separate folder for each meeting. Now imagine I sent this script to all our project managers.</p><p>In "Stenograf," an Amiga employee logs in with their account, selects a project, and uploads audio or video.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/d9/d7/5a/d9d75abc439ec8fe982124a14c700fd6.png"/></figure><p>If I missed a meeting, I first open the summary. I check what was agreed upon, what we need to do, and what we expect from the client. If I attended the meeting myself and need to clarify something specific, I usually go directly to the transcription.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/51/52/4c/51524c53354fe834188198332279bfd1.png"/></figure><p>Let's say the summary states that we will send an estimate on Friday. I'm interested if there was a preceding phrase like "if we receive the documentation from you by Wednesday." I click on the timestamp next to the utterance and listen. If necessary, I send the Amiga team a link to that segment. They should already have access to the meeting.</p><h3>Why We Got Into Development When All This Can Be Bought</h3><p>I could have bought transcription services even before I started writing the script. And if my wishes had ended there, I would now be spending a long time explaining why we need to develop and maintain another service at our own expense.</p><p>I'll tell you what I needed next.</p><h4>Sending Meeting Summaries to Telegram</h4><p>We added a "Copy" button. I click it, paste it into the chat, and get a mess of hashes and vertical bars. Anyone who has ever copied a table from Markdown will understand.</p><p>We started figuring out how to fix it. At the same time, we looked at the summaries themselves, which I intended to send. In one of the meetings, we ended up with over five and a half thousand characters. I wouldn't read such a message in a chat myself.</p><p>And what do I want to send to the client based on the same call about video consultations? Something like this.</p><blockquote><p>Colleagues, the first version includes the video consultation itself. Recording and storage of the video will be calculated separately.</p><p>There's still a question about payment. If the consultation ends early, from what minute do we recalculate the cost and how do we round the time?</p></blockquote><p>And a link to the meeting, if everyone has access. All the discussion, the options we rejected, and other details I would leave in "Stenograf."</p><p>For the short version, we wrote a separate module. For each agreement, we show what we're doing, who is taking on the task, and by when. If no deadline is set, I want to see it before I send the message. It's quite possible that I was supposed to set the date.</p><p>We put both HTML and plain text into the clipboard. Then, the application where you paste the summary itself chooses what it can display. In that meeting, we reduced over five thousand characters to less than two and a half.</p><h4>What Does Yuri Have to Do With It</h4><p>At Amiga, we have another internal service. We call it Yuri. Project managers use it when preparing for a client meeting or seeking advice on how to respond to an email.</p><p>For example, a project manager forwards a client's message to me and asks what to reply. And I have no idea what they've written to each other before, what we've already promised, and why the client is even asking about it. As a result, to reply to a couple of lines, I have to ask for the entire correspondence.</p><p>In Yuri, for a project, we collect correspondence from email and chats, and save verified decisions. It also has profiles of the people we communicate with on the client's side. You can choose who you're replying to, attach their message, and ask for help with the response. And if everything was agreed upon verbally, Yuri faces the exact same problem as I did at the beginning of the article.</p><p>Therefore, on one of the projects, we connected "Stenograf" to it.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/69/58/9d/69589d7292cf2364246ca134333a7d1c.png"/></figure><p>For example, let's take the same video consultations. The situation is hypothetical. Suppose the client writes to me that they didn't find the consultation recording in the estimate. I open the correspondence and see that they did indeed ask for it to be calculated. Then I can go to the Amiga team with the question of why it wasn't calculated.</p><p>Or, I can ask Yuri first.</p><blockquote><p>Please check what the client and I decided regarding the consultation recording during our call and what he later requested in correspondence. Did we promise to include it in the first version or send a separate estimate? Give me the links so I can review them.</p></blockquote><p>In "Calls," you can find the phrase yourself, filter utterances by a specific participant, and go to the recording in "Stenograf." And if I've already found the relevant part, I can directly pass that utterance to Yuri with a question. He will also pull up what was said before it.</p><p>Why? For example, to understand what exactly the client meant by "let's remove this for now." Recording the video or recalculating the cost? Both were discussed in one meeting.</p><p>Then I would check if we sent a separate estimate at all. If we did, the easiest way is to find the email and forward it to the client. And if we forgot, I would first find out from the Amiga team when we will send it. Explaining to the client why the recording is not in the first version is quite strange in both cases. He knows that himself.</p><p>You can also give Yuri your own draft response for review. The project manager ultimately sends the email. Yuri doesn't have this capability.</p><h3>How Yuri Pulls Meetings from "Stenograf"</h3><p>We connected our two services via MCP. For this task, four methods were needed.</p><div><div><table><tbody><tr><th><p>Method</p></th><th><p>What We Get</p></th></tr><tr><td><p><code>list_recordings</code></p></td><td><p>List of project meetings</p></td></tr><tr><td><p><code>get_recording</code></p></td><td><p>Meeting card, link, and processing status</p></td></tr><tr><td><p><code>get_transcript</code></p></td><td><p>Transcription in parts</p></td></tr><tr><td><p><code>get_speaker_turns</code></p></td><td><p>Who said what and when</p></td></tr></tbody></table></div></div><p>Every 15 minutes, Yuri checks for changes in the connected project. It might seem like once you've fetched a new meeting, you're done. But then you can find the meeting by phrase, but not always by the person who spoke it. Sometimes the text is ready, but "Stenograf" is still figuring out who said what. Therefore, we fetch the text immediately and return later for speaker segmentation.</p><p>There's another peculiarity with long meetings. While Yuri is fetching the transcription in parts, it might be updated in "Stenograf." So, we read the card for the same meeting twice. Here's a simplified code snippet.</p><pre><code>const before = await inspect(recording) 
+const text = await readTranscript(recording.id) 
+const turns = before.diarization === 'ready' 
+  ? await readSpeakerTurns(recording.id) 
+  : [] 
+const after = await inspect(recording) 
+
+if (before.updated !== after.updated || 
+    before.diarization !== after.diarization) { 
+  throw new Error('Meeting changed during download') 
+} 
+
+return { text, turns } 
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>If anything has changed during this time, we re-read the meeting. In the production code, we also check that we received all parts of the transcription and that they belong to the correct meeting and project.</p><h3>Why I Prefer My Own "Stenograf"</h3><p>If I still only needed to search my own calls, I would continue using the script. It suited me perfectly. And now we have another service that we pay for. We store recordings, manage access, figure out why a meeting wasn't processed, and maintain integration with Yuri. All of this costs money.</p><p>But we needed our project managers to be able to pass specific client utterances to Yuri and see what they discussed before that. I can ask the Amiga team how long such a modification would take. If I'm happy with the estimate, we do it. I'm even curious how many transcription service subscriptions we'd need to buy for them to develop integration with our Yuri :)</p><p>I'm thinking now that it would be convenient to jump directly from a line in the estimate to the part of the meeting where we discussed that task. Especially when I'm reviewing the estimate, and I was the one who suggested adding the task and no longer remember why.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

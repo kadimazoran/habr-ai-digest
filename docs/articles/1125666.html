@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What does it mean to explain a neural network&#x27;s decision? Part 1. From important features to graph interventions</title>
+  <meta name="description" content="How can we understand the basis on which a neural network makes its decisions? Can we trust the explanations provided by modern interpretation methods? And why does removing the most important feature sometimes not change the model&#x27;s prediction at all? In this article, we summarize our five yea">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>What does it mean to explain a neural network&#x27;s decision? Part 1. From important features to graph interventions</h1>
+    <p>How can we understand the basis on which a neural network makes its decisions? Can we trust the explanations provided by modern interpretation methods? And why does removing the most important feature sometimes not change the model&#x27;s prediction at all? In this article, we summarize our five years of experience with interpretable AI (XAI) and attempt to trace the evolution of interpretation requirements—from assessing the importance of input data to investigating the internal mechanisms of neural networks and the origin of their capabilities. Using graph neural networks as an example, we will examine the most interesting interpretation approaches, their limitations, and how attempts to overcome them lead to new research questions. Most of the discussed ideas are applicable to other areas of deep learning. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125666/?utm_campaign=1125666&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 27 Dec 2026 12:18:02 GMT
+    </p>
+  </header>
+  <main>
+<div><h2>Introduction</h2><p>This article is the quintessence of our five years of experience with AI model interpretation methods. During this time, we have tried quite a few algorithms and approaches, and even created our own framework for analyzing graph neural networks. And while initially we were interested in which method best explains predictions, over time the question of what exactly we mean by an explanation of the model has become increasingly important.</p><p>First, let's answer the question: why interpret a model if everything works fine? Because it might not be working the way we think it is, or it might suddenly stop working. Here's a practical example. Colleagues developed a detector for document orientation from photos: upright, rotated 90, 180, or 270 degrees. During testing, everything worked great, with nearly 100% accuracy. However, during operation on real tasks, the accuracy dropped to random guessing. We started investigating and found that the model had learned to detect an artifact left by the tool used to rotate images when creating the training dataset. It was imperceptible to the naked eye. An interpretation method helped us understand what the model was "looking at" when making a decision and find the "flaw." And how many other cases are there where the problem is not so obvious? This is where tools that allow us to look inside the model and understand what's happening there are needed.</p><p>To begin, let's define our terms. <strong>Interpretability is the ability to obtain a human-understandable and verifiable description of what information a model relies on and how it uses that information to produce a result</strong>. We will call the description itself an explanation. Thus, the object of our study is the trained model.</p><p>It is useful to distinguish between two characteristics:</p><ul><li><p><strong>Plausibility</strong> — how well the explanation aligns with our understanding of how the task should be solved.</p></li><li><p><strong>Faithfulness</strong> — how accurately the explanation describes how the given model solves the task.</p></li></ul><p>The difference is important when we know perfectly well how the task should be solved. Then it's easy to be pleased with an explanation that matches the correct solution and stop the investigation there. It will become clear later why this is not advisable.</p><p>The basis of this discussion is our work <em>From Attribution to Mechanisms: Explanatory Claims and Evidence in Graph Neural Models</em>, which is being prepared for publication. In it, we attempted to trace the evolution of interpretability requirements. I'll say right away that from a historical perspective, things were more complex, and such a chronology cannot be definitively asserted. Many directions arose and developed in parallel. But for the sake of creating a narrative where one thing flows from another, we will pretend that this was the case.</p><p>We will primarily discuss graph neural networks. Many ideas came from computer vision and text processing, so a significant portion of the reasoning is applicable there as well. And when these ideas are transferred to the graph domain, new effects sometimes arise.</p><h2>A Little About Graphs and Graph Neural Networks</h2><p>A graph can represent quite a lot. In a social network, nodes are users, and edges are connections between them. In a recommendation system, some nodes might represent users, others products, and an edge appears when a purchase is made. In a citation graph, nodes are articles. In a molecule, nodes are atoms.</p><p>We can predict various things. Is an account a bot? What product will a user prefer to buy? Does a molecule have a certain property? In the first case, we classify a node; in the second, we predict the existence of an edge; in the third, we classify the entire graph.</p><p>How does a neural network even work with such input? Let's take the most common type of graph neural network (GNN) with message passing. Each node has a feature vector. For an atom, for example, it might encode what chemical element it is, how many bonds it has, whether it's part of an aromatic ring.</p><p>In each layer, a node receives messages from its neighbors. These messages need to be combined somehow, as one node might have two neighbors, while another might have two thousand. We could, for example, sum the message vectors or take the element-wise maximum. Then, using the resulting vector and the node's own vector, the neural network computes its new representation, also known as an embedding.</p><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I Wanted to Build an Autonomous AI Development Team. Paperclip, Codex + Harness</title>
+  <meta name="description" content="When you have several of your own IT products, the idea of entrusting development to an AI team seems very attractive. Not a single agent to whom you constantly explain what to do next, but a full-fledged team: manager, developers, code review, QA, its own backlog, task dependencies, and automatic w">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I Wanted to Build an Autonomous AI Development Team. Paperclip, Codex + Harness</h1>
+    <p>When you have several of your own IT products, the idea of entrusting development to an AI team seems very attractive. Not a single agent to whom you constantly explain what to do next, but a full-fledged team: manager, developers, code review, QA, its own backlog, task dependencies, and automatic work resumption. I decided to test this idea on real projects. I deployed Paperclip on my server, connected Codex and GitHub, and built the structure of an engineering team. After about a month of experimentation, I came to an unexpected conclusion: orchestrating AI agents does not replace the engineering process. And if the orchestrator itself works unstably, development management easily turns into managing the orchestrator. I will tell you what happened, what problems I had to diagnose at the Paperclip source code level, and why I decided to change the approach. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125646/?utm_campaign=1125646&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 27 Dec 2026 11:09:50 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/8d/a1/38/8da13865add97569ea9aea56ba174e64.png"/></figure><p>When you have several of your own IT products, the idea of entrusting development to an AI team seems very attractive. Not a single agent to whom you constantly explain what to do next, but a full-fledged team: manager, developers, code review, QA, its own backlog, task dependencies, and automatic work resumption.</p><p>I decided to test this idea on real projects. I deployed Paperclip on my server, connected Codex and GitHub, and built the structure of an engineering team. After about a month of experimentation, I came to an unexpected conclusion: orchestrating AI agents does not replace the engineering process. And if the orchestrator itself works unstably, development management easily turns into managing the orchestrator.</p><p>I will tell you what happened, what problems I had to diagnose at the Paperclip source code level, and why I decided to change the approach.</p><h3>Why I Needed Paperclip at All</h3><p>I work as a Product Manager in IT. In parallel, I develop several of my own products: an audio and video processing service, an analytical platform, an AI content management tool, and a bilingual technology media outlet.</p><p>For me, AI development is an opportunity to translate a product specification into a working product without assembling a separate engineering team for each project.</p><p>My target scheme looked like this:</p><ul><li><p><strong>Product Owner</strong> defines requirements, priorities, and makes release decisions.</p></li><li><p><strong>AI Engineering Manager</strong> decomposes specifications, plans implementation, and manages dependencies.</p></li><li><p><strong>AI Software Engineer</strong> implements tasks.</p></li><li><p><strong>AI Reviewer &amp; QA</strong> independently verifies changes and acceptance criteria.</p></li></ul><p>Initially, the structure was more complex. I created 12 agents, including separate developers, reviewers, and QA for different products, as well as DevOps and Integration Engineer roles. Then I reduced the active team to three general roles. I moved nine agents to Paused.</p><p>Paperclip was installed on an Ubuntu VPS. Executors used Codex via a connected ChatGPT subscription, code was stored in GitHub. Publication of working branches was by agreement, merge and deployment only with my permission. We disabled timed heartbeat agent launches.</p><p>I wanted to get not just an AI that writes code, but a managed development process.</p><h3>Problem #1. An Isolated Folder Turned Out Not to Be an Isolated Project</h3><p>The most telling incident occurred during the development of the MVP for a technology media outlet using Next.js, Payload CMS, and PostgreSQL.</p><p>The agent reported that it had created an isolated application in the <code>media/</code> directory, implemented EN/RU routes, CMS, migrations, an editorial API, and several checks.</p><p>The report contained a strange clarification: the code for my other product, a bot, was not changed.</p><p>We started checking the workspace. It turned out that the new product was physically located inside the Git repository of this bot. A separate folder, but the same Git root, the same origin, and the same branch as the other project.</p><p>The agent had already managed to make local commits.</p><p>The application itself was written, but in the wrong repository. File isolation did not mean project isolation.</p><p>We stopped development, saved the commits and uncommitted changes, connected a separate media repository, and moved 89 application files. We did not delete the original working tree. Secrets, dependencies, and local build results were not copied. A working branch and a draft PR appeared in the correct repository.</p><p>For subsequent launches, the mandatory preliminary check became:</p><pre><code>pwd
+git rev-parse --show-toplevel
+git status --short --branch
+git remote -v
+git rev-parse HEAD</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The last output with the URL needs to be sanitized before publishing the report if the remote contains credentials.</p><p><strong>Conclusion:</strong> The project name on the task board and the correct working directory are different things. The agent must check the physical execution context before the first write to the file system.</p><h3>Problem #2. There's a Task, the Agent is Working, but Development Isn't Moving</h3><p>The next error was partly my fault.</p><p>Instead of creating a manageable backlog first, I gave the agents too broad a task: implement the MVP according to the approved specification. This was practically a whole project phase, not a single engineering task.</p><p>Initially, development did proceed: commits appeared, migrations were applied, tests were added, the PR was updated. But after the completion of individual runs, the task periodically remained unfinished without confirmation of the next execution.</p><p>Paperclip initiated recovery. The agent reported that it had returned the task to the queue, saved the branch, and handed over the work to the assigned executor. The next run might again be engaged in recovery, not implementation.</p><p>The interface alternated between messages:</p><ul><li><p><code>legacy_execution_requires_reconciliation</code></p></li><li><p><code>Board access required</code></p></li><li><p><code>Retry is waiting for Paperclip to verify that the previous execution stopped</code></p></li></ul><p>The last message meant that Paperclip could not confirm the stop of the previous execution.</p><p>We even gave the developer a separate permission for Retry. This did not eliminate the looping mechanism itself.</p><p>Meanwhile, the independent verification task remained blocked by a dependency on unfinished implementation.</p><p>At some point, I was looking at another Working status and realized that the agent was busy not with creating the product, but with figuring out why it couldn't start creating the product.</p><p>I don't have an exact token count spent on these cycles. But I saw repeated runs without new engineering results. Continuing in this mode made no sense.</p><p>Here it is important to distinguish two reasons:</p><ol><li><p><strong>Improper work organization:</strong> task too large, weak completion boundaries, and inconvenient review handover scheme.</p></li><li><p><strong>Technical problem with the orchestrator:</strong> repeated recovery attempts did not guarantee the resumption of useful work.</p></li></ol><p>Decomposition alone will not fix the second problem.</p><h3>Problem #3. The Agent Got Stuck Between Pausing and Paused</h3><p>When I decided to stop the cyclic runs and rebuild the backlog, another problem arose: the AI Engineering Manager got stuck at the stopping stage.</p><p>The API returned something like this:</p><pre><code>{
+  "status": "paused",
+  "lifecycleState": "pausing",
+  "lifecycleHolds": [],
+  "lifecycleError": null
+}</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>In the interface, the agent was displayed as a Pausing agent and was unavailable for launch. Retrying the lifecycle operation returned HTTP 200, but the state did not change.</p><p>Diagnosis of the existing Paperclip database showed the reason for the wait:</p><pre><code>legacy_stop_unproven
+attempts: 36
+host_complete: false</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Paperclip considered that it could not prove the stop of one or more historical runs.</p><p>We investigated four old canceled runs. They were in a terminal state but lacked a complete stop confirmation record that the lifecycle worker expected.</p><p>Three were related to suppressing a recovery attempt:</p><pre><code>legacy_disposition_repair_suppressed</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The fourth was related to waiting for provider quota:</p><pre><code>provider_limit_wait</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>An important point: the absence of a PID does not in itself prove that the request to the model was not executed. Therefore, simply acknowledging all canceled runs as stopped would not be safe.</p><p>The problem turned out to be not unique. In the Paperclip project, there were <a href="https://github.com/paperclipai/paperclip/issues/17718">issue #17718</a> and two related fixes — <a href="https://github.com/paperclipai/paperclip/pull/18072">PR #18072</a> and <a href="https://github.com/paperclipai/paperclip/pull/22671">PR #22671</a>. As of the preparation of this article, December 27, 2026, they remained open.</p><h3>How We Fixed Paperclip</h3><p>To diagnose and fix the orchestrator itself, I connected Codex directly. I did not assign this task to an agent within the system that was already incorrectly managing its lifecycle.</p><p>At that time, version <code>2026.1214.0</code> of Paperclip was running on the server.</p><p>The task was not just to get the manager out of pausing, but to restore the normal stopping logic without disabling safety checks and without manually correcting states in the database.</p><p>We checked three modules:</p><pre><code>agent-execution-stop.js
+recovery/disposition-repair.js
+recovery/legacy-continuation.js</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><h4>Fixing Stop Confirmation</h4><p>During diagnostics, it was found that old runs were canceled in two scenarios before the adapter started — <code>owned_lifecycle</code> and <code>recorded_disposition</code>.</p><p>The events and saved data contained confirmation that the provider's work had not started:</p><pre><code>accountingProviderWorkStarted = false</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>There were also records of temporary workspace cleanup and a completion event. However, the <code>preparationSettledAt</code> field, which the initial version of our fix required, was missing.</p><p>The first candidate passed nine tests on mocks, but verification against real historical records rejected it:</p><pre><code>Stop remains unproven with the candidate.
+Deployment blocked.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>This is one of the most useful moments of the entire experiment. The tests were green, but the real scenario was not covered. The installer did not replace the working modules, and we returned to diagnostics.</p><p>In the new version, we started considering alternative, mutually agreed-upon evidence of cancellation before calling the adapter. For waiting for quota, we checked a separate scenario with an explicit record of <code>providerWorkStarted=false</code> and a corresponding event.</p><p>The verification logic is simplified as follows:</p><pre><code>// Pseudocode, not the actual diff patch. 
+function hasLegacyStopProof(run, evidence) {
+  if (
+    evidence.hasLiveProcessOrSession ||
+    evidence.hasLiveLease ||
+    evidence.hasPendingCleanup
+  ) {
+    return false;
+  }
+
+  return (
+    run.status === "cancelled" &amp;&amp;
+    run.executionStage === "settled" &amp;&amp;
+    evidence.matchesKnownPreDispatchPath &amp;&amp;
+    evidence.providerWorkStarted === false &amp;&amp;
+    evidence.hasMatchingTerminalEvent &amp;&amp;
+    evidence.cleanupVerifiedForThisPath
+  );
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>This is an additional proof path for specific legacy scenarios, not a replacement for all Paperclip checks. In particular, the absence of a field confirming the provider's start cannot be interpreted as an explicit <code>false</code>.</p><h4>Limiting Repeated Recoveries</h4><p>In two recovery modules, we also changed the retry policy: no more than two recoveries without progress per episode, suppression of duplicates, separate handling of quota waits.</p><p>Conceptually:</p><pre><code>// Pseudocode for recovery policy.
+if (waitingForProviderQuota) {
+  return WAIT_PROVIDER;
+}
+
+if (duplicateRecovery) {
+  return SUPPRESS_DUPLICATE;
+}
+
+if (episode.noProgressRecoveries &gt;= 2) {
+  return BLOCK_AND_REPORT;
+}
+
+return SCHEDULE_RECOVERY;
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The limit should take into account the saved episode history, not reset with each new worker launch. Otherwise, the protection against infinite Retry itself turns into infinite Retry.</p><h4>Pre-Installation and Deployment Check</h4><p>We used the existing database and working installation. We did not create new infrastructure.</p><p>The procedure was as follows:</p><ol><li><p>Compare checksums of installed modules with the expected version.</p></li><li><p>Test the candidate on automated regressions and real historical records.</p></li><li><p>Ensure there are no active runs or pending wakes, and the manager is manually paused.</p></li><li><p>Save original files for rollback.</p></li><li><p>Install the patch and perform one controlled service restart.</p></li><li><p>Check the health API, agent status, and queue.</p></li><li><p>Test the recovery policy on installed modules and reproduce the rollback in a temporary directory.</p></li></ol><p>The new version passed 15 local tests. Then, a pre-installation check on real records was performed. After restarting, the manager indeed exited the stuck state:</p><pre><code>{
+  "status": "paused",
+  "lifecycle_state": "paused",
+  "lifecycle_holds": ["manual"],
+  "pending_runs": 0,
+  "pending_wakes": 0,
+  "stop_proven": true
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The health API returned <code>ok</code>, there were no unplanned systemd restarts or new service error lines upon checking.</p><p>Thus, the hang in pausing was resolved on the working server. Checks of the installed Recovery policy also passed, although we did not manage to confirm long-term operation of all recovery variants.</p><p>This is a local hotfix for a specific version, not a universal Paperclip fix. I present the logic in pseudocode: applying it as a ready-made patch without checking the version, real events, and regressions is not possible.</p><h3>Problem #4. Pool Exhausted, Although Limits Were Restored</h3><p>After recovery, the manager resumed work and created 12 new tasks for the media. We finally got decomposition by functional blocks with dependencies and a separate final check.</p><p>But the manager could not complete the backlog organization: a <code>Pool exhausted</code> message appeared after <code>ACP agent reported a terminal limit failure</code>.</p><p>Paperclip suggested rechecking availability in almost a day.</p><p>I opened the data for the connected subscription. The result of checking Codex usage by Paperclip itself showed:</p><div><div><table><tbody><tr><th><p>Window</p></th><th><p>Used</p></th><th><p>Remaining</p></th><th><p>Access Granted</p></th></tr><tr><td><p>5 hours</p></td><td><p>44%</p></td><td><p>56%</p></td><td><p>Yes</p></td></tr><tr><td><p>7 days</p></td><td><p>38%</p></td><td><p>62%</p></td><td><p>Yes</p></td></tr></tbody></table></div></div><p>The check status was <code>ok</code>, and <code>limitReached=false</code> for both windows.</p><p>This was one connected account, not an actually exhausted set of paid API keys. Nevertheless, the task continued to wait.</p><p>There are similar reports in the upstream: <a href="https://github.com/paperclipai/paperclip/issues/23298">#23298</a> and <a href="https://github.com/paperclipai/paperclip/issues/20548">#20548</a>. One of the mechanisms is related to an outdated record about provider limits, another to reinterpreting the quota reset time. PR #26833 proposes a fix for the second scenario.</p><p>I am not claiming that this specific PR would have fixed the failure on my installation. We did not confirm the exact cause of the new hang on the server and did not deploy this patch.</p><p>At this stage, I decided to stop the experiment. Not because the project is impossible to fix, but because further time spent on its maintenance was already hindering the main goal — the development of my products.</p><h3>Why I Chose Harness, Not Another Orchestrator</h3><p>Paperclip and Harness Engineering are not mutually exclusive technologies. Paperclip can distribute work among agents, and Harness defines the environment and rules within which they perform the work.</p><p>My mistake was starting with the organizational structure of an AI team without establishing a sufficiently strict engineering framework within the repositories themselves.</p><p>Now I've decided to change the order.</p><p>By harness, I mean not a long prompt, nor another agent management application, but a set of verifiable mechanisms around the model:</p><ul><li><p>canonical product specification;</p></li><li><p>rules for working with the repository;</p></li><li><p>decomposition, dependencies, and acceptance criteria;</p></li><li><p>isolated working environment;</p></li><li><p>reproducible tests and CI;</p></li><li><p>change and access control;</p></li><li><p>independent review where the cost of error is high;</p></li><li><p>terminal work states and stop rules.</p></li></ul><p>This aligns with the approach described in the OpenAI article <a href="https://openai.com/index/harness-engineering/">Harness engineering: leveraging Codex in an agent‑first world</a>.</p><p>I am not abandoning Spec-Driven Development. The specification answers the question of <strong>what should be implemented</strong>, Harness answers <strong>how the agent should implement it and prove the correctness of the result</strong>.</p><h3>How Development Will Be Organized Now</h3><p>We have agreed on a unified approach: Direct Codex + repository-based Harness. Paperclip is currently excluded from the mandatory development loop.</p><p>The repository retains existing SDD documentation, and a compact <code>AGENTS.md</code> directs the agent to the current specification, rules, tests, and limitations. There's no need to copy all documentation into one huge file.</p><p>Before starting each task, we define:</p><ul><li><p>goal and specification requirements;</p></li><li><p>priority and dependencies;</p></li><li><p>what is included and not included in the scope;</p></li><li><p>acceptance criteria;</p></li><li><p>method of result verification.</p></li></ul><p>Codex works with one limited task. Upon completion, it provides a diff, SHA, results of actually performed checks, known limitations, and residual risks.</p><p>For changes with high risk, independent review is provided. No more than two cycles of fixing reviewer or QA comments, after which an unresolved obstacle is escalated for human decision.</p><p>The agent should not declare a task complete if mandatory checks have not passed, nor should it independently expand the scope or initiate a release.</p><p>The result has three clear states:</p><ul><li><p><code>READY_FOR_REVIEW</code> — work is ready for review, and there is proof of the result.</p></li><li><p><code>PARTIAL</code> — part of the work is done, the remainder is precisely described.</p></li><li><p><code>BLOCKED</code> — there is a specific obstacle requiring external resolution.</p></li></ul><p>Pushing is by explicit agreement, merging is the owner's decision, deployment is a separate permission. At the same time, rules in instructions should not be confused with technical access restrictions: critical permissions must also be controlled at the infrastructure and GitHub level.</p><p>To test the new approach, we have chosen an analytical project and plan to carry out several real tasks, comparing the time to a ready PR, the number of manual interventions, rollbacks, and regressions, as well as Codex limit consumption, if it can be measured. Results of this pilot are not yet available.</p><p>We are not discarding the media backlog created in Paperclip either: we are using the ready decomposition and the code already written.</p><h3>What I Learned About AI Development</h3><p>I started the experiment with the question: how to build a full-fledged AI team?</p><p>Now I would rephrase it: how to build an engineering system in which AI can predictably perform tasks?</p><p>The number of agents by itself does not make the process mature. The division into manager, developer, and QA is useful only if each participant relies on the correct context, objective result criteria, and manageable work handover.</p><p>An orchestrator can be useful when parallel execution, centralized priority management, and coordination of independent tasks are truly required across several projects. But for my current workload, I don't yet see confirmed benefits that justify Paperclip's operational costs.</p><p>Therefore, first — the engineering framework that works directly with Codex. Then, if a measurable need arises — a return to orchestration.</p><p><strong>My main conclusion:</strong> it is not chaotic processes that should be automated, but processes with verifiable results. Even if their executors are AI agents.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

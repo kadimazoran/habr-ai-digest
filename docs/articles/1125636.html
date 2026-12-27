@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-education and AI</title>
+  <meta name="description" content="The history of education can be divided into 4 turning points: Printing - access to information. Universal free education - access to a teacher. The Internet - mass access to information. AI - mass access to an individual teacher. Read more">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Self-education and AI</h1>
+    <p>The history of education can be divided into 4 turning points: Printing - access to information. Universal free education - access to a teacher. The Internet - mass access to information. AI - mass access to an individual teacher. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125636/?utm_campaign=1125636&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sun, 27 Dec 2026 10:09:05 GMT
+    </p>
+  </header>
+  <main>
+<div><h3>Introduction</h3><p>The history of education can be divided into 4 turning points:</p><ol><li><p>Printing - access to information.</p></li><li><p>Universal free education - access to a teacher.</p></li><li><p>The Internet - mass access to information.</p></li><li><p>AI - mass access to an individual teacher.</p></li></ol><p>Thus, today unprecedented opportunities for self-education are opening up before us. But an opportunity is a potential that still needs to be realized.</p><p>Suppose you decide to study a new field of knowledge. You find a suitable course or textbook, start reading, understanding the theory, and solving problems. But how do you know what level of preparation you are currently at? What knowledge do you already possess? What have you forgotten, what needs to be reviewed, and what do you need to learn from scratch? And finally, how much time and effort will it take you to achieve your goal? To answer these questions, you need to understand not only the content of the subject area being studied but also your own position within it.</p><p>Imagine that knowledge can be mapped. It contains individual concepts, theories, methods, and skills connected to each other. Some knowledge serves as a foundation for others, and some find application in several disciplines at once. Now imagine that as we learn, we can mark on this map what we truly master. This is exactly the idea I am trying to implement in Autodidact.</p><h3>How the idea came about</h3><p>I started thinking about how to measure my own progress in self-education using AI.</p><p>At first, it seemed simple to me. I uploaded a textbook to a chat with AI and asked it to conduct a lesson on the chapter. During the lesson, the mentor explained the theory, offered problems, and checked the solutions.</p><p>To measure progress, I introduced three levels of problem difficulty and a four-point grading system. At the end of each lesson, a report with the results was generated.</p><p>Initially, I assumed that if all problems in a chapter were solved with the maximum score at a high difficulty level, the material could be considered mastered. With this approach, mastering one chapter could require three or more lessons.</p><p>The reports allowed me to track progress and transfer context between lessons. However, after several iterations on different chapters, I encountered two problems:</p><ol><li><p>The reports accumulated, and it became inconvenient to manage them.</p></li><li><p>As the mentor's prompt changed, the structure of the reports changed. Old reports became incompatible, and it was impossible to restore missing data.</p></li></ol><p>Moreover, during one of the lessons, the mentor told me to go and study another topic, as my knowledge was insufficient to master the material being discussed. Then I had the idea that I needed to create a database to store learning results. At the same time, I wanted to store not only the final grades but also the raw data about learning activities. The database could also be a kind of knowledge map that would allow not only tracking progress but also assessing readiness to learn new material, identifying missing knowledge, and determining the future direction of learning.</p><h3>How Autodidact Works</h3><p>Autodidact is a system for organizing self-education with AI as an individual mentor. Currently, the system does not contain its own artificial intelligence model but uses external cloud models through their web interfaces with access to Google Drive. The system has been tested in Instant mode with ChatGPT Plus subscription, and in Low mode with the free Claude tariff. Gemini will require a Pro tariff.</p><p>The user forms a learning context in the system for the chosen material, uploads it to a chat with AI, and starts the lesson. Learning activities are recorded on Google Drive, which allows continuing the lesson in another chat or using another compatible model.</p><p>The mentor analyzes the student's actions, correlates them with skills, and assesses the degree of mastery. Independently, the solution to the problem as a whole is evaluated. This dual evaluation system allows for a more precise determination of what exactly requires further refinement.</p><p>An individual knowledge map is gradually formed, extending beyond a single textbook or course. In the future, it should become the basis for building individual educational paths, assessing readiness to learn new material, and predicting the time and effort required to achieve educational goals.</p><h3>How to try</h3><p>The source code is available on <a href="https://github.com/olegkozik/autodidact">GitHub</a>.</p><p>I would be grateful for feedback, questions, and suggestions. You can discuss the project in the <a href="https://t.me/+RrTg6GSwbOAzZDZi">Telegram group</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

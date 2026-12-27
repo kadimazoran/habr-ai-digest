@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit of Public MCP Servers at the End of 2026: 6,894 Global Endpoints vs. 30 Russian Production Gateways</title>
+  <meta name="description" content="Over 2026, the MCP protocol moved from local stdio scripts to the public internet. Recently, the Cisco team released a checker based on the CIS MCP Server Benchmark standard, revealing that even giants like Stripe and GitHub fail basic protocol controls. We tested 6,894 remote MCP endpoints from glo">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Audit of Public MCP Servers at the End of 2026: 6,894 Global Endpoints vs. 30 Russian Production Gateways</h1>
+    <p>Over 2026, the MCP protocol moved from local stdio scripts to the public internet. Recently, the Cisco team released a checker based on the CIS MCP Server Benchmark standard, revealing that even giants like Stripe and GitHub fail basic protocol controls. We tested 6,894 remote MCP endpoints from global registries using 4 non-destructive read-only requests, then found and tested 30 live production gateways of major Russian companies (banks, retail, logistics, and B2B SaaS). We analyze in numbers who has deployed MCP in the Russian internet, why a third of closed servers in the RF won&#x27;t work with web connectors via OAuth 2.1, and which minor details cause even top performers to lose points on the CIS Benchmark. Read on.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125534/?utm_campaign=1125534&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 26 Dec 2026 18:57:03 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/c4/3a/5b/c43a5b77082d6f664ee511bb291a0.jpg"/></figure><p>Just a year ago, <strong>Model Context Protocol (MCP)</strong> was primarily perceived as a local wrapper for IDEs: a developer would run a small script via <code>stdio</code> on their laptop, granting Cursor or Claude Desktop access to a local repository or test database. By the end of 2026, the protocol has moved to the public web and become a standard external interface for online services. Corporate HTTP gateways are now connected not only by development environments and Claude Code but also by ChatGPT browser connectors, cloud orchestrators, and autonomous AI devices. The Russian market is moving in the same direction: <code>MCP Hub</code> has been launched in Yandex AI Studio, Cloud.ru and Timeweb Cloud have introduced their own MCP server showcases, Sber demonstrated GigaChat 4 and the <code>GigaNetwork</code> platform for autonomous B2B agent transactions at AI Journey in November, and dozens of domestic SaaS platforms and banks have deployed their <code>/mcp</code> endpoints to production.</p><p>With the move from local <code>stdio</code> to public HTTP, teams encountered the age-old problem of perimeter security. While an MCP server ran as a child process on the user's computer, it was isolated by the operating system. Once the same code is wrapped in Streamable HTTP and exposed externally, it starts accepting JSON-RPC requests from the entire internet, maintaining direct access to internal services and databases.</p><p>I work on MCP gateway protection tools. To quickly diagnose protocol and OAuth 2.1 configuration errors, we built a non-destructive online inspector and made it freely available at <code>agentbouncer.io/ru/scan</code> without registration. In early December, I used this engine to test <strong>6,894 remote MCP endpoints</strong> from global directories. On December 18th, the <strong>Cisco</strong> team (which acquired the startup Astrix Security in the summer) released the open-source utility <code>CIS-MCP-Benchmark-Prober</code> on GitHub for client-side server checks according to the <strong>CIS MCP Server Benchmark</strong> standard. In their release report, Cisco researchers presented a telling result: they ran 36 checks on five well-known cloud MCP servers — <strong>Stripe, Notion, Linear, Sentry, and DeepWiki</strong> — and none of the five passed all basic standard controls.</p><p>That same evening, we added the <strong>CIS Benchmark v1.0.1</strong> network checks to our scanner and decided to conduct a separate analysis of the Russian internet: to see which major Russian businesses are actually running public Remote MCP in production and how their security configurations differ from the global sample.</p><blockquote><p><strong>Disclaimer on Ethics and Scanning Methodology:</strong> The check operates strictly in read-only mode according to the standard MCP specification and involves 4 HTTP requests with a 5.5-second timeout. We did not probe hidden directories, send exploits, or trigger any actual tools from the <code>tools/list</code>. Companies with good perimeter configurations are named openly below, while all domains where open write tools were found are anonymized.</p></blockquote><h3>How the Sample Was Collected and How to Check a Gateway Without Knocking on the Door</h3><p>Comparing a cloud gateway with GitHub sources is pointless, so both samples included only remote HTTP and SSE addresses. For the global sample, we extracted active records with network transport from the official registry <code>registry.modelcontextprotocol.io</code>, supplemented them with working endpoints from PulseMCP, Glama directories, and documentation from non-archived GitHub repositories. After cleaning out patterns like <code>example.com</code>, <code>localhost</code>, and RFC 1918 private subnets, we were left with <strong>6,894 unique URLs</strong> across <strong>6,311 domains</strong>. During the scan, <strong>6,647 (96.4%)</strong> of them responded over HTTPS with a median latency of <code>253 ms</code> — indicating live production infrastructure, not forgotten sandboxes.</p><p>There is no single registry for the Russian internet yet, so the database was collected in several passes. First, we extracted external addresses from the Russian directory <code>topmcp.ru</code>, documentation from <code>Yandex AI Studio</code>, and domestic collections on GitHub (<code>cloud-ru-tech/mcp-servers</code>, <code>ilyautov/business-mcp-ru</code>). Then, we compiled a list of over 110 major Russian technology companies — banks, brokers, cloud providers, marketplaces, retailers, logistics firms, and B2B SaaS — and checked standard entry points (<code>mcp.&lt;domain&gt;/mcp</code>, <code>api.&lt;domain&gt;/mcp</code>, and <code>&lt;domain&gt;/mcp</code>) with the standard protocol handshake. Ordinary web pages returning <code>200 text/html</code> were immediately discarded; only hosts returning a valid JSON-RPC packet or the standard authorization response <code>401/403</code> with the <code>WWW-Authenticate</code> header were included.</p><p>As a result, we identified <strong>30 confirmed Russian MCP endpoints</strong>, of which 29 responded over HTTPS and one timed out or was unreachable by Geo-IP. This number is telling in itself: by December 2026, a public MCP gateway in production is operational for approximately a quarter of major digital companies in the RF. Among them are T-Bank Investments, Bitrix24, SBIS, VkusVill, VseInstrumenti, Mindbox, Finam, Delovye Linii, PEC, DaData, Pachca, Planfix, Kaiten, Tilda, Unisender, OkoCRM, DashaMail, and uCoz.</p><p>To assess the security of each server and ensure no business logic is affected, the inspector communicates with the endpoint like a regular client and performs four steps:</p><ol><li><p>The request <code>GET /.well-known/oauth-protected-resource</code> checks for the presence of protected resource metadata (<strong>RFC 9728</strong>). If an authorization server is specified there, it reads its public configuration and checks for support of <code>PKCE S256</code> and Open Client Registration (<code>DCR</code>).</p></li><li><p>The <code>POST initialize</code> handshake, paired with <code>OPTIONS</code>, measures ping, checks TLS, CORS policy, <code>HSTS</code> and <code>Cache-Control</code> headers, the perimeter WAF's reaction, and two network conditions of <strong>CIS MCP Benchmark v1.0.1</strong>: the reaction to a foreign browser header <code>Origin: https://unapproved-origin.invalid</code> (CIS-2.5 control) and an attempt to negotiate an outdated protocol version <code>2024-11-05</code> (CIS-1.1 control).</p></li><li><p>The call <code>POST tools/list</code> is sent only to servers that themselves responded with <code>200 OK</code> to the handshake. It allows parsing the JSON schemas of public tools for data modification operations, parameters with SSRF risk (<code>url</code>, <code>webhook_url</code>, <code>callback_url</code>), transmission of <code>sql</code>/<code>cmd</code>, and suspicious instructions for the model within the <code>description</code>.</p></li><li><p>A dummy call <code>POST tools/call</code> is sent without a token to a non-existent function name <code>__agentbouncer_noop_auth_probe__</code> with empty arguments <code>{}</code>.</p></li></ol><p>The server's response to the fourth request immediately reveals where the access control is implemented:</p><pre><code>POST /mcp  {
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

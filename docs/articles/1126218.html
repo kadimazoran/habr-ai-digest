@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenAI is back to tackling Millennium Prize Problems</title>
+  <meta name="description" content="It seems OpenAI has decided not to limit itself to one mathematical problem at a time. On December 19, the company announced that its model had proven the Birch and Swinnerton-Dyer conjecture for the part concerning the rank of elliptic curves. Six days later, an even more ambitious work appeared: O">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OpenAI is back to tackling Millennium Prize Problems</h1>
+    <p>It seems OpenAI has decided not to limit itself to one mathematical problem at a time. On December 19, the company announced that its model had proven the Birch and Swinnerton-Dyer conjecture for the part concerning the rank of elliptic curves. Six days later, an even more ambitious work appeared: OpenAI now claims to have proven the full, strong version of the conjecture. And this for all abelian varieties over any number fields. This time, eight mathematical manuscripts appeared in the company&#x27;s repository. Four of the eight works are dedicated to the development of a new mathematical apparatus — Synthetic Arithmetic Cohomology. Let&#x27;s figure out what exactly happened and why it&#x27;s more interesting than another neural network record on a mathematical benchmark. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1126218/?utm_campaign=1126218&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 13:08:54 GMT
+    </p>
+  </header>
+  <main>
+<div><p>It seems OpenAI has decided not to limit itself to one mathematical problem at a time. On December 19, the company <a href="https://habr.com/ru/companies/bothub/articles/1122566/">announced</a> that its model had proven the Birch and Swinnerton-Dyer conjecture for the part concerning the rank of elliptic curves. Six days later, an even more ambitious <a href="https://github.com/openai/math/tree/main/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026">work</a> appeared: OpenAI now claims to have proven the full, strong version of the conjecture. And this for all abelian varieties over any number fields. <em>I will preface this by saying: the proof has not yet been recognized, and the conjecture is still not considered proven.</em></p><p>This time, eight mathematical manuscripts appeared in the company's repository. Four of them are dedicated to the development of a new mathematical apparatus — Synthetic Arithmetic Cohomology.</p><p>Let's figure out what exactly happened and why it's more interesting than another neural network record on a mathematical benchmark.</p><h4>What's wrong with the Birch and Swinnerton-Dyer conjecture</h4><p>The Birch and Swinnerton-Dyer (BSD) conjecture connects two mathematical objects: the rational solutions of an elliptic curve and its L-function.</p><p>An elliptic curve is an equation of a certain form, for example <img alt="(y^2=x^3+ax+b)" loading="lazy" src="https://habrastorage.org/extt/c2/ec/6f/c2ec6ff487324270f3a0d1f016b37f93.svg"/>. We are interested in its solutions with rational coordinates. They form a group, and its rank shows the number of independent points needed to generate all others, considering the finite part of the group.</p><p>The L-function encodes the arithmetic properties of this curve. BSD states that by observing the behavior of the function at point <img alt="(s=1)" loading="lazy" src="https://habrastorage.org/extt/ff/b0/eb/ffb0ebe5875c39c196c1b23bf2c308c0.svg"/>, one can determine the rank of the group of rational points.</p><p>To put it simply: the number of independent rational solutions is related to the order of the zero of the L-function at a specific point.</p><p>The conjecture has two main formulations.</p><p><strong>The weak version</strong> states that the rank of the group of rational points is equal to the order of the zero of the L-function at point (s=1). This equality is the Millennium Prize Problem.</p><p><strong>The strong version</strong> goes further and predicts the exact value of the first non-zero coefficient in the expansion of the L-function. The formula includes additional arithmetic characteristics of the curve: its regulator, periods, Tate–Shafarevich group, local factors, and other quantities.</p><p>This means it's not enough to determine how strongly the function becomes zero. One must also obtain the exact value of the coefficient that precedes the first non-zero power.</p><h4>The first result</h4><p>In its first publication, OpenAI <a href="https://github.com/openai/math">announced</a> that it had <a href="https://habr.com/ru/companies/bothub/articles/1122566/">proven</a> the weak BSD conjecture for all elliptic curves over rational numbers.</p><p>Along with the main <a href="https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture">work</a>, three more manuscripts were released. They touched upon the finiteness of the Tate–Shafarevich groups for abelian varieties over number fields, the Riemann hypothesis for elliptic curves and their symmetric powers, and the Tate conjecture for divisors in positive characteristic.</p><p>The latter work allowed for a complete BSD formula for all abelian varieties over global function fields.</p><p>However, for elliptic curves over rational numbers, the question of the exact value of the leading coefficient of the L-function remained open.</p><h4>The strong version and abelian varieties</h4><p>In the new series of works, OpenAI claims to have closed this part as well. Now the result extends not only to elliptic curves over rational numbers but also to any abelian varieties over any number fields.</p><p>Abelian varieties are generalizations of elliptic curves to higher dimensions. And number fields are finite extensions of the field of rational numbers.</p><p>In their work, OpenAI asserts that for each such object, the order of the zero of the L-function at point <img alt=" (s=1)" loading="lazy" src="https://habrastorage.org/extt/26/f4/93/26f49357eaec59b7fb337589a748633a.svg"/> coincides with the rank of the group of rational points, and the first non-zero coefficient exactly matches the BSD formula. Thus, the company claims to have proven a significantly more general mathematical statement.</p><h4>Eight manuscripts and a new mathematical construction</h4><p>There are eight works in the series in total. Four of them are dedicated to Synthetic Arithmetic Cohomology — a new apparatus that OpenAI developed and used to construct the proof.</p><p>Looking at the structure of the publications, we get the following picture:</p><ul><li><p><strong>Artin holomorphy and positive interpolation</strong> — a work on the holomorphy of Artin L-functions and positive interpolation.</p></li><li><p><strong>Synthetic arithmetic cohomology I–IV</strong> — four parts of the new theory: construction and Riemann–Roch theorem, connection with Galois cohomology, periods, heights, and regulators, application to L-functions of abelian varieties.</p></li><li><p><strong>The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over ℚ</strong> — proof of the strong BSD for elliptic curves over rational numbers.</p></li><li><p><strong>The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</strong> — generalization of the result to abelian varieties over number fields.</p></li><li><p><strong>Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture</strong> — extension of the results to L-functions with Artin twists and the equivariant BSD conjecture.</p></li></ul><p>Synthetic Arithmetic Cohomology is intended to connect arithmetic objects, periods, heights, and regulators with the analytic properties of L-functions.</p><p>In particular, the authors use the constructed cohomological apparatus to define arithmetic invariants and then match them with the leading coefficient of the L-function. The four works sequentially describe the theoretical basis, its connection with classical mathematics, and its application to the specific problem.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

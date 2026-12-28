@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Launches AI on a Casio Calculator</title>
+  <meta name="description" content="Developer Mingaycat trained the USTM-1 model (Ultra Small Tsundere Model v1) from scratch in a native 4-bit MXFP4 format with 155k parameters and ran it on a Casio fx-9750GIII graphing calculator. The model occupies 98.25 KB of flash memory (around 67.8 KB RAM) and supports dialogue in English in a ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Developer Launches AI on a Casio Calculator</h1>
+    <p>Developer Mingaycat trained the USTM-1 model (Ultra Small Tsundere Model v1) from scratch in a native 4-bit MXFP4 format with 155k parameters and ran it on a Casio fx-9750GIII graphing calculator. The model occupies 98.25 KB of flash memory (around 67.8 KB RAM) and supports dialogue in English in a &#x27;tsundere&#x27; style (a sharp-tongued lover). Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1126216/?utm_campaign=1126216&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 13:08:21 GMT
+    </p>
+  </header>
+  <main>
+<div><p>A developer under the nickname Mingaycat has trained the <strong>USTM-1</strong> (Ultra Small Tsundere Model v1) model from scratch in a native 4-bit MXFP4 format, with <strong>155k</strong> parameters, and launched it on the <strong>Casio fx-9750GIII</strong> graphing calculator.</p><p>The model occupies <strong>98.25 KB</strong> of flash memory (about <strong>67.8 KB</strong> of RAM) and supports dialogue in English in the style of "<a href="https://ru.wikipedia.org/wiki/%D0%A6%D1%83%D0%BD%D0%B4%D1%8D%D1%80%D1%8D">tsundere</a>" (a sharp-tongued lover).</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/19/54/51/19545151ffbd3d4bd295d5bccabdd34e.png"/></figure><p>The calculator's <strong>Renesas SH7305</strong> processor runs at <strong>29 MHz</strong> and does not support a hardware floating-point unit, so inference for such a model proceeds at a speed of <strong>1 token per second</strong>.</p><p>The model was trained on an AMD Ryzen 5 7640HS (AMD Radeon 760M) via ROCm: 900 million tokens of dialogues and simple stories in English, three epochs of 300 million unique tokens - about 7.3 hours. Then, fine-tuning on ~112k multi-turn dialogues (17.15 million tokens), most of which were synthesized using Gemma 4.</p><p>The model architecture borrows solutions from DeepSeek-V4 and Kimi K3:</p><ul><li><p><strong>Block repetition (looping):</strong> four unique blocks are run twice, yielding <strong>8 effective layers</strong> with half the number of weights.</p></li><li><p><strong>Attention (Kimi K3):</strong> three out of four layers are cheap linear recurrence (<strong>KDA</strong> - <strong>Kimi Delta Attention)</strong>, one is full <strong>Gated GQA</strong>; plus "depth attention" (<strong>AttnRes</strong>) to combat signal decay.</p></li><li><p><strong>DeepSeek-V4 techniques:</strong> two parallel residual streams instead of one (<strong>mHC</strong> hyperconnections), <strong>SwiGLU</strong> activation with value clipping, and <strong>QK-Norm</strong> normalization for stable training.</p></li><li><p><strong>4 bits and training:</strong> the main part of the weights (149.5k parameters) is stored in <strong>MXFP4</strong>, and the model learns directly in this format (<strong>W4A8 QAT</strong>: 4-bit weights, 8-bit activations); auxiliary parameters are in <strong>FP16</strong>. Optimizers are <strong>Muon</strong> for matrices and <strong>AdamW</strong> for the rest.</p></li></ul><blockquote><p>Notably, the 4-bit compression is not the main point. With the same memory budget, a classic architecture in the style of <strong>GPT-2</strong> or <strong>Llama-2</strong> would only fit 1-2 layers instead of 8 effective ones, and the model would be significantly dumber (in the author's ablations, dense layers and standard attention consistently lost to looping and the KDA hybrid). To maintain the same depth, a classic model would have to be tripled in size: the speed would drop to about 0.3 tokens/s, and the KV cache of full attention would no longer fit into the calculator's RAM.</p><p>This means that within an ultra-small budget (155k parameters), classic architectures like GPT-2 and Llama-2 spend weights inefficiently.</p></blockquote><p>The code and weights are open-sourced on <a href="https://huggingface.co/Mingay/USTM-1">Hugging Face</a> and <a href="https://github.com/Mingaycat/USTM-1">GitHub</a> under the Apache 2.0 license. The data is also available but subject to its own terms (specifically, Gemma Terms of Use for synthetic dialogues).</p><p>Inference can also be run on a regular PC with Windows 11.</p><details><summary>Via Python</summary><div><p>Download the project:</p><pre><code>git clone https://github.com/Mingaycat/USTM-1.git </code></pre><p>Dependencies:</p><pre><code>pip install -r requirements.txt</code></pre><p>Run:</p><pre><code>python chat.py</code></pre></div></details><details><summary>Or in pure C</summary><div><p>Download the project:</p><pre><code>git clone https://github.com/Mingaycat/USTM-1.git</code></pre><p>Quick GCC compiler installation via <strong>PowerShell</strong>:</p><pre><code>winget install BrechtSanders.WinLibs.POSIX.UCRT</code></pre><p>After installation, you need to restart the terminal. You can also check the version:</p><pre><code>gcc --version</code></pre><p>Creating chat.c</p><pre><code>#include &lt;stdio.h&gt; </code>
+<code>#include &lt;stdlib.h&gt; </code>
+<code>#include &lt;string.h&gt; </code>
+<code>#include &lt;time.h&gt; </code>
+<code>#include &lt;windows.h&gt; </code>
+<code>#include "calcseek_engine.h" </code>
+
+<code>static CalcSeekState g_st; </code>
+<code>static float g_kda_s[6 * CS_N_Q_HEADS * CS_D_HEAD * CS_D_HEAD]; </code>
+<code>static uint32_t g_gqa_kv[2 * CS_MAX_SEQ * CS_N_KV_HEADS * CS_D_HEAD]; </code>
+
+<code>int main(void) { </code>
+<code>    uint32_t seed = (uint32_t)time(NULL); </code>
+<code>    cs_init(&amp;g_st, g_kda_s, g_gqa_kv, CS_MAX_SEQ, seed); </code>
+
+<code>    LARGE_INTEGER freq; </code>
+<code>    QueryPerformanceFrequency(&amp;freq); </code>
+
+<code>    char input[256]; </code>
+<code>    int in_ids[128]; </code>
+<code>    int reply_ids[64]; </code>
+
+<code>    printf("==================================================\n"); </code>
+<code>    printf("USTM-1 (155k MXFP4) Pure-C Console Chat\n"); </code>
+<code>    printf("Commands: 'exit' to quit, 'reset' to clear context\n"); </code>
+<code>    printf("==================================================\n"); </code>
+
+<code>    while (1) { </code>
+<code>        printf("\nYou: "); </code>
+<code>        if (!fgets(input, sizeof(input), stdin)) break; </code>
+<code>        input[strcspn(input, "\r\n")] = 0; </code>
+
+<code>        if (strcmp(input, "exit") == 0) break; </code>
+<code>        if (strcmp(input, "reset") == 0) { </code>
+<code>            cs_reset(&amp;g_st, (uint32_t)time(NULL)); </code>
+<code>            printf("[Context cleared]\n"); </code>
+<code>            continue; </code>
+<code>        } </code>
+<code>        if (strlen(input) == 0) continue; </code>
+
+<code>        char prompt[300]; </code>
+<code>        snprintf(prompt, sizeof(prompt), "&lt;|u|&gt;%s&lt;|a|&gt;", input); </code>
+
+<code>        int n_in = cs_bpe_encode(prompt, in_ids, 128); </code>
+
+<code>        if (g_st.pos + n_in + 32 &gt;= CS_MAX_SEQ) { </code>
+<code>            cs_reset(&amp;g_st, (uint32_t)time(NULL)); </code>
+<code>            printf("[Auto-reset: max 128 tokens context reached]\n"); </code>
+<code>        } </code>
+
+<code>        for (int i = 0; i &lt; n_in; i++) { </code>
+<code>            cs_step(&amp;g_st, in_ids[i]); </code>
+<code>        } </code>
+
+<code>        printf("USTM-1: "); </code>
+<code>        int n_rep = 0; </code>
+
+<code>        LARGE_INTEGER t_start, t_end; </code>
+<code>        QueryPerformanceCounter(&amp;t_start); </code>
+
+<code>        for (int step = 0; step &lt; 64; step++) { </code>
+<code>            if (g_st.pos &gt;= CS_MAX_SEQ) break; </code>
+
+<code>            int nxt = cs_sample(&amp;g_st, reply_ids, n_rep, 0.7f, 0.9f, 1.15f); </code>
+
+<code>            if (nxt == CS_TOK_EOS || nxt == CS_TOK_USER) { </code>
+<code>                break; </code>
+<code>            } </code>
+
+<code>            reply_ids[n_rep++] = nxt; </code>
+
+<code>            char tb[32]; </code>
+<code>            int tl = cs_tok_str(nxt, tb, sizeof(tb)); </code>
+<code>            if (tl &gt; 0) { </code>
+<code>                fwrite(tb, 1, (size_t)tl, stdout); </code>
+<code>                fflush(stdout); </code>
+<code>            } </code>
+
+<code>            cs_step(&amp;g_st, nxt); </code>
+<code>        } </code>
+
+<code>        QueryPerformanceCounter(&amp;t_end); </code>
+<code>        double elapsed_sec = (double)(t_end.QuadPart - t_start.QuadPart) / (double)freq.QuadPart; </code>
+<code>        double tok_per_sec = (elapsed_sec &gt; 0.0 &amp;&amp; n_rep &gt; 0) ? ((double)n_rep / elapsed_sec) : 0.0; </code>
+
+<code>        printf("\n   [Stats: %d tokens | %.2f ms | %.1f tok/s | ctx: %d/%d]\n", </code>
+<code>               n_rep, elapsed_sec * 1000.0, tok_per_sec, g_st.pos, CS_MAX_SEQ); </code>
+<code>    } </code>
+
+<code>    return 0; </code>
+<code>} </code></div></pre><p>Compilation and execution:</p><pre><code>gcc -O2 -I c_engine -I native chat.c c_engine/calcseek_engine.c native/calcseek_weights.c -lm -o chat.exe</code>
+<code>.inelease
+et6.0
+ative
+ative.exe</code></pre></div></details><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardcore Case: Why 30.2% Cache Hits Turned Out to Be 96.8%</title>
+  <meta name="description" content="At the end of the week, I opened my Insights panel and saw cache hits at around &quot;30%&quot;. The picture was familiar: the prompt prefix was fluctuating, the provider was caching poorly, it was time to fix something. I was already thinking about where to change the order of blocks in the system ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Hardcore Case: Why 30.2% Cache Hits Turned Out to Be 96.8%</h1>
+    <p>At the end of the week, I opened my Insights panel and saw cache hits at around &quot;30%&quot;. The picture was familiar: the prompt prefix was fluctuating, the provider was caching poorly, it was time to fix something. I was already thinking about where to change the order of blocks in the system prompt and which settings to tweak. Half an hour later, it turned out that my metric needed fixing. The cache was working at 96.8%, and the &quot;30-something&quot; wasn&#x27;t percentages at all. I&#x27;ll explain in order what the system is, where the numbers came from, where I made a mistake with arithmetic, and what I changed because of it. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1126226/?utm_campaign=1126226&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 13:29:26 GMT
+    </p>
+  </header>
+  <main>
+<div><p>At the end of the week, I opened my Insights panel and saw cache hits at around "30%". The picture was familiar: the prompt prefix was fluctuating, the provider was caching poorly, it was time to fix something. I was already thinking about where to change the order of blocks in the system prompt and which settings to tweak.</p><p>Half an hour later, it turned out that my metric needed fixing. The cache was working at 96.8%, and the "30-something" wasn't percentages at all.</p><p>I'll explain in order what the system is, where the numbers came from, where I made a mistake with arithmetic, and what I changed because of it.</p><h3>What is Insights and where do the numbers come from</h3><p>I work through OpenCode: a console agent reads and edits files, runs commands, and accesses the network. Each of its runs is a session: a dialogue with message history, tool calls, and token consumption. One task can be handled by several sessions, and within a session, the agent can call a sub-agent, i.e., a separate agent with its own context for a sub-task.</p><p>Insights is my local panel, the <code>/insights</code> page in a custom web interface. Once a day, scripts fetch exports of all OpenCode sessions across all my projects and calculate metrics: tokens, cache hits, tool errors, repeated calls, sessions without edits. Then, a single cheap LLM call turns these numbers into cards with "what's wrong and what to do about it," and a weekly summary shows the five main numbers and their dynamics compared to the previous week. The code is in <code>scripts/insights/</code>, and the data is in SQLite and JSON files in <code>storage/insights/</code>.</p><p>Now about tokens. At each step, the agent sends the model the entire history along with the system prompt: instructions, a list of tools, skill descriptions, and project rules. The beginning of this request usually doesn't change from step to step. The provider can remember such a prefix and, if it matches, provide it from the cache at a different price. In the report, this is a separate counter <code>cache.read</code>, and tokens that went through the model anew are in <code>input</code>.</p><p>The script <code>scripts/insights/metrics.py</code> iterates through session messages, sums up <code>tokens.input</code> and <code>tokens.cache.read</code>, and calculates the hit ratio.</p><p>A week before the analysis, the numbers were as follows: <code>input</code> — 10,553,240 tokens, <code>cache_read</code> — 318,747,646. Total tokens processed through input were 329,300,886.</p><p>The hit ratio is calculated as follows:</p><pre><code>cache_ratio = cache_read / (cache_read + input) 
+            = 318 747 646 / (318 747 646 + 10 553 240) 
+            = 0.968
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>That is, 96.8%. The cache read almost everything that could be read from the repeating prefix.</p><h3>Where I Made a Mistake</h3><p>In the digest builder, the part of Insights that prepares a compact summary for the LLM (the <code>build_digest</code> function), a different formula was used for this same metric: <code>cache_read / input</code>. Dividing one by the other gives 30.2. This number settled in the notes as "30.6%" (a neighboring slice gave slightly different rounding), and I then reasoned about the cache working less than a third of the time. Meanwhile, in <code>metrics.session_metrics</code>, the correct formula was already available nearby. There were two versions of the same metric in the project, and they diverged.</p><p>I made mistakes in two places, both times with arithmetic. First, I confused <code>input</code> with the full input. The variable is named <code>input</code>, but it only contains the non-cached part. The full input is equal to <code>input + cache_read</code>. I divided the cache by its own missing part and got a number that is not a ratio at all: it shows how many times the cached input is greater than the non-cached input, here about 30 times.</p><p>Then I recorded this number as a percentage. A ratio cannot be greater than 100%, and if division results in 30, it's time to stop and re-read what you're dividing by what. I, however, quickly turned 30.2 into "30.6%": the report's string format was percentage-based, the eye saw familiar numbers and calmed down.</p><p>When I wrote down on paper what each term meant, everything fell into place. Cached tokens are also input tokens, they were just already in the context before. Therefore, the denominator must include them as well. After substituting the correct denominator, the hit ratio became 96.8%.</p><p>The formula in <code>build_digest</code> has been corrected. The main technical takeaway from this is: one metric should be calculated in one place. When two versions of the same metric live side-by-side, one of them will eventually start to lie.</p><h3>What Would Have Happened If I Had Believed It</h3><p>If I hadn't stopped, the week would have been spent fixing what wasn't broken. I would have changed the order of blocks in the system prompt, tinkered with cache settings, run test sessions, and most likely achieved zero results or broken the stable prefix.</p><p>The real problem at 96.8% hits doesn't disappear anywhere: 10.55 million tokens passed through the cache last week. These are cold starts of new sessions, changing tools and settings mid-operation, long insertions of logs and dumps at the beginning of the context. That's what needed to be addressed.</p><p>What was corrected in the panel and rules:</p><ul><li><p>the formula in the digest builder was aligned with <code>metrics.session_metrics</code>: <code>cache_read / (cache_read + input)</code>;</p></li><li><p>added metrics <code>cache_write_per_turn</code> (how many tokens are spent on writing to cache per turn) and <code>cache_cold_turns</code> (how many turns passed without a cache hit), and also rules <code>prefix_cold</code> (input > 100k, three or more turns, cache below 25%) and <code>cache_churn</code> (more than 5000 cache write tokens per turn);</p></li><li><p>added a rule to the agent's operating rules: "do not change the prefix in the middle of a task": do not touch <code>AGENTS.md</code> (the file with project rules for the agent), the list of tools, the skill catalog, or the model in the middle of a session. Place stable things at the beginning, and changeable things at the end;</p></li><li><p>the weekly summary now shows five numbers: sessions, tokens, cache ratio, uncached input, tool errors. The ratio is viewed along with the absolute uncached input, not instead of it.</p></li></ul><p>On a fresh slice from 248 sessions from December 5–28: <code>input</code> — 74,625,299, <code>cache_read</code> — 2,087,171,004, ratio — 96.55%. The incorrect division <code>cache_read / input</code> on the same slice gives 27.97. The ratio is consistently around 96–97%, everything is fine with the cache. And 74.6 million uncached input per month is a figure worth working with.</p><h3>Where the Context Leaks: The Skill Catalog</h3><p>The second error was found nearby, and not in the formula, but in the scale.</p><p>In OpenCode, a skill is a folder with an instruction (usually <code>SKILL.md</code>) that the agent can load when needed. Not the entire text, but only the name and a brief description of each skill gets into each request to the model.</p><p>Based on the same weekly slice, I looked at which skills were actually called. The list turned out to be empty: none were needed during the week. However, the descriptions of all skills were present in the system prompt at every step of every session and every sub-agent (the sub-agent has its own system prompt, so the catalog is pulled there too).</p><p>I wrote a script <code>scripts/insights/skills_audit.py</code> that counts the skill catalog considering the permission rules from the config (<code>permissions</code> in <code>~/.config/opencode/opencode.json</code>). Before cleaning, there were 187 skills in the catalog, and their descriptions occupied 9,021 tokens at each step. The main contribution came from large families like <code>agy-figma</code> (34 skills, 3,501 tokens) and <code>agy-data</code> (40 skills, 665 tokens). This is a legacy from Antigravity plugins, which I don't use.</p><p>In the same config, I added the rule <code>skill agy-* deny</code>. This resulted in 23 effective skills and 2,773 description tokens per step. A measurement on a live run of <code>opencode run</code> (non-interactive agent launch from the console) with the same short prompt: before the fix, 41,120 input tokens; after: 18,379. A difference of 55%.</p><p>No magic: each agent step carried 9 thousand tokens of descriptions that no one called. It's like keeping the table of contents of 187 books in mind, none of which you opened in a week.</p><h3>Limitations</h3><p>The conclusions from this story are not endless.</p><p>The cache numbers relate to one provider and one period. 96.8% on the historical slice and 96.55% on the fresh one do not mean that this is the case for everyone: a different arrangement of blocks in the prompt and a different provider will yield a different number. You still need to check the formula on your own dump.</p><p>The skill measurements only count descriptions in the prompt, not the full text of instructions. When a skill is actually called, its text is added to the context, and that's a separate expense item. I also keep in mind measurements for sub-agents and prefix caching, but there are few numbers for them yet.</p><p>And one more caveat about the fresh slice: these are 248 exported sessions across all projects from December 5–28, including sessions before the rules were introduced. Not a controlled "before and after" experiment, but a snapshot. To draw conclusions about savings, a separate weekly measurement with the same volume of tasks is needed. The panel can already build seven-day windows for this.</p><h3>What I Do Differently Now</h3><p>Before optimizing anything, I write down the numerator and denominator on paper. It sounds boring, but this step saved a week of work this time. If the ratio is greater than 100%, the numbers or the meaning of the metric are mixed up.</p><p>I also try to ensure that a metric has one formula and tests with known numbers. Then the error won't spread to two corners, and you won't have to figure out which version was correct later.</p><p>And now I look at two numbers at once: the ratio and the absolute value. 96.8% hits look great until you notice that 10.55 million tokens passed through the cache in a week.</p><p>It's easy to check this on your own dump. Take the sessions, sum the cached and uncached input tokens, divide one by the sum, and compare it with the panel. If it matches, you understand what it measures. If not, open the metric's code, not the cache settings.</p><p>I continue to analyze my agent experiments on the Telegram channel <a href="https://t.me/fulive_easier">"Live Easier"</a>, and the code and developments are available on <a href="https://github.com/harvie016">GitHub</a>.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

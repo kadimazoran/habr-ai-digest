@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Screaming from Memes: How I Made Memeshuggah</title>
+  <meta name="description" content="Hi Habr! My name is Sasha, I&#x27;m into all sorts of audio stuff, and now I&#x27;ll tell you about a small, humorous pet project. There&#x27;s a meme. I want it not just to be read, but screamed: with down-tuned guitars and all that. Locally, on my Mac. That&#x27;s how memeshuggah came to be. You t">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Screaming from Memes: How I Made Memeshuggah</h1>
+    <p>Hi Habr! My name is Sasha, I&#x27;m into all sorts of audio stuff, and now I&#x27;ll tell you about a small, humorous pet project. There&#x27;s a meme. I want it not just to be read, but screamed: with down-tuned guitars and all that. Locally, on my Mac. That&#x27;s how memeshuggah came to be. You type text, you get a 20-second audio clip, 48 kHz, stereo. The meme is funny, the situation is funny. Demo, the phrase &quot;No God! Please No! Noooooooo!&quot;: click! The name is just a pun. The project has nothing to do with any band. Next, I&#x27;ll tell you what and how it was done. Click if you&#x27;re not scared.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125780/?utm_campaign=1125780&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 14:04:21 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Hi Habr! My name is Sasha, I'm into all sorts of audio stuff, and now I'll tell you about a small, humorous pet project.</p><p>There's a meme. I want it not just to be read, but screamed: with down-tuned guitars and all that. Locally, on my Mac. That's how memeshuggah came to be. You type text, you get a 20-second audio clip, 48 kHz, stereo. The meme is funny, the situation is funny.</p><p>Demo, the phrase "No God! Please No! Noooooooo!": <a href="https://huggingface.co/ivnvalex/memeshuggah/blob/main/no-god-please-no.wav">click!</a></p><p>The name is just a pun. The project has nothing to do with any band. Next, I'll tell you what and how it was done.</p><h2>Initially, I wanted to fine-tune the model on my own recordings</h2><p>The plan was simple. An open music model, my own audio, text, LoRA. I ran various models: MusicGen, Riffusion, AudioLDM2, Stable Audio. But these models didn't really sing the memes well. Some kind of metal came out, but the words were lost.</p><p>However, <a href="https://huggingface.co/ACE-Music/ACE-Music-V1-Flash">ACE Music V1 Flash</a> was recently released. This is already a singing model (not just music): a language model writes a plan and musical tokens, a diffusion transformer turns them into audio latents, and a decoder outputs the waveform. Inside is a looped transformer based on Qwen3.5-2B. Flash can sing according to text, and it sounded close to what was needed for the task.</p><p>Unfortunately, I couldn't fine-tune it on real recordings. The authors didn't release the encoder that converts the waveform into tokens. Also, the Flash license prohibits any imitations. Therefore, the prompt simply includes a description of the sound: down-tuned eight-strings, a hoarse male scream, etc.</p><h2>Since there's no encoder, let's learn from the model's own songs</h2><p>What remains is so-called rejection sampling. The model sings the memes itself, successful takes are kept, and LoRA learns from them. The tokens are native, made by Flash itself.</p><p>I collected the meme corpus from ImgFlip captions, but without the images. For training, I took 700 memes and two seeds each, with 20-second clips. Totaling 1400 songs.</p><p>Evaluation was done as follows. Whisper's hoarse vocals have trouble hearing on the full mix, so first Demucs separates the voice, then Whisper transcribes the vocal track. I calculate the proportion of meme words that were recognized, and check if the vocals are late or if the song ends with silence. Whisper also likes to add "thanks for watching" at the end or hallucinate something else. Such a tail nullifies the clip only if the meme itself was barely audible.</p><p>The metric showed a certain unpleasant characteristic. In some clips, I could hear the meme, but Whisper still gave zero. In short, all 1400 songs went into the final training: 1360 in train and 40 for validation. The median proportion of heard words was around 0.75.</p><h2>LoRA on a looped language model</h2><p>I only trained the language model. LoRA rank 32, about 30 million parameters. I didn't touch the diffusion or the decoder. The loss is standard: cross-entropy for the next token.</p><p>Flash's vocabulary is wide, 280,845 tokens, and the logits for the entire song don't fit everywhere. Locally, I processed it in chunks of 64 positions on MPS. The overnight run took 12 hours, about 9 seconds per step.</p><p>The best numbers came out on the second epoch; after that, the loss started to creep up. Then came blind listening: the same memes, the base Flash and Flash with the adapter. Subjectively, the adapter turned out to be closer to the task, so I kept it.</p><h2>How a meme becomes a song</h2><p>Flash reads the sound description and text. The meme is split into lines (if necessary) and fed as a verse. Then Flash writes the song plan: sound description, tempo, key, and vocal language. The service sets two fields of this plan itself; it's better to fix them and not change them. The sound description is copied from the prompt: if you give it to the model, it rewrites the genre into regular metal and throws out the vocals. The vocal language is also explicitly set to English; without this, Whisper doesn't find the meme words in the test clips.</p><p>Also, Flash tends to finish early: out of 20 seconds of music, it sometimes produced 13-14 seconds, followed by silence. Therefore, the service requests a length with a 1.4 buffer and cuts the clip to 20 seconds.</p><p>You can try it out as follows (from the <a href="https://github.com/ivnvalex/memeshuggah">project</a>):</p><pre><code>bash scripts/quickstart.sh
+conda activate memeshuggah
+make memeshuggah
+python -m memeshuggah.cli generate "No God! Please No! Noooooooo!"
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Also, <code>python app.py</code> launches the Gradio UI. I ran it locally on my Mac as well.</p><h2>What came of it</h2><p>In the end, it all worked out: a meme as input, 20 seconds of audio as output, everything computed locally, and it does djent. And no real audio recordings were even needed; the adapter was trained on Flash's own generations. To train on real recordings, you need an engine with an accessible encoder. Flash doesn't have one yet. Oh well. You can check it out via the links below.</p><p>Code: <a href="https://github.com/ivnvalex/memeshuggah">github.com/ivnvalex/memeshuggah</a>. Model: <a href="https://huggingface.co/ivnvalex/memeshuggah">huggingface.co/ivnvalex/memeshuggah</a>.</p><p>P.S. Flash weights are under the ACE Music v1 Flash Community License, the adapter remains under the same license.</p><p>Thanks for your attention!</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why do I need programmer knowledge if an agent can write code?</title>
+  <meta name="description" content="I am a blind programmer. An AI agent helps me a lot in development. I can entrust it with reading source code, modifying code, and running tests. However, I still need programming knowledge. With it, I understand what needs to be done. I can see where a task has been unnecessarily complicated. And I">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why do I need programmer knowledge if an agent can write code?</h1>
+    <p>I am a blind programmer. An AI agent helps me a lot in development. I can entrust it with reading source code, modifying code, and running tests. However, I still need programming knowledge. With it, I understand what needs to be done. I can see where a task has been unnecessarily complicated. And I can distinguish a check that answers my question from a check done for the sake of a report. Writing a detailed task is also not enough. A task can describe an unnecessary system. The agent will diligently build it, add checks, and prepare documentation. All of this might work, but the original task could have been solved with a single command. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1125904/?utm_campaign=1125904&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 12:52:46 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img alt="A blind developer and an AI agent: keyboard, terminal, and screen reader voice" loading="lazy" src="https://habrastorage.org/r/w1560/extt/09/10/6b/09106bdd0f4aa6cf503674196863eede.png" title="A blind developer and an AI agent: keyboard and voice feedback as work tools. Illustration created by an AI agent."/><div><figcaption>A blind developer and an AI agent: keyboard and voice feedback as work tools. Illustration created by an AI agent.</figcaption></div></figure><p>I am a blind programmer. An AI agent helps me a lot in development. I can entrust it with reading source code, modifying code, and running tests. However, I still need programming knowledge. With it, I understand what needs to be done. I can see where a task has been unnecessarily complicated. And I can distinguish a check that answers my question from a check done for the sake of a report.</p><p>Writing a detailed task is also not enough. A task can describe an unnecessary system. The agent will diligently build it, add checks, and prepare documentation. All of this might work, but the original task could have been solved with a single command.</p><p>My programming knowledge also helped me train the agent for development. I described a workflow for it in the coding skill. It includes planning, change boundaries, tests, and result verification. I review these rules as I practice.</p><p>Therefore, I will not start the discussion about development with agents by choosing a model or a method of writing code. First, we need to understand the task itself. What do I want to achieve? What are my real constraints? What should continue to work after the change? And why is the proposed solution suitable for me at all?</p><p>Next, there will be three cases. First, how I simplified my planning rules for the agent. Then, a hypothetical task with a list of files for comparing CLI and a window. Finally, a timer error in open-source code.</p><h3>A Plan That Helps You Work</h3><p>For development, I have a coding skill. Here, a skill is a text instruction for the agent. It describes how to understand the task, organize work, perform checks, and report the result. The public version is available separately [1]. The installed working version evolves further. Therefore, they already differ.</p><p>The main coding loop starts with a task and success criteria. Then the agent sets the change boundaries. It creates a proportional plan, implements the solution with tests, and checks the entire required scenario. If there is an error in the implementation, the agent returns to the code and tests. It corrects it and repeats the check. If the initial conditions themselves are incorrect, the task definition needs to be revisited. It is clarified, and the plan is updated. A successful result is transmitted along with the verification. The agent also reports what remains unchecked. If a specific obstacle hinders the work, it must be named.</p><p>The coding schema describes the agent's work rules. The instruction itself does not guarantee that the agent always follows it.</p><figure><img alt="Coding loop: task and criteria → boundaries and plan → implementation with tests → real scenario verification" loading="lazy" src="https://habrastorage.org/r/w1560/extt/15/66/f8/1566f8a1f729dc85f75083aa3e9e80f8.png" title="A proportional development process: written code does not yet mean readiness. In case of an error, the agent continues to work and transmits the result with verification evidence and limitations."/><div><figcaption>A proportional development process: written code does not yet mean readiness. In case of an error, the agent continues to work and transmits the result with verification evidence and limitations.</figcaption></div></figure><p>It is easy to accumulate unnecessary mandatory actions in such instructions. For example, a detailed plan, task breakdown, sub-agent, and a commit for each step. I removed mandatory steps of two to five minutes, a separate sub-agent, and a commit for every mechanical action. Planning, however, remained. Meaningful development requires a goal, constraints, stages, and a verification method. For example, reading a handler, adding a test, changing a condition, and running a test can be done by a single executor.</p><p>And the methods themselves did not appear out of thin air. The public coding refers to Superpowers as the source of test-driven development [2]. From there also comes working with sub-agents and four-stage debugging. The minimal-code approach, which I use to choose the smallest sufficient solution, is inspired by the Ponytail rules. A borrowed method still needs to be reconciled with actual work. What should remain mandatory? What should be applied as needed? And what is completely unsuitable for the current task?</p><h3>One Command or a Separate Window</h3><p>Developer knowledge is also needed outside the agent's rules. It helps in choosing the scope of the task itself. I will show this with a hypothetical example.</p><p>Suppose I have files of different types in folders on my disk. I need to find files of a selected type and save their list into one TXT file. This is a local task. It does not involve shared access or scheduled work.</p><p>A single offline CLI reads folders and collects a list. It filters files by type. It checks if the folder can be read. And it saves a single TXT file. No network is needed. If the folder doesn't exist or an argument is invalid, the command exits with an error.</p><p>Imagine that instead, the agent proposes a full-fledged application window. It has a "Process" button, a path field, and a text field with the result. And also saving to TXT. This proposal might not have syntax errors. Good tests can also be written. But why would a separate window be needed for a single local task?</p><p>I need a file on my computer. I can run the command myself. There is no shared access. There is no task history for multiple users. There is no round-the-clock processing. Therefore, for this version of the task, a single CLI is sufficient. CLI stands for Command Line Interface, a program run from the command line. Run the program, get the file, finish the work. A constantly running service is not needed here.</p><p>The difference is noticeable even before writing code. For a utility, you need to check folder reading, file selection, errors, and saving the result. For a window, you would also have screen layout, buttons, focus order, and element voicing. If the interface is inaccessible, a blind person cannot use it. These are additional responsibilities that were not in the task. But if the window is to be used by someone without a terminal, the interface might be justified.</p><figure><img alt="Illustrative comparison: on the left, an application window with folder selection, a text field, and TXT saving; on the right, a single offline CLI and a single TXT with a file list" loading="lazy" src="https://habrastorage.org/r/w1560/extt/75/2e/ef/752eef31423e94905f8dabf94390e7b7.png" title="Minimality is determined by the task. For local file search by type and saving the list to a single TXT, a single offline CLI is sufficient. The left option is intentionally hypothetical."/><div><figcaption>Minimality is determined by the task. For local file search by type and saving the list to a single TXT, a single offline CLI is sufficient. The left option is intentionally hypothetical.</figcaption></div></figure><p>The window itself does not imply anything bad. If the application is intended for users without command-line access, a window might be more convenient. If a shared history or scheduled work is needed, there will be more requirements. Then the solution will have to be re-evaluated. But I would not build a window in advance, just in case of future requirements.</p><p>And a small utility requires care. Only the necessary files should be included in the TXT, without any service garbage. Repeats and order must be handled predictably. File type filtering should be clear. A folder read error must be distinguished from a correct empty result. And writing should not overwrite the previous file in case of failure.</p><p>This is where developer knowledge comes in handy. Without it, it's easy to agree to an unnecessary window. But it's also easy to go too far in the other direction. You might call the solution simple and discard the input folder check. Or the protection of the result upon unsuccessful writing.</p><p>This example does not describe a real episode of my correspondence with the agent. It serves a different purpose. To make it clear what questions I can ask about a proposal even before implementation. Why a separate window? Who will press the button? Is it necessary to display the result on the screen if it is already saved in TXT? If there are no answers, there is no need to add these parts yet.</p><h3>Empty Field and a Working Timer</h3><p>The method of launching can be figured out before writing the program. In existing code, the complexity is different. You need to understand which parts of the state are already connected to each other. For this, I will use Meat-timer and a specific public fix [3].</p><p>An open commit allows you to study the error and verify the fix. Next, I analyze the mechanism.</p><p>The application has a breathing practice mode. The user sets the session duration, inhale, and exhale times. Then they start the countdown. During operation, the fields remain editable. A person can delete the old number to enter a new one. Then the field briefly becomes empty.</p><p>This is a normal transition for manual input. The field does not yet contain a ready value. However, an ongoing session should not stop updating the time and checking for completion because of this.</p><p>In the old version, the tickBreathTimer handler started by getting the time and reading settings. Then it found the following condition:</p><pre><code>const inhaleSeconds = parsePositiveNumber(inhaleInput); const exhaleSeconds = parsePositiveNumber(exhaleInput); if (!inhaleSeconds || !exhaleSeconds) return;</code><div><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

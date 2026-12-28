@@ -7383,6 +7383,14 @@
     "summary": "«Having killed the sounds, I dissected music like a corpse. I believed harmony with algebra,» says Pushkin's Salieri, and it sounds like a confession of a crime. Text has been treated this way for a long time and without remorse: syllables, sentence length, rare words, stresses are counted – and numbers are obtained, which reveal how complex the writing is, whose style it is, and what meter the verses are written in. Today, it's easier to ask a neural network the same questions, and it will readily answer, only it will answer differently the second time. A formula, in this sense, is more boring and reliable: on the same text, it always gives one number, and it shows what it consists of, be it long sentences, rare words, or three genitive cases in a row. Moreover, the formula doesn't care if there are ten texts or ten million; it processes a couple of million characters per second on a regular processor, without model requests and without token charges. Over the decades, many such formulas have accumulated for the Russian language, from the Flesch index with recalculated coefficients to the Burroughs delta, which identifies the author. Seven years ago, I started collecting them into a single Python library, and today ruTS has almost everything invented for text analysis. Below, I will show with pictures what it can do and how it is structured. We will even get to Pushkin, whose iambic, I'll say right away, passes the test of algebra. «So, she was called Tatiana.» Getting acquainted with the library is easiest with a single text, and since the title is taken from «Onegin,» let it be the entire novel. ruTS is installed with one command: `pip install ruts`, and you don't have to search for the text itself, because the library has ready-made datasets, including a collection of Russian classics. >>> from ruts import BasicStats, ReadabilityStats >>> from ruts.datasets import RussianLiterature >>> corpus = RussianLiterature() >>> corpus.download() >>> onegin = next(corpus.get_texts(author=\"Пушкин\", title=\"Евгений Онегин\")) >>> bs = BasicStats(onegin) >>> bs.n_sents, bs.n_words, bs.n_unique_words (1998, 24340, 8988) Almost two thousand sentences, twenty-four thousand words, and nearly nine thousand different word forms among them. You can't count this by hand anymore, so it's time to ask the formulas how complex this text is. >>> rs = ReadabilityStats(onegin) >>> rs.print_stats() Metric | Value --------------------------------------------------- Flesch-Kincaid Test | 0.88 Flesch Reading Ease | 74.60 Coleman-Liau Index | 3.64 SMOG Index | 3.97 Automated Readability Index | 2.93 LIX Readability Index | 38.80 RIX Readability Index | 3.24 Solovyov, Ivanova, Solnyshkina Formula | 1.28 Matskovsky Formula | 8.53 Tuldava Formula | 2.10 Dale-Chall Index | 4.21 Gunning Fog Index | 5.52 Consensus Grade | 4.00 Counting Pushkin",
     "title": "Believing Harmony with Algebra: ruTS, or Why Count Syllables in the Age of Neural Networks"
   },
+  "https://habr.com/ru/articles/1124950/?utm_campaign=1124950&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 15:19:07 GMT",
+    "slug": "1124950",
+    "source_url": "https://habr.com/ru/articles/1124950/?utm_campaign=1124950&utm_source=habrahabr&utm_medium=rss",
+    "summary": "When an application complains about losing connection to a service, I usually open the service log first. After this story, I had a reason to look into the client log as well. In my application, a warning appeared while the service was checking several thousand routing rules. It was enough to wait a little, and the result appeared in the same window. Nothing had to be restarted. In such a situation, the user has to decide whether to wait longer or restart the check. Before changing the timeout in my application, I decided to find out what exactly my client was checking. Let's figure it out.",
+    "title": "Two consecutive timeouts. Did the service even receive the request?"
+  },
   "https://habr.com/ru/articles/1125176/?utm_campaign=1125176&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Fri, 25 Dec 2026 13:11:44 GMT",
@@ -7615,6 +7623,70 @@
     "summary": "Developer Petr Tikhomirov presented the free online AI project \"Petersburg in the Browser at 1:1 Scale\" based on a real map. The solution features over a hundred thousand buildings and incorporates various events and memes: Raskolnikov creeps after the old woman, Durov throws money from the Singer Tower, a scientist shoots icicles with a laser, and you can also ride a \"Zhiguli\", fly a paraglider, and trigger a flood. In the free-roam mode, you can also throw snowballs at various characters on the map. Read more",
     "title": "Online project \"Petersburg in the Browser at 1:1 Scale\" based on a real map presented"
   },
+  "https://habr.com/ru/articles/1125780/?utm_campaign=1125780&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 14:04:21 GMT",
+    "slug": "1125780",
+    "source_url": "https://habr.com/ru/articles/1125780/?utm_campaign=1125780&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Hi Habr! My name is Sasha, I'm into all sorts of audio stuff, and now I'll tell you about a small, humorous pet project. There's a meme. I want it not just to be read, but screamed: with down-tuned guitars and all that. Locally, on my Mac. That's how memeshuggah came to be. You type text, you get a 20-second audio clip, 48 kHz, stereo. The meme is funny, the situation is funny. Demo, the phrase \"No God! Please No! Noooooooo!\": click! The name is just a pun. The project has nothing to do with any band. Next, I'll tell you what and how it was done. Click if you're not scared.",
+    "title": "Screaming from Memes: How I Made Memeshuggah"
+  },
+  "https://habr.com/ru/articles/1125904/?utm_campaign=1125904&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 12:52:46 GMT",
+    "slug": "1125904",
+    "source_url": "https://habr.com/ru/articles/1125904/?utm_campaign=1125904&utm_source=habrahabr&utm_medium=rss",
+    "summary": "I am a blind programmer. An AI agent helps me a lot in development. I can entrust it with reading source code, modifying code, and running tests. However, I still need programming knowledge. With it, I understand what needs to be done. I can see where a task has been unnecessarily complicated. And I can distinguish a check that answers my question from a check done for the sake of a report. Writing a detailed task is also not enough. A task can describe an unnecessary system. The agent will diligently build it, add checks, and prepare documentation. All of this might work, but the original task could have been solved with a single command. Read more",
+    "title": "Why do I need programmer knowledge if an agent can write code?"
+  },
+  "https://habr.com/ru/articles/1126216/?utm_campaign=1126216&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:08:21 GMT",
+    "slug": "1126216",
+    "source_url": "https://habr.com/ru/articles/1126216/?utm_campaign=1126216&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Developer Mingaycat trained the USTM-1 model (Ultra Small Tsundere Model v1) from scratch in a native 4-bit MXFP4 format with 155k parameters and ran it on a Casio fx-9750GIII graphing calculator. The model occupies 98.25 KB of flash memory (around 67.8 KB RAM) and supports dialogue in English in a 'tsundere' style (a sharp-tongued lover). Read more",
+    "title": "Developer Launches AI on a Casio Calculator"
+  },
+  "https://habr.com/ru/articles/1126226/?utm_campaign=1126226&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:29:26 GMT",
+    "slug": "1126226",
+    "source_url": "https://habr.com/ru/articles/1126226/?utm_campaign=1126226&utm_source=habrahabr&utm_medium=rss",
+    "summary": "At the end of the week, I opened my Insights panel and saw cache hits at around \"30%\". The picture was familiar: the prompt prefix was fluctuating, the provider was caching poorly, it was time to fix something. I was already thinking about where to change the order of blocks in the system prompt and which settings to tweak. Half an hour later, it turned out that my metric needed fixing. The cache was working at 96.8%, and the \"30-something\" wasn't percentages at all. I'll explain in order what the system is, where the numbers came from, where I made a mistake with arithmetic, and what I changed because of it. Read more",
+    "title": "Hardcore Case: Why 30.2% Cache Hits Turned Out to Be 96.8%"
+  },
+  "https://habr.com/ru/articles/1126230/?utm_campaign=1126230&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:38:31 GMT",
+    "slug": "1126230",
+    "source_url": "https://habr.com/ru/articles/1126230/?utm_campaign=1126230&utm_source=habrahabr&utm_medium=rss",
+    "summary": "About two and a half years ago, I conceived a novel about multithreading, including on the .NET platform. The development team, through tasks, understood how multithreading works and realized the importance of understanding this layer. Then, when ChatGPT 3.5 appeared, a slight whiff of existential crisis for development and the world as a whole emerged, and this excerpt was written. The book as a whole was conceived as an idea to combat factory code through a re-understanding of the fundamentals with multithreading, but I haven't managed to write more than 100 pages out of 350 yet. But I would still like to introduce you to this section. The guys sometimes gave each other lectures on specific topics. For those who presented, it was useful because while preparing, they began to understand more about what they were talking about. Plus, during preparation, all the information previously scattered in their heads gained new connections and became systematized. In other words, if someone was asked to talk about something, and they weren't fully knowledgeable about the topic before, by the time of the presentation, they were forced to dig up all the details. Read more",
+    "title": "On the Present and Future of Development"
+  },
+  "https://habr.com/ru/articles/1126254/?utm_campaign=1126254&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 14:43:39 GMT",
+    "slug": "1126254",
+    "source_url": "https://habr.com/ru/articles/1126254/?utm_campaign=1126254&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Today I deleted 69 of my projects from my laptop. They contained 4590 of my commits. Twelve projects had their last commit named 'test'. Another four ended with 'tmp'. These are their last words. Six months ago, I wrote about routine and how quickly ideas died when they became easy to test. Here is that article on Habr. Then, in the comments, I tried to explain why I wrote it at all. I finished with the words 'but I didn't finish the part about what's next.' Well, here's the part about what's next. Read more",
+    "title": "Today I Buried 69 Projects"
+  },
+  "https://habr.com/ru/articles/1126256/?utm_campaign=1126256&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 14:38:00 GMT",
+    "slug": "1126256",
+    "source_url": "https://habr.com/ru/articles/1126256/?utm_campaign=1126256&utm_source=habrahabr&utm_medium=rss",
+    "summary": "There's a robot vacuum cleaner named Gena. It found a sock under the couch and is looking for its pair. There's a cat named Boris, and he knows something. This is the script for a cartoon I put together with neural networks: 36 seconds, nine shots, two characters, Russian dialogue. The whole episode, including characters, storyboard, and music, cost 461 credits, which is 415–461 rubles. Zero takes: all three scenes were perfect on the first try. I was so happy I even managed to write a cheerful guide about it. Then I put the character sheet and a frame from the finished episode side-by-side. I also calculated how much this video would cost on three Russian aggregators. For three scenes, Sovetnik came out to 389–432 ₽, Syntx would have been 498–739 ₽, and GPTunneL 1,080 ₽. The table is closer to the end. Read more",
+    "title": "How to Keep a Character Consistent in an AI Cartoon: Seven Experiments, Five Identical Cats, and a Full Checklist"
+  },
+  "https://habr.com/ru/articles/1126352/?utm_campaign=1126352&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 19:38:02 GMT",
+    "slug": "1126352",
+    "source_url": "https://habr.com/ru/articles/1126352/?utm_campaign=1126352&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Disclaimer: I made this \"course\" for myself. I use it to build prototypes. Most importantly, I use it to talk to client engineers. Engineers prefer to see code and its results rather than just talk. I don't know how I'd show QLoRA without it and not go crazy :) Modern AI engineering rarely fails because a developer doesn't know how to call a high-level API. Problems arise when teams treat model training, adaptation, and compression as opaque rituals: mixing incompatible checkpoints, ignoring VRAM ceilings, or selecting hyperparameters without a single baseline. Model Protocols is a code-oriented and locally reproducible course for professional developers who want to understand model mechanics and build robust pipelines under real hardware constraints. Read more",
+    "title": "Model Protocols: An Engineering Introduction to Model Training and Transformation"
+  },
   "https://habr.com/ru/companies/1c/articles/1071340/?utm_campaign=1071340&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Thu, 03 Sep 2026 07:18:11 GMT",
@@ -7718,6 +7790,14 @@
     "source_url": "https://habr.com/ru/companies/agima/articles/1124776/?utm_campaign=1124776&utm_source=habrahabr&utm_medium=rss",
     "summary": "How the AGIMA team chooses AI tools: personal habits, team standards, and project constraints – three different levels of decision-making. With harness, checklist, and MR review metrics. Read more",
     "title": "AI Tools Are Many: How We Choose Tools for Ourselves, the Team, and the Project"
+  },
+  "https://habr.com/ru/companies/agima/articles/1126250/?utm_campaign=1126250&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 14:23:26 GMT",
+    "slug": "1126250",
+    "source_url": "https://habr.com/ru/companies/agima/articles/1126250/?utm_campaign=1126250&utm_source=habrahabr&utm_medium=rss",
+    "summary": "How to implement AI in a team so it doesn't turn into a 'demo for management'? AGIMA's experience: why workshops without real tasks don't work, how a month-long Cursor pilot on an active project helped change the perception of the technology, why automation must be manageable — and why the main effect of AI is not in the speed of each employee, but in reducing the cost of transferring work between people. With a checklist for starting and an honest list of what didn't work. Read more",
+    "title": "Implementing AI in the Team: Teaching to Solve Problems, Not Just Use Neural Networks"
   },
   "https://habr.com/ru/companies/airi/articles/1096794/?utm_campaign=1096794&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -8223,6 +8303,22 @@
     "summary": "A company integrated AI into its internal processes. The pilot was successful, leading to increased load, and now a swarm of agents makes dozens of requests instead of one from a \"meatbag.\" Along with the benefits, two problems arise: a growing API bill and dependence on a supplier who can unilaterally change pricing policies and access rules. Businesses are seeking a balance between costs and efficiency, and open-weight models help achieve this. The increasing demand for Chinese models is also noted in the statistics of LLM provider BotHub. Read more",
     "title": "Chinese Open-Weight LLMs: Why Businesses Care About More Than Just Token Price"
   },
+  "https://habr.com/ru/companies/bothub/articles/1126218/?utm_campaign=1126218&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:08:54 GMT",
+    "slug": "1126218",
+    "source_url": "https://habr.com/ru/companies/bothub/articles/1126218/?utm_campaign=1126218&utm_source=habrahabr&utm_medium=rss",
+    "summary": "It seems OpenAI has decided not to limit itself to one mathematical problem at a time. On December 19, the company announced that its model had proven the Birch and Swinnerton-Dyer conjecture for the part concerning the rank of elliptic curves. Six days later, an even more ambitious work appeared: OpenAI now claims to have proven the full, strong version of the conjecture. And this for all abelian varieties over any number fields. This time, eight mathematical manuscripts appeared in the company's repository. Four of the eight works are dedicated to the development of a new mathematical apparatus — Synthetic Arithmetic Cohomology. Let's figure out what exactly happened and why it's more interesting than another neural network record on a mathematical benchmark. Read more",
+    "title": "OpenAI is back to tackling Millennium Prize Problems"
+  },
+  "https://habr.com/ru/companies/bothub/articles/1126272/?utm_campaign=1126272&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 15:45:33 GMT",
+    "slug": "1126272",
+    "source_url": "https://habr.com/ru/companies/bothub/articles/1126272/?utm_campaign=1126272&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Imagine your life is incredibly fortunate, and you proudly bear the title of maintainer. You open your issue tracker. Overnight, dozens, or if the project is very popular, hundreds of issues appear. They are well-formatted, with nice stack traces, step-by-step reproduction guides, and all template fields filled out correctly. But then the strangeness begins. Half of them describe command-line flags that never existed in the codebase, and functions that aren't in the release the authors are referencing. No one answers clarifying questions, not in a day, not in a month. Behind each ticket is an agent session that ended the second the issue was published. These lovely mornings are becoming more and more frequent. According to Octoverse 2026, by autumn, agents had initiated over 40% of all pull requests on GitHub, up from 17% in March, with around 110 million in September alone. The same wave hits issue trackers with a delay – generating a bug report is cheaper than a diff. There's no official statistics for issues yet, but maintainers of popular projects describe the situation almost identically. There was a certain understanding between the contributor and the maintainer. The contributor invests effort – reads someone else's code, formats it, responds to reviews, and gets it to merge. The maintainer, in return, spends their hours – analyzing, explaining context, guiding. Open development has worked on this simple exchange of effort for attention for decades. But alas, our beloved AI agents have slightly broken all of this. In this article, I will try to explore what is happening with this barrage, break down how exactly the agreement is being torn, and try to see what is being done about it. Let's go! Read more",
+    "title": "Massive LLM Patches and Issues Break the Contract Between Contributors and Maintainers"
+  },
   "https://habr.com/ru/companies/cinimex/articles/1088534/?utm_campaign=1088534&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
     "published": "Wed, 30 Sep 2026 12:09:55 GMT",
@@ -8462,6 +8558,14 @@
     "source_url": "https://habr.com/ru/companies/garage8/articles/1107212/?utm_campaign=1107212&utm_source=habrahabr&utm_medium=rss",
     "summary": "Hello Habr! My name is Anna Sabotovich, and I lead the implementation of an AI reviewer in the Garage Eight product group. The most frequent question I get is: 'So, when will it replace humans?' I'll answer right away: for some code, it already has. In October, our iOS teams removed the third mandatory approval for merge requests (MRs). Now, in product repositories, there are no more than two. Meanwhile, in the reviewer's repository, 35 MRs were merged in October, and only six had approval from someone other than the author. In the internal development analytics service, 69 MRs were merged, and none had approval from another person: the author merges themselves. I want to share how we learned to trust AI and what we plan to do next. Read more",
     "title": "How We Removed Humans from Code Review (But Not Everywhere Yet)"
+  },
+  "https://habr.com/ru/companies/garda/articles/1126044/?utm_campaign=1126044&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:00:56 GMT",
+    "slug": "1126044",
+    "source_url": "https://habr.com/ru/companies/garda/articles/1126044/?utm_campaign=1126044&utm_source=habrahabr&utm_medium=rss",
+    "summary": "For the past year, the information space has been flooded with stories about omnipotent artificial intelligence capable of hacking any system and finding the most hidden vulnerabilities. However, such publications often forget to mention that AI is just a tool, and its performance directly depends on the skills of the human operator. You can scare people with the incredible capabilities of AI agents as much as you want, but if their owner doesn't know how to use them, the results will be mediocre or even anecdotal. Today, we'll discuss cases where AI scales the operator's capabilities but doesn't compensate for their lack of skills, intelligence, or even common sense. How AI sets up attackers:)",
+    "title": "Tremble! AI Agents Are Coming... to Mess Up"
   },
   "https://habr.com/ru/companies/gaz-is/articles/1109898/?utm_campaign=1109898&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",
@@ -10862,6 +10966,14 @@
     "source_url": "https://habr.com/ru/companies/studyai/articles/1115626/?utm_campaign=1115626&utm_source=habrahabr&utm_medium=rss",
     "summary": "Inspired by the experience of OpenStarCraft, a version of the legendary RTS made with Claude 5, today we'll try to draw units and buildings based on a familiar game. StarCraft Brood War will serve as our main reference. #1 Worker (SCV) Read more",
     "title": "Creating StarCraft-style assets in Nano Banana 2 Lite"
+  },
+  "https://habr.com/ru/companies/studyai/articles/1126228/?utm_campaign=1126228&utm_source=habrahabr&utm_medium=rss": {
+    "model": "gemini-2.5-flash-lite",
+    "published": "Mon, 28 Dec 2026 13:35:25 GMT",
+    "slug": "1126228",
+    "source_url": "https://habr.com/ru/companies/studyai/articles/1126228/?utm_campaign=1126228&utm_source=habrahabr&utm_medium=rss",
+    "summary": "Fingerprints are no longer surprising. But the body has other 'signatures': the way we sit, walk, type, and even smell. Read more",
+    "title": "The Strangest Ways of Biometric Identification"
   },
   "https://habr.com/ru/companies/svoi_ru/articles/1078124/?utm_campaign=1078124&utm_source=habrahabr&utm_medium=rss": {
     "model": "gemini-2.5-flash-lite",

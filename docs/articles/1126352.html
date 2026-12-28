@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Protocols: An Engineering Introduction to Model Training and Transformation</title>
+  <meta name="description" content="Disclaimer: I made this &quot;course&quot; for myself. I use it to build prototypes. Most importantly, I use it to talk to client engineers. Engineers prefer to see code and its results rather than just talk. I don&#x27;t know how I&#x27;d show QLoRA without it and not go crazy :) Modern AI engineer">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Model Protocols: An Engineering Introduction to Model Training and Transformation</h1>
+    <p>Disclaimer: I made this &quot;course&quot; for myself. I use it to build prototypes. Most importantly, I use it to talk to client engineers. Engineers prefer to see code and its results rather than just talk. I don&#x27;t know how I&#x27;d show QLoRA without it and not go crazy :) Modern AI engineering rarely fails because a developer doesn&#x27;t know how to call a high-level API. Problems arise when teams treat model training, adaptation, and compression as opaque rituals: mixing incompatible checkpoints, ignoring VRAM ceilings, or selecting hyperparameters without a single baseline. Model Protocols is a code-oriented and locally reproducible course for professional developers who want to understand model mechanics and build robust pipelines under real hardware constraints. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1126352/?utm_campaign=1126352&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Mon, 28 Dec 2026 19:38:02 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Disclaimer: I made this "course" for myself. I use it to build prototypes. Most importantly, I use it to talk to client engineers. Engineers prefer to see code and its results rather than just talk. I don't know how I'd show QLoRA without it and not go crazy :)</p><p>Modern AI engineering rarely fails because a developer doesn't know how to call a high-level API. Problems arise when teams treat model training, adaptation, and compression as opaque rituals: mixing incompatible checkpoints, ignoring VRAM ceilings, or selecting hyperparameters without a single baseline. <a href="https://leo-gan.github.io/model-protocols/">Model Protocols</a> is a code-oriented and locally reproducible course for professional developers who want to understand model mechanics and build robust pipelines under real hardware constraints.</p><h3>Why This Course is Needed</h3><p>Most ML tutorials are optimized for demonstration speed rather than engineering rigor: cumbersome notebooks, unfixed weight versions, implicit network calls, and benchmarks that cannot be correctly compared. Model Protocols applies software development discipline to the model lifecycle. Each protocol is isolated in its own directory with its own <code>uv</code> dependencies, keeps the Git tree clean of heavy artifacts, and ensures fully offline execution (<code>HF_HUB_OFFLINE=1</code>) after a one-time download of pinned assets to <code>MODEL_PROTOCOLS_HOME</code>.</p><h3>Two-Track Pedagogy: Transparency First, Then Idiomatic Code</h3><p>Each protocol combines two complementary levels so you don't have to choose between understanding the fundamentals and production tools:</p><ul><li><p><strong>Mechanism Track (</strong><code><strong>mechanism.py</strong></code><strong>):</strong> Approximately 50 to 100 lines in pure PyTorch, demonstrating the core math, tensor dimensions, and algorithmic trade-offs without unnecessary framework abstractions.</p></li><li><p><strong>Workflow Track (</strong><code><strong>run.py</strong></code><strong> and </strong><code><strong>evaluate.py</strong></code><strong>):</strong> Idiomatic implementations and evaluation wrappers showing how the same protocol works in realistic pipelines.</p></li></ul><h3>Program Structure and Unified Model Lineup</h3><p>The course combines 12 protocols into three functional groups:</p><ul><li><p><strong>Creation:</strong> Supervised Training, Knowledge Distillation, and Causal LM Pretraining.</p></li><li><p><strong>Modification:</strong> Full Fine-Tuning / SFT, LoRA, QLoRA, Post-Training Quantization, Direct Preference Optimization (DPO), Weight Pruning, and Model Merging.</p></li><li><p><strong>Supporting Tools:</strong> Evaluation Harness (with per-token perplexity, 95% Wilson score interval, and latency profiling) and Dataset Preparation (deduplication, decontamiantion, and auditing).</p></li></ul><p>To make trade-offs tangible rather than abstract, LLM modification protocols are standardized on pinned checkpoints of <code>Qwen/Qwen2.5</code> (Apache-2.0 license) and the <code>openai/gsm8k</code> benchmark (MIT license). Cross-protocol comparisons, Pareto analysis, and manifest matching (<code>scripts/compare_results.py</code>) allow for evaluating accuracy, memory consumption, and latency on equal footing.</p><h3>Built for Real Developer Hardware</h3><p>No cluster is needed for practice. Execution levels scale from <strong>Smoke</strong> (under 2 minutes on CPU or GPU with 8GB VRAM) for CI and dimension checks, to <strong>Lab</strong> (5 to 10 minutes), and <strong>Benchmark</strong> (20 to 30 minutes with JSON manifest saving), while <strong>Production Ref</strong> documents scaling math and hyperparameters for multi-GPU systems.</p><p>If you already know how to debug distributed services, profile memory, and automate builds, Model Protocols will provide you with the mental models and reproducible tools to treat foundation models as engineering artifacts.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

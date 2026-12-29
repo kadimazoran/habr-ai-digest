@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What China is using to replace Nvidia: A review of new Moore Threads GPUs using Kimi, DeepSeek, and MiniMax as examples</title>
+  <meta name="description" content="On December 29, China&#x27;s Moore Threads introduced accelerators for neural networks: S6000 is for training models, T1000 is for running them. The company demonstrated the capabilities of the new products using popular Chinese models, and in some cases, the numbers are higher than those of NVIDIA.">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>What China is using to replace Nvidia: A review of new Moore Threads GPUs using Kimi, DeepSeek, and MiniMax as examples</h1>
+    <p>On December 29, China&#x27;s Moore Threads introduced accelerators for neural networks: S6000 is for training models, T1000 is for running them. The company demonstrated the capabilities of the new products using popular Chinese models, and in some cases, the numbers are higher than those of NVIDIA. The founder of Moore Threads, Zhang Jianzhong, previously headed NVIDIA&#x27;s China office, so comparing himself to his former employer is a matter of principle for him. Let&#x27;s figure out which claims can be trusted. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/selectel/articles/1126726/?utm_campaign=1126726&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Tue, 29 Dec 2026 15:00:53 GMT
+    </p>
+  </header>
+  <main>
+<div><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/34/9a/a2/349aa298ea46da6ee7af7ba744879b78.jpeg"/></figure><p>On December 29, China's Moore Threads introduced accelerators for neural networks: S6000 is for training models, T1000 is for running them. The company demonstrated the capabilities of the new products using popular Chinese models, and in some cases, the numbers are higher than those of NVIDIA. The founder of Moore Threads, Zhang Jianzhong, previously headed NVIDIA's China office, so comparing himself to his former employer is a matter of principle for him. Let's figure out which claims can be trusted.</p><h2>What was shown on the models</h2><div><div><table><tbody><tr><td><p><strong>Model</strong></p></td><td><p><strong>Task</strong></p></td><td><p><strong>Moore Threads Chips</strong></p></td><td><p><strong>Comparison</strong></p></td><td><p><strong>Result</strong></p></td></tr><tr><td><p>Kimi K3.1 Pro</p></td><td><p>Training</p></td><td><p>256 S6000 cards</p></td><td><p>NVIDIA NVL72</p></td><td><p>6% faster</p></td></tr><tr><td><p>DeepSeek V4.1 Flash</p></td><td><p>Response Generation</p></td><td><p>256 S6000 cards</p></td><td><p>NVIDIA NVL72</p></td><td><p>1.4 times faster</p></td></tr><tr><td><p>DeepSeek V4.1 Flash</p></td><td><p>Request Processing</p></td><td><p>one T1000</p></td><td><p>PRO 5000</p></td><td><p>30% faster</p></td></tr><tr><td><p>MiniMax H3</p></td><td><p>Video Generation</p></td><td><p>32 T1000 cards</p></td><td><p>PRO 5000</p></td><td><p>3.5 times faster</p></td></tr></tbody></table></div></div><p><em>Data from Moore Threads and calculated results from DeepSeek.</em></p><p>The Moore Threads system has 256 accelerators, while the NVL72 has 72. According to the official <a href="https://www.nvidia.com/en-us/data-center/gb300-nvl72/">specifications</a>, the Chinese system is about 1.7 times more powerful, and Kimi trains only 6% faster. It seems they compared entire systems. In that case, one S6000 provides about 30% of the speed of an NVIDIA card, and three to four Chinese cards are needed to replace one.</p><p>The gap is smaller with DeepSeek, with S6000 achieving about 40%. Training is more demanding, as cards constantly exchange data. It's a similar story with MiniMax H3. There are no precise figures, but I suspect the 32 T1000 cards were compared to a standard server with eight PRO 5000s. On a per-card basis, they are almost equal.</p><h2>Which models are already running on Chinese chips</h2><p>The previous generation, S5000, is already in use by clients. In the Wuxi data center, DeepSeek V4 Flash on these cards achieves 92% of the NVIDIA H800's result. The H800 was released back in 2023, so it's further behind the latest NVIDIA cards. However, running pre-trained models on Chinese chips is already quite feasible.</p><p>Software plays a significant role. The EvoPhys AI team <a href="https://pandaily.com/evophys-ai-moore-threads-physical-intelligence-compute-stack-mtt-s5000">optimized</a> the launch of DeepSeek V4.1 Flash on S5000, and the speed increased from 17.7 to 81.8 tokens per second. Fine-tuning the Wan2.2-5B video model accelerated by 5.2 times. The cards remained the same, so the S6000 will likely show better numbers in six months than it does now.</p><p>Training from scratch on Moore Threads chips is also possible. A scientific model with 236 billion parameters was created on them, and the company is currently training the next one, with 1.188 trillion parameters.</p><h2>Why do models need so many cards</h2><p>Kimi K3.1 Pro has 2.8 trillion parameters. Even in the compressed FP4 format, its weights would occupy about 1.4 TB. An S6000 can hold 144 GB, meaning ten cards are needed just to store the model. During training, significantly more memory is required.</p><figure><img alt="Kimi Benchmarks. Source." loading="lazy" src="https://habrastorage.org/r/w1560/extt/ef/67/de/ef67de19dae2a90fa786e9006223ea60.png" title="Kimi Benchmarks. Source."/><div><figcaption><em>Kimi Benchmarks. </em><a href="https://artificialanalysis.ai/articles/kimi-k3-1-pro-launch-benchmarks"><em>Source</em></a><em>.</em></figcaption></div></figure><p>NVIDIA's B300 has twice the memory per card, 288 GB. Moore Threads compensates with quantity, connecting 256 accelerators with a total memory of 37 TB. The company envisions the next step as a cluster of 100,000 GPUs, on which they plan to train models with over 10 trillion parameters.</p><p>The full power of the cards is also not entirely utilized. In the Moore Threads cluster of 10,000 accelerators, 60% is used for training standard dense models, and 40% for models with a mixture of experts. Kimi K3.1 Pro and DeepSeek V4.1 Flash fall into the latter category. The rest is lost due to data exchange, waiting, and imperfect code. This means that out of 10,000 cards, only about 4,000 are effectively working at full capacity for the model.</p><div><figure><img loading="lazy" src="https://habrastorage.org/getpro/habr/upload_files/dbd/50d/bb6/dbd50dbb6316408a3d20c62b3ced3f3c.gif"/></figure><p><strong>AI Router — Access to 400+ Models from a Single Panel</strong></p><p>Connect an OpenAI-compatible gateway with a single API key. Set up end-to-end analytics, track limits, and quota resources.</p><p><a href="https://promo.selectel.ru/ai-router/?utm_source=habr.com&amp;utm_medium=referral&amp;utm_campaign=airouter_news_ai-gpu_291226_banner"><strong>Launch AI Router →</strong></a></p></div><h2>Conclusions</h2><p>A single S6000 is noticeably weaker than an NVIDIA card, and this cannot be hidden behind the investor-pleasing 6%. However, it gets the job done. If there's a shortage of NVIDIA cards in the country, you can install three times as many of your own cards and still train a model at Kimi's level.</p><p>There are no sales yet; the company is <a href="https://static.cninfo.com.cn/finalpage/2026-12-29/1225752532.PDF">discussing orders</a> with clients. On December 30, at its conference, they promise to detail the 256-card system and explain how model inference is accelerated. I would wait for independent tests of DeepSeek on S6000. These will show how many cards are actually needed.</p><blockquote><p><strong>Would you switch training or inference to Chinese hardware if it turned out to be cheaper per unit of performance?</strong> Or is it still a headache without a stable ecosystem like CUDA? Let us know in the comments.</p></blockquote></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How We Taught AI Agents to Resolve Bank Discrepancies and Accelerated Work with Thousands of Operations</title>
+  <meta name="description" content="Hi! I&#x27;m Vladimir, an ML engineer at YooMoney. I&#x27;ll tell you how we built AI agents to resolve bank discrepancies: — why we chose a ready-made harness instead of building our own; — how we process thousands of operations in parallel; — how the business itself configures the agents; — how we">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How We Taught AI Agents to Resolve Bank Discrepancies and Accelerated Work with Thousands of Operations</h1>
+    <p>Hi! I&#x27;m Vladimir, an ML engineer at YooMoney. I&#x27;ll tell you how we built AI agents to resolve bank discrepancies: — why we chose a ready-made harness instead of building our own; — how we process thousands of operations in parallel; — how the business itself configures the agents; — how we protected against LLM errors. This article is for AI agent and LLM service developers, ML and Data Science engineers, and anyone implementing generative AI in areas with large data volumes and strict security. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/yoomoney/articles/1127150/?utm_campaign=1127150&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 30 Dec 2026 15:40:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Hi! I'm Vladimir, an ML engineer at YooMoney. I'll tell you how we built AI agents to resolve bank discrepancies:</p><ul><li><p>why we chose a ready-made harness instead of building our own;</p></li><li><p>how we process thousands of operations in parallel;</p></li><li><p>how the business itself configures the agents;</p></li><li><p>how we protected against LLM errors.</p></li></ul><p>This article is for AI agent and LLM service developers, ML and Data Science engineers, and anyone implementing generative AI in areas with large data volumes and strict security. The material is based on my report from the YooMoney Day conference. You can watch the recording of the presentation at the link (<a href="https://vk.ru/yoomoneytech?z=video-216177318_456239320">VK</a> / <a href="https://rutube.ru/video/25882421f48ef96af78177f1a840a718/">Rutube</a> / <a href="https://youtu.be/nEE9NzAUcXU?is=4MDmYOXAmKO37F4m">Youtube</a>).</p><h2>Why Resolve Discrepancies</h2><p>The same transaction can look different for us and our partner bank. For example, our operation might have one set of data, while the partner bank has another. Such situations are called discrepancies.</p><p>Automatic reconciliations look for them: they compare transactions from different systems and try to bring the data to a common format. However, automation doesn't cover all cases, and after reconciliation, thousands of discrepancies remain for manual resolution.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/fc/56/7b/fc567b9ff53cbc2bb74110873018e130.png"/></figure><p>It's not just about data cleanliness. If we paid a merchant but the bank didn't pay us, we could lose money before being able to file a claim. Excess incoming funds are no better: the money might not have reached the recipient. This is a financial and reputational risk.</p><p>The reconciliation department spent most of its time not on resolution, but on searching for data across systems. This is what we automated: the agent collects data and suggests a solution, and a human makes the final decision.</p><h2>Why We Didn't Build Our Own Harness</h2><p>An agent needs infrastructure — a harness: an environment that manages model sessions, tools, and task execution. You could build it yourself, but first, you'd have to implement a lot of basic mechanisms, and only then — the agent's tools and skills.</p><p>We used the ready-made OpenCode: we launched it, wrote the necessary tools, and described the business logic in skills. The MVP was ready in three weeks — much of what would have taken weeks of development is available out-of-the-box in OpenCode.</p><p>Conclusion: you don't necessarily need to build an agent system on your own infrastructure. It's often more sensible to take a ready-made runtime and focus on your task.</p><h2>Skills: How to Transfer Domain Knowledge to an Agent</h2><p>Each type of bank discrepancy is resolved according to its own algorithm. Some are described in documentation, and some live in the heads of reconciliation department employees. Each algorithm became a skill — an instruction for the agent, and repetitive steps were moved into general procedures.</p><p>The reconciliation department itself writes the skills — they have the expertise, and we check the technical aspects. If we had to understand the rules ourselves, development would have taken a long time. For the department, we created an editor: after editing instructions or procedures, a Pull Request and a Jira ticket are created. The ML engineering team reviews to check if the agent can perform the steps and if there's anything superfluous. Then, it's released.</p><p>Currently, we are collecting a validation dataset with the reconciliation department to automatically catch a drop in resolution quality after edits to the skills.</p><h2>Tools and Access to Banking Systems</h2><p>The agent retrieves data from multiple sources. For this, we wrote a set of tools in Bash: each script is responsible for a specific system.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/17/40/c7/1740c7da45c2d3f7cf1a51338aad871a.png"/></figure><p>In total, the agent works with six banking systems and a separate interface through which it reads input files and writes output files. It doesn't need to assemble HTTP requests itself or delve into the specifics of each service: the tools handle that. This way, we separated decision-making logic from integrations. The agent decides what data it needs, and the tool knows where and how to get it.</p><h2>How to Process Thousands of Discrepancies Without Overflowing the Context</h2><p>Initially, an employee would send one discrepancy to the chat, and the agent would return a recommendation. However, there are thousands of discrepancies per day, so the reconciliation department uploads an Excel file and receives a file with results. Here, we hit a context limit: the file can contain over a thousand rows, and the model has a 200,000-token limit. The file might not fit, and quality degrades as it approaches the limit.</p><p>The solution is to split the file into chunks of 40 rows. Each chunk is processed by its own OpenCode session, the agents work in parallel, and the service combines the results into an Excel file.</p><h2>Why You Can't Trust an Agent's Word</h2><p>Language models hallucinate, and we quickly confirmed this in practice. The agent might report that it has resolved all operations, but some results never made it into the output file. Or one operation might be recorded twice: the agent adds the result, finds an error, and records it again without deleting the previous version.</p><p>This is unacceptable for a financial process. Therefore, we added a separate Bash tool called `verify`. The agent must call it before closing a batch: `verify` checks that all discrepancies are accounted for and there are no duplicates. If it fails, it corrects the file and checks again.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/2f/f4/f2/2ff4f27c75acbceec2b0d37955334f39.png"/></figure><p>The agent might forget about `verify` or finish early, so the service repeats the check itself after each session. This is one of the main principles we learned from the project: anything that can be verified programmatically should be verified programmatically.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/25/3f/f0/253ff084bf487c0d7fc6431fec439bf7.png"/></figure><p>This is what the service looks like:</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/3a/23/17/3a2317113ed591842d3d7e2e7a96d90b.png"/></figure><h2>Security: Read-Only and Limited Capabilities</h2><p>Banking data is sensitive, so we limited the agent's capabilities from the very beginning. It can read skills and procedures and run authorized Bash tools. It cannot arbitrarily read files, execute any commands, or freely work with the file system.</p><p>Tools and tokens are read-only: the agent cannot modify data in principle. The LLM operates within the YooMoney network; data does not leave the system, and the agent is in Docker. It has only the permissions necessary for its task: to collect data and suggest a solution. The agent does not perform financial operations.</p><h2>Results and Plans</h2><p>Skills cover all types of discrepancies in the process, and six banking systems are connected. Speed:</p><ul><li><p>one discrepancy — about 48 seconds;</p></li><li><p>a batch of 500 — about 40 minutes;</p></li><li><p>input file size is not limited by context: data is divided into independent parts.</p></li></ul><p>The main achievement is the increased productivity of the reconciliation department: employees spend less time searching for data across systems and can resolve more discrepancies. The decision still rests with a human. Next steps include creating a unified infrastructure for agent services: a single harness, a skill editor, and support for different LLMs. We will also refine the reference dataset and start collecting metrics to measure how much the system accelerates the department's work.</p><h2>Four Takeaways from Development</h2><p>What worked in this project:</p><ol><li><p>Use a ready-made agent infrastructure if it covers basic tasks. This will allow you to get to business logic and MVP faster.</p></li><li><p>Delegate domain expertise to the business. Employees who understand the process write and update skills themselves, while the technical team verifies their executability.</p></li><li><p>Programmatically verify agent results. Do not rely on the model to report missing items or duplicates in the data.</p></li><li><p>Break down large tasks into independent parts: this makes it easier to control context and parallelize processing.</p></li></ol><p>Together, these approaches allowed us to quickly launch an MVP and integrate an AI agent into a real banking process.<br/><br/>The material is based on my report from the YooMoney Day conference. You can watch the recording of the presentation at the link (<a href="https://vk.ru/yoomoneytech?z=video-216177318_456239320">VK</a> / <a href="https://rutube.ru/video/25882421f48ef96af78177f1a840a718/">Rutube</a> / <a href="https://youtu.be/nEE9NzAUcXU?is=4MDmYOXAmKO37F4m">Youtube</a>).</p><p><strong>How do you ensure the reliability of AI agents in business processes? Are programmatic checks sufficient, or are additional control mechanisms needed?</strong></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

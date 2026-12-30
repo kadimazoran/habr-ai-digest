@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SberMedAI Multi-Agent System: Neural Network Prediction of Disease Risks</title>
+  <meta name="description" content="Hello, Habr! We are the SberMedAI team (part of Sber&#x27;s health industry). We are developing a multi-agent AI system for medicine, which combines 12 skills for patients, doctors, and healthcare organizers. One of the skills, &#x27;Smart Medical Examination,&#x27; is based on the Large Health Mode">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SberMedAI Multi-Agent System: Neural Network Prediction of Disease Risks</h1>
+    <p>Hello, Habr! We are the SberMedAI team (part of Sber&#x27;s health industry). We are developing a multi-agent AI system for medicine, which combines 12 skills for patients, doctors, and healthcare organizers. One of the skills, &#x27;Smart Medical Examination,&#x27; is based on the Large Health Model (LHM), a large medical model created by researchers at the &#x27;Strong AI in Medicine&#x27; laboratory of the AIRI Institute. The model reads a patient&#x27;s medical history and assesses which diseases may develop and over what period. Here, we want to explain how a research model becomes part of a medical service and begins to interact with other AI skills. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/sberbank/articles/1126676/?utm_campaign=1126676&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 30 Dec 2026 13:10:46 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Hello, Habr! We are the SberMedAI team (part of Sber's health industry). We are developing a multi-agent AI system for medicine, which combines 12 skills for patients, doctors, and healthcare organizers.</p><p>One of the skills, 'Smart Medical Examination,' is based on the Large Health Model (LHM), a large medical model created by researchers at the 'Strong AI in Medicine' laboratory of the AIRI Institute. The model reads a patient's medical history and assesses which diseases may develop and over what period.</p><p>Here, we want to explain how a research model becomes part of a medical service and begins to interact with other AI skills.</p><h2>What place does LHM occupy in the system?</h2><p>LHM analyzes the sequence of events in a medical record, considering their clinical meaning and time of occurrence. The model takes diagnoses with dates, sex, and age of the patient as input; if available, laboratory results and medication prescriptions can also be used. The output is a list of the most probable target outcomes with an estimated time to event. In the 'Smart Medical Examination' interface, the doctor sees the patient's most significant risks.</p><p>It is fundamentally important here that risks can be calculated not only for an individual but also for the entire population registered at a clinic. Thus, for doctors and healthcare organizers, LHM becomes a tool for ranking patients by the probability of developing the most severe diseases, allowing for targeted invitations for diagnostics.</p><p>In real medical data, the completeness of records varies between regions, organizations, and even individual patients. LHM can predict even with limited data—for example, based only on diagnosis history—and use additional context to refine the assessment.</p><h2>Important aspects of working with LHM</h2><h3>1. Patient data preprocessing</h3><p>A medical record is not stored as a ready-made sequence for a neural network. It contains events of different types, repetitions, omissions, and variations in coding practices. Therefore, before calculating risks, data is brought to a unified representation: events are linked to the patient and date, and additional information is included only when it is truly available. This approach allows the same skill to be used in organizations with varying data completeness and does not require artificial 'refilling' of the record.</p><h3>2. Specialist interaction with LHM</h3><p>The model does not diagnose or prescribe examinations. It provides data for prioritization: it shows which risks are worth considering and how to distribute attention among patients. The doctor then decides on the necessary diagnostic and therapeutic measures, considering not only the model's output but also other data. The decision on diagnostic search and invitation for examination always remains with the specialist.</p><p>This separation is important not only for safety but also for product usability. Doctors and healthcare organizers need a different outcome: a prioritized list of patients for preventive care.</p><h3>3. LHM's population approach</h3><p>The main effect of 'Smart Medical Examination' is manifested at the level of the registered population. By calculating risks for each patient, a clinic can move from analyzing individual records to a managed prevention program: select a disease, identify patients with the highest risk, and plan invitations considering available resources.</p><p>This is where the meaning of dynamic personalization emerges. The list is not generated once and for all: new events appear in the record, the patient's history changes, and along with it, their position in the priority queue may also change.</p><h2>'Smart Medical Examination' and other AI skills</h2><p>We design the multi-agent system not as a set of independent AI elements but as a sequence of interconnected tools. The output of one skill should become a clear input for the next stage of work.</p><p>In this logic, 'Smart Medical Examination' is the first point of contact with the patient, where the medical organization identifies their risks. All subsequent skills are related to the patient's journey within the healthcare system, the work of the doctor, and the healthcare organizer:</p><ul><li><p>The patient assistant allows a person to describe their complaints before the appointment and, after it, to understand the results of laboratory tests.</p></li></ul><ul><li><p>AI agents for doctors act as support in diagnosis and answering the specialist's clinical questions.</p></li><li><p>AI solutions for healthcare organizers serve as tools for quality control of medical documentation and care provision.</p></li></ul><p>Thus, LHM assesses the risk, and the entire subsequent product wrapper makes this assessment useful for the entire medical care cycle.</p><h2>Our future plans</h2><p>'Smart Medical Examination' is part of Sber's multi-agent AI system for medicine, which combines 12 skills—from risk identification and invitation for examination to preparation for appointments and quality control of medical documentation. The system will be implemented in the Moscow region starting from Q4 2026. The 'Smart Medical Examination' model has already processed 160,000 patient records.</p><p>The next stage is the development of an individual risk profile. In addition to medical record events, it is planned to add information about the person and family history, and in the future, data from wearable devices and other sources. This is particularly important for factors that are clinically significant but are currently poorly represented in structured medical records.</p><p>The main takeaway from the integration for us is simple: a medical model creates value not at the moment of providing a prediction, but when the prediction is embedded in a clear pathway. Identifying a risk, showing it to a doctor, selecting patients for preventive work, organizing the next step, and leaving the final decision to the specialist—it is at the intersection of these actions that a research development becomes a product.</p><div><img loading=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

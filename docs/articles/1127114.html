@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neuroslop in code. Guess who wrote it, human or AI agent</title>
+  <meta name="description" content="AGIMA&#x27;s team lead collected eight solutions from real PHP projects: some written by humans, some by AI agents. The reader&#x27;s task: for each example, write what you would ask during a review and guess the author. Spoiler: you can&#x27;t tell from the code - the agent repeats human errors exa">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Neuroslop in code. Guess who wrote it, human or AI agent</h1>
+    <p>AGIMA&#x27;s team lead collected eight solutions from real PHP projects: some written by humans, some by AI agents. The reader&#x27;s task: for each example, write what you would ask during a review and guess the author. Spoiler: you can&#x27;t tell from the code - the agent repeats human errors exactly, while humans write &quot;basic&quot; IDORs. We analyze Circuit Breaker, subscription validation, strtotime, IDOR, logs with tokens, and load testing – and conclude: a review comment doesn&#x27;t depend on the code author, and the person who accepted the code is responsible for it. Test design from the answers can be applied to your work today. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/agima/articles/1127114/?utm_campaign=1127114&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 30 Dec 2026 14:01:20 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Judging by the hype around neuroslop, before AI appeared, you and I wrote exclusively good code.</p><p>I would believe it myself if it weren't for git blame. Good day everyone! This is Artyom Valevich, team lead at <a href="https://www.agima.ru/?utm_source=habr&amp;utm_medium=article&amp;utm_campaign=neuroslop">AGIMA</a>.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/3c/17/db/3c17dbb681108ea08177f7b0c5569b38.png"/></figure><p>I encountered excessive abstractions for the sake of SOLID long before agents appeared. And we forgot about checking permissions for someone else's request without their help. And would you be able to distinguish a developer's mistake from an agent's mistake by the code today?</p><p>Let's check. I've collected eight solutions from real projects. Some were written by humans, some by AI agents. For each example, write down <strong>what you would ask during a review</strong>, and try to guess the author. I'm curious if any of your comments will change when you open the answers.</p><p>I've reproduced the logic of the original solutions in short, anonymized examples in PHP 8.1+. I'll retell the CRM story from memory.</p><h2>What will you check before accepting this code?</h2><h3>A. When to return traffic?</h3><p>After a failure, Circuit Breaker temporarily stops sending requests to the external service. Then it allows a few trial requests.</p><p>We allow <code>attempts</code> trial requests per round. To restore normal traffic, you need to get <code>required</code> successful responses. At the beginning of each round, we count successes from zero.</p><p>For one service, let's reduce the number of trial requests.</p><pre><code>$defaults = ['attempts' =&gt; 3, 'required' =&gt; 2];
+
+$options = array_replace($defaults, ['attempts' =&gt; 1]);
+
+foreach (['attempts', 'required'] as $key) {
+    if (!is_numeric($options[$key]) || (int) $options[$key] &lt; 1) {
+        throw new InvalidArgumentException($key);
+    }
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Will this configuration pass the check? Will the service be able to return to normal operation after a failure?</p><h3>B. For a month or for a year?</h3><p>For a monthly subscription, the form passes the string <code>'Y'</code>, for an annual one — <code>'N'</code>. We display the period next to the price.</p><pre><code>$monthly = 'N';
+
+$period = $monthly ? 'мес' : 'год';
+
+echo $period;
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>What subscription will the user see if they choose an annual subscription?</p><h3>C. What will the date formatter return?</h3><p>This is how the date is formatted in two adjacent steps of the form. Strict typing is off, timezone is UTC.</p><pre><code>function formatDate(string $value): string
+{
+    return date('d.m.Y', strtotime($value));
+}
+
+echo formatDate('not-a-date');
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>What will this code output?</p><h3>Answers and authors of the first round</h3><p><strong>A. Agent.</strong> The Circuit Breaker implementation was entirely written by AI. I substituted one attempt as an example. The validator checks each number individually and lets both pass. Even if the service responds to every request, we'll get a maximum of one success out of the two required per round. In the next round, the count resets to zero. As long as the state persists, normal traffic won't return.</p><p><strong>B. Human.</strong> They will see "month". In the condition, PHP will evaluate both strings to <code>true</code>. In the corrected version, we compare with the string <code>'Y'</code>.</p><pre><code>$period = $monthly === 'Y' ? 'мес' : 'год';
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>For a monthly subscription, both versions give the correct answer.</p><p><strong>C. Agent.</strong> It will output 01.01.1970. When parsing fails, <code>strtotime</code> returns <code>false</code>, and <code>date</code> converts it to zero. Now try passing a perfectly valid date, 1970-01-01, to the same function. The result is the same.</p><p>In the old subscription code, a human fell for implicit type coercion. In the date formatter, the agent made the exact same mistake. For the subscription, I know what test to add. I choose the annual one, expecting "year". But what should the form show if the date cannot be parsed? We'll have to agree on this before I ask the agent to write the test. Otherwise, I might get a check for the dd.mm.yyyy format, which January 1, 1970, will pass perfectly.</p><h2>What will have to be changed together?</h2><h3>G. Phone number</h3><p>In the message sending helper and in the transport, there is a <code>preparePhone</code> method. In another module, it's called <code>sanitizePhone</code>. Here's the entire body of each of the three methods.</p><pre><code>return preg_replace('~\D+~', '', $phone);
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Will you wrap up the task before the developer extracts this line into a common method?</p><h3>D. Multiple feedback forms and one CRM</h3><p>Each form stores requests in its own table. Now requests also need to be sent to the CRM. For each form's table, it was proposed to add a sending status, the number of attempts, and an error message.</p><p>Suppose the CRM is unavailable and we need to save the time of the next attempt. How many tables will the modification affect? What will have to be done when another form appears on the site?</p><h3>Answers and authors of the second round</h3><p><strong>G. Humans.</strong> Suppose one of the SMS providers asked to pass a plus sign before the country code. Why would we change the phone format in a neighboring module at the same time? Before merging methods, I would find out who sets the requirements for the number in each of the three places.</p><p><strong>D. Agent.</strong> The field with the next attempt time would have to be added to all form tables. And for a new form, the entire set of service fields would have to be repeated.</p><p>We moved the sending data to a separate table. A new field would only be needed in it. When connecting another form, we would still have to link each sending to the original request.</p><p>Which of your comments are you now willing to remove, knowing the author of the code?</p><p>I call code that was accepted without review and for which no one is willing to take responsibility "neuroslop". The agent proposed the scheme for the CRM, and we revised it. If, after six months, I had to write migrations for all forms, the answer "the agent proposed it" would hardly please me.</p><h2>What test will you add second?</h2><p>For each of the three remaining tasks, I've come up with one test. All three will pass on the code shown. What test would you add to catch the error? And how many of these three solutions would you attribute to an agent?</p><h3>E. Can a document be saved?</h3><p>A user has the right to view and modify only their own documents. Viewing and saving are two separate requests. Suppose the external system trusts our application and does not re-check permissions. Here's a snippet of the controller.</p><pre><code>public function view(int $id): Document
+{
+    $this-&gt;access-&gt;checkOwner($this-&gt;user, $id);
+    return $this-&gt;documents-&gt;get($id);
+}
+
+public function save(int $id, array $changes): void
+{
+    $this-&gt;client-&gt;update($id, $changes);
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The first test checks that you cannot open someone else's document. In the second, we'll try to save changes to someone else's document. Is it enough to check that the server returned a denial?</p><h3>Ж. Who decides from what age an application can be submitted?</h3><p>Suppose applications are accepted from the age of 18. The variable <code>$form</code> contains data sent by the browser.</p><pre><code>$age = ageOn($form['birthDate'], $today);
+
+if ($age &lt; $form['minAge']) {
+    throw new TooYoungException();
+}
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>In the first test, it's one day until the eighteenth birthday, and the form sent <code>minAge = 18</code>. The server denied it. How to check that we are actually setting the age restriction?</p><h3>З. Who received the link?</h3><p>A user changes their email in their personal account. We send an email with a confirmation link to the new address. The first test clicks the link from the email and checks that the address has been confirmed.</p><pre><code>$mailer-&gt;sendConfirmation($email, $link);
+
+$logger-&gt;info('Email sent', [
+    'email' =&gt; $email,
+    'link' =&gt; $link,
+]);
+</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>Suppose the developer removed the logger call. The link from the log disappeared. Do you accept the change?</p><h3>Answers and authors of the third round</h3><p><strong>In all three cases, the code was written by humans.</strong> AI helped us find these errors during static code analysis.</p><p><strong>E.</strong> The call to <code>checkOwner</code> during viewing does not protect saving in any way. This is an IDOR – the server missed the check for the right to modify a specific document. In the test, I would check both the denial and that <strong>the request to modify did not go to the external system</strong>. Otherwise, you might show the user an error while still sending the changes.</p><p><strong>Ж.</strong> So far, we've checked that the server can compare two numbers. Let's keep both dates the same and change only <code>minAge</code> to 17 in the form. It's still one day until the birthday, I expect a denial. But the shown code will allow the application. I would set the threshold on the server and add another test for the birthday itself – turning 18 today, we accept the application.</p><p><strong>З.</strong> Tomorrow, the user will say the email didn't arrive. How to find the sending attempt and find out what happened to it? I would leave the operation identifier and the sending result in the log. In the test, I would find this record by identifier. Then I would check all logs for the test operation – the recipient's address, the link, or the token from it should not end up there. If you simply remove the logger call, the test will fail when searching for the record.</p><h2>How does this change the developer's work</h2><p>When we started assigning tasks involving data access to agents, we already had enough of our own errors with permissions. Therefore, we ask the question about someone else's record during the task assignment itself.</p><p>In one of the skills, we asked the agent to determine who has the right to work with the record during planning and to provide a test for accessing someone else's. We also checked the instruction itself. We gave the agent a training task and attached an insecure code sample. The agent pointed out the missed permission check in the plan.</p><p>But here's a case where a developer corrected an agent. There are six similar scenarios on the site. During the developer's review, the new validation rule for a familiar field seemed strange. They checked the requirements – the existing validation fits without changes. They asked the agent to use it, and we supplemented the skill for such tasks.</p><p>As a team lead, I am also interested in the correction in the skill itself. For example, it says, "Always use the existing validation from the adjacent form." Remember the three identical regular expressions for the phone number? I would first ask to find out who sets the requirements for the field and whether they should change simultaneously. My colleagues have separately written about <a href="https://habr.com/ru/companies/agima/articles/1113106/">how to save agreements from meetings in a project</a>.</p><h3>The cost of a test</h3><p>Previously, we were reluctant to allocate a budget for unit tests. With agents, writing them has become quite cheap, and we've started doing it.</p><p>At the same time, we had to reconsider how we write features themselves. Let's take sending applications. Why do I need a live CRM to check the calculation of the next attempt time? We started extracting calculations from the code that interacts with external services and passing dependencies from outside.</p><h2>Why another load test was needed</h2><p>On one project, we hit a load limit. We were offered to switch the HTTP client to another standard mode. The developer, along with an agent, figured out how the waiting for a response from the external service works in it.</p><p>We compared three variants locally. Their response times were almost identical. However, in the proposed mode, the process consumed almost as much CPU time as it waited for the response. In the original mode, CPU time was low, and after modifying the proposed mode, it became even lower.</p><p>Can the task end here? The process is still busy with the request while the external service prepares the response. But we needed to find out how many requests the application can handle simultaneously.</p><p>After the review, the developer corrected the error handling and added a compatibility check. The load test was repeated. The previous limitation was removed.</p><h2>Who checks whom?</h2><p>Remember the first example with Circuit Breaker? The implementation was entirely written by AI. While preparing the article, another agent was given the task description and asked to find an error. It found it, suggested a fix, and two tests. When we deliberately introduced an error into the corrected code, one of the tests caught it.</p><p>So, who is the culprit of neuroslop here?</p><p>We dealt with bugs, technical debt, poor architecture, and security holes perfectly well even before AI appeared. But now you can give an agent code for review that you know almost by heart and discover an error that has been overlooked for years.</p><p>Let's open the answers and count: humans wrote five examples out of eight (subscription, regex, document access, age threshold, email log), the agent wrote three: Circuit Breaker, date formatter, and CRM scheme.</p><p>I'll answer the question from the beginning: <strong>none of my comments would have changed</strong>. I couldn't tell a human from an agent by the code – the agent repeated the error in the formatter exactly like a human, and humans wrote the "basic" IDOR, which the agent found.</p><p>A comment should not depend on the author: it's about the code, not about the person who pressed the buttons. The step after the comment changes – in addition to the usual analysis, there's a question: what should be added to the skill so that the agent doesn't step on these rake marks next time?</p><p>My bet is on <strong>a good developer, AI, and critical thinking</strong>. In the CRM story, we corrected the agent. In the email story, it helped us notice our own mistake. And I am responsible for the code that I accept.</p><p>More on the topic in the AGIMA blog – <a href="https://habr.com/ru/companies/agima/articles/1124776/?utm_source=habr&amp;utm_medium=article&amp;utm_campaign=neuroslop">how we choose AI tools</a> and <a href="https://habr.com/ru/companies/agima/articles/1107656/?utm_source=habr&amp;utm_medium=article&amp;utm_campaign=neuroslop">DIP without extra layers</a>.</p><p><strong>And when was the last time an agent found an error in your code? How did you verify that it was right?</strong></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

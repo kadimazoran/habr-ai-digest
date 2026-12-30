@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Up to 124 tok/s on Qwen4-35B on a laptop RTX 2070 Super (8 GB): overclocking under Turing and comparison with Tesla T4 16 GB</title>
+  <meta name="description" content="Trying to squeeze the maximum out of the 35-billion Qwen4-35B-A3B on a 6-year-old laptop with RTX 2070 Super (8 GB) under regular Windows 11 and comparing it with a cloud Colab Tesla T4 on 16 GB. In llama.cpp, the model crawled at 4-11 tok/s, eventually managing to bring it up to 97.7 tok/s on avera">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Up to 124 tok/s on Qwen4-35B on a laptop RTX 2070 Super (8 GB): overclocking under Turing and comparison with Tesla T4 16 GB</h1>
+    <p>Trying to squeeze the maximum out of the 35-billion Qwen4-35B-A3B on a 6-year-old laptop with RTX 2070 Super (8 GB) under regular Windows 11 and comparing it with a cloud Colab Tesla T4 on 16 GB. In llama.cpp, the model crawled at 4-11 tok/s, eventually managing to bring it up to 97.7 tok/s on average and 123.5 at peak with a 131K context and Vision - and unexpectedly surpassing the 16-gigabyte T4. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127176/?utm_campaign=1127176&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 30 Dec 2026 17:13:47 GMT
+    </p>
+  </header>
+  <main>
+<div><p>I've already covered diffusion models on the old Turing architecture in previous articles (e.g., in the <a href="https://habr.com/ru/articles/1124826/">review of ComfyUI on RTX 2070 Super and T4</a>), now it's time for large language models. The hardware at home is still the same - a 6-year-old laptop with a mobile RTX 2070 Super with 8 GB VRAM, i7-10750H (6 cores / 12 threads) and 32 GB DDR4, regular Windows 11. I took the fresh 35-billion <code>Qwen4-35B-A3B</code> in <code>UD-IQ4_XS</code> quantization: along with the PLE shard and dense overlay, the model weighs almost 31 GB. Of course, it doesn't fit into 8 GB of video memory, but after a long struggle with settings and patches for Turing, I managed to get 97.7 tok/s on average across five tasks, 95.4 by median, and almost 124 tok/s at peak (123.5 on mathematical reasoning) - with a 131K context and working Vision.</p><p>I'll preface this by saying that it doesn't work "out of the box." On the "download, run, see" principle, it's quite dismal on 8 GB. In regular <code>llama.cpp</code> (<code>llama-server</code>), even with MoE cache and MTP, this same model gave me 4-11.6 tok/s and 59-84 tok/s on prefill. The first launches on the hybrid Strata engine without proper tuning were at 17-21 tok/s, after the first edits they rose to 29-32 tok/s. Even 61 tok/s, from which I'm counting the main series of measurements further, is not stock, but the result of the Strata engine itself plus the first round of tuning with dense overlay selection, flags, and speculative draft. In fact, even for stable 40-80 tok/s on such a card, you'll have to dig in, and to go beyond 90+ and reach 120+ at peak, you'll need patches in the kernels, a profiler, and some patience. I specifically reviewed other tests of Qwen4-35B-A3B on RTX 2070 (even on desktop versions and under pure Linux) - I haven't found comparable figures publicly available. Maybe they exist somewhere, but I haven't come across them. There's not much to brag about here, you can optimize further if you want, I just want to explain where the speed was actually lost and what worked.</p><p>As a pair to the laptop, I took a cloud Colab Tesla T4 with 16 GB VRAM (Linux, 50 GB RAM). The choice of T4 specifically, rather than something like A100 or L4, is quite prosaic: it has the exact same Turing architecture (<code>SM75</code>), so the patches fit one-to-one, and T4 itself is very cheap in the cloud, and even free in Colab and Kaggle - meaning the setup is accessible, not some exotic thing. And regarding the conditions: usually, measurements are shown from a bare Linux server via SSH, where all memory is free. I ran local tests directly in Windows 11, where the system and background immediately consume about 8 GB of RAM and about 0.7 GB of video memory. On pure Linux, my 2070 Super would surely show even more, but I didn't want to reinstall everything for sterile numbers - it's a waste of time when the speed is already more than normal in regular Windows. The funniest thing is that even under these conditions, the 8-gigabyte laptop outperformed the 16-gigabyte T4 in Linux (it came out to 71.0 tok/s).</p><h3>How 31 GB is processed in 8 GB of video memory at all</h3><p>Qwen4-35B-A3B is an MoE model (<code>A3B</code>), only a small part of the experts are activated per token, and in practice, the same hot experts are called constantly. The Strata engine keeps dense layers, KV cache, and a dynamic cache of the most frequent experts in VRAM. On my 8 GB, it fits 1,550-1,790 slots, and this is enough for 74-80% VRAM hits. The remaining ~20% of experts are fetched from RAM and computed on the CPU via AVX-2 in parallel with the GPU.</p><p>At this point, I immediately encountered two silly limitations. The first is related to RAM. In Windows 11, out of 32 GB of RAM, about 20.5-21.3 GB is free before startup, and the pinned CUDA arena (<code>ExpertArena</code>: 12 GB pinned + 4.1 GB <code>VirtualLock</code>) requests 18.25 GB. When the default <code>--ram-keep-gib 4</code> (and even at the boundary of <code>3</code>) was set, the engine thought memory was tight and silently fell back to regular file fallback (<code>FileExpertSource</code>). There are no errors, just the speed gets stuck at 61-63 tok/s. As soon as I lowered the threshold to <code>--ram-keep-gib 2</code> (<code>STRATA_RESIDENT_HEADROOM_GIB=2</code>) and added a more compact dense overlay <code>extended251.gguf</code> (2.05 GB), the full <code>ExpertArena</code> was enabled with zero reads from SSD, and the average itself jumped from 63.0 to 71.9 tok/s.</p><p>The second limitation is the built-in Vision (<code>mmproj-BF16.gguf</code>, 861 MB). It was logical to try to offload it to the GPU (<code>"gpu": true</code>), but on 8 GB, this halved the speed. When GPU Vision is enabled, the engine activates elastic reserve and takes 2,048 MB of video memory, ignoring the manual <code>--vram-reserve-mib</code>. The expert cache shrinks from 1,381 to 667 slots, disk swaps begin (11,913 reads from SSD in one test run), long prefill drops from 1,275 to 439 tok/s, and text generation drops to 38-43 tok/s. As soon as I moved Vision to the CPU (<code>"gpu": false</code>, <code>"max_tokens": 512</code>), it stopped consuming VRAM altogether (0 MB), all cache slots returned to their place, SSD accesses disappeared, and text again went at 71.9 tok/s (and after all patches - at 97.7). The screenshot itself (Russian OCR, colors, interface elements) is processed in 10-13 seconds, which is more than acceptable.</p><h3>About Hyper-Threading and Windows Power Plan</h3><p>Next, I enabled the profiler (<code>STRATA_DECODE_TIMING=1</code>) and saw that almost half of the verification window time was consumed by those ~20% of experts on the CPU (<code>CPU experts</code>: 14.5-34.2 ms per window). Since the processor is 6-core and 12-thread, I tried assigning more threads to the expert pool - 8, 10, 11.</p><p>It turned out to be the opposite. With 5 worker threads (+1 host thread = exactly 6 physical cores) with a spin wait of <code>STRATA_POOL_SPIN_US=200</code>, it yielded 73.9 tok/s. With 6 threads, it was slightly worse - 71.1 tok/s. And as soon as Hyper-Threading logical threads came into play, the speed plummeted: 8 threads - 49.2 tok/s, 10 threads - 47.7, 11 threads - 35.8 tok/s (a 52% speed decrease). This is a familiar issue for heavy AVX-2 cycles: two threads on one physical core share execution units, knock each other out of L1/L2 cache, and slow down at synchronization barriers. So, it's better to give the CPU expert pool <code>physical_cores - 1</code> threads and avoid SMT.</p><p>And the Windows power plan turned out to be a funny story. After I finished writing the CUDA patches, I decided to run a test just in case, switching Windows 11 from the "Balanced" scheme (which almost everyone has) to "High Performance" via <code>powercfg /setactive SCHEME_MIN</code>. And on a level playing field, I got +17%: the average increased from 83.7 to 97.7 tok/s, the median from 80.3 to 95.4, and CPU Vision accelerated from 13.6 to 10.0 seconds. In balanced mode, the scheduler simply doesn't keep up with boosting CPU turbo frequencies for short millisecond bursts of MoE expert calculations.</p><figure><img alt=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

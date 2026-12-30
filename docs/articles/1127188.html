@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What We Gave to AI Agents in Small Business, and What We Kept for Humans</title>
+  <meta name="description" content="We recently had to send 15 paper letters. One service catalog requires confirming physical addresses via regular mail. Previously, a person would go to the post office, prepare envelopes, and send them. This time, an agent was given only a list of addresses. The agent figured out how and where to se">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>What We Gave to AI Agents in Small Business, and What We Kept for Humans</h1>
+    <p>We recently had to send 15 paper letters. One service catalog requires confirming physical addresses via regular mail. Previously, a person would go to the post office, prepare envelopes, and send them. This time, an agent was given only a list of addresses. The agent figured out how and where to send the letters, prepared the text, uploaded it, and reported the cost. The human only had to click &#x27;pay,&#x27; and the letters were sent. The whole process took about four minutes. This case illustrates how work is now divided: agents handle routine tasks almost entirely, while humans retain control over finances and final decisions. This article details how a small company adopted this model, which tasks agents took over, what remained for humans, where issues arose, and what rules were implemented.</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127188/?utm_campaign=1127188&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Wed, 30 Dec 2026 17:21:24 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Recently, we needed to send 15 paper letters. One service catalog requires confirming physical addresses via regular mail. Previously, a person would go to the post office, prepare envelopes, and send them. This time, an agent was given only a list of addresses. The agent figured out how and where to send the letters, prepared the text, uploaded it, and reported the cost. The human only had to click 'pay,' and the letters were sent. The whole process took about four minutes.</p><p>This case illustrates how work is now divided. Agents handle routine tasks almost entirely, while humans retain control over finances and final decisions. Below, I will explain how a small company arrived at this model, which tasks agents took over, what remained for humans, where issues arose, and what rules were implemented.</p><h3>Where We Started</h3><p>We have a small business, and marketing was previously handled by contractors. Each function was performed by a separate contractor. There were UGC creators who filmed videos and charged per video, a separate editor, and separate contractors for social media and contextual advertising. We couldn't find a contractor for our microblog. In addition to contractors, we had several managers.</p><p>The main difficulty with this model was the dependence on people. A person can get sick. They might not accurately explain what exactly they did. Motivation also fluctuates: one month a person works actively, then the next month noticeably less so. These are normal aspects of working with people, but for a small company, they mean that some routine tasks are done and then postponed, and it's not always easy to verify what was actually done.</p><p>Therefore, we decided to try handing over repetitive work to AI agents. By routine, we meant content and draft preparation, research, draft emails, summaries and reports, applications to catalogs and directories, and monitoring platforms. Currently, the team consists of three people: a managing director, a line manager who executes strategy, and a chief analyst who set the strategy. All other work is done by agents, of which there are now about twenty.</p><p>Let me clarify upfront: we did not 'replace' people. Strategy, management, and decisions are still made by humans, while agents handle the execution of repetitive tasks. And we don't just take the agents' word for it; there will be a separate section on that.</p><h3>How Our System is Structured</h3><p>Internally, everything is organized by roles. One agent acts as a coordinator: they don't do any hands-on work but compile the morning plan and evening report from the others. Another agent acts as a dispatcher and assigns tasks to the rest. Then come the executors. Separate agents are assigned to the platforms we are present on. An outbound sales agent finds target accounts and prepares draft emails. A research agent studies market niches, conducting three researches per week. A catalog agent handles routine applications and forms. There are also agents for working with courses, the code repository, and the podcast.</p><p>All agents work on the same computer with a shared browser and shared account logins, but each has their own screen. However, only one agent session is active in the browser at a time. For tasks requiring deep research, video editing, or analyzing large files, an additional subscription-based AI model is used as a junior assistant.</p><p>A shared tracking sheet serves as the central point of record. Each area has its own tab, and there's a general log where all agents record their actions. This log is our source of truth for what happened and a way to figure things out if something goes wrong.</p><p>Background tasks are launched on a schedule, without human intervention. However, if the result of such a task is intended for external use, such as a publication, it still requires approval.</p><h3>What Tasks Agents Took Over, and What Remained for Humans</h3><p>The line is drawn based on whether an agent speaks on our behalf substantively and whether they spend money.</p><p>Tasks that go out without approval are what we internally call simple marketing: invitations, initial outreach, finding discussions where people have already shown interest, likes, and short comments on others' posts without advice or links.</p><p>Everything else, where an agent speaks on our behalf, goes through a human: posts, substantive comments, replies to clients, personal correspondence, and payments. The reason is simple: an incorrect response can cost a client. Approval is usually given by the owner with a short response like 'yes' or 'all good.' Agents, meanwhile, prepare almost everything themselves: research of accounts and niches, draft emails, draft articles, summaries.</p><p>There's a separate case where the boundary is even stricter. One platform prohibits texts written or edited by a neural network. There, agents only prepare the structure and facts, and a human writes the actual text.</p><p>This boundary is also clearly visible in the example with paper letters. The agent found a way, prepared and uploaded the material, calculated the cost, but a human pressed the payment button. Cold outreach works the same way: the agent researches accounts and writes drafts, but emails are only sent after human approval.</p><h3>Rules Without Which This Doesn't Work</h3><p>Over time, we've developed a small set of rules.</p><p>The first and most important rule: anything that goes out substantively on our behalf must be approved by a human before publication.</p><p>The second rule concerns result verification. After each visible action, the agent reloads the page or rereads what they've written and verifies that the action has indeed taken place. If confirmation is not possible, the action is marked as 'sent but not verified,' and this is shown separately in the report. The process is simple: action, then verification, then logging. Verification slows down each step, but without it, the reports would be inaccurate, which is worse than being slow.</p><p>The third rule: agents are forbidden from inventing numbers and statistics and promising results. In texts for publication, the em dash is forbidden because it noticeably indicates machine-generated text. Different projects cannot be mixed in the same material, and comments should not contain links or brand names.</p><p>The fourth rule concerns the shared spreadsheet. All agents write in it, so before writing, an agent first reads the actual last row, then writes in the specific range, and does not blindly add new rows. After writing, the entry is reread.</p><p>The fifth rule is about the owner's time. From 7:00 PM to 9:30 AM, there are quiet hours: background tasks continue to run on schedule, but the owner is not contacted during this time. Results and questions come later. Without this limitation, automation easily turns into a 24/7 stream of messages to a human who must approve everything.</p><p>To prevent repetition, we have a list of already sent items, containing about 140 links. This is to prevent an agent from revisiting a task that has already been completed.</p><h3>Where It Broke</h3><p>The most illustrative error was a duplicate. Once, a piece of content that was already marked was included in the like plan. The automatic check missed this, and the owner noticed the duplicate during approval. The error didn't go public, but this case showed why a human is needed at the final step: they catch what the verification missed.</p><p>There's a limitation we still live with. Our background task, launched on a schedule, cannot send a message to another agent. Therefore, the report for the coordinator is transferred in a separate step. This is a peculiarity of our launch system, not a general property of agents, but in practice, there remains a manual gateway between automation and the final summary.</p><p>The browser also fails. Agents work through it, and tabs occasionally crash during an action. Then, a new tab must be opened, and we have to figure out what exactly was completed before the crash. Here again, the verification rule helps: without reloading and checking, it's impossible to know if the action took place or not. There's also a minor hindrance: on one platform, the comment field is unavailable until the comments themselves are loaded.</p><p>Platforms themselves limit speed. New accounts with low reputation quickly hit limits, so the agent cannot go faster, no matter how many tasks they are given.</p><p>Moderation is a separate issue. Some materials, after being sent, go for review, which can take up to 72 hours. During this time, the material is not visible, there is no link to it, only a thank-you page for submission. In such a situation, the agent cannot immediately confirm that the action has taken place, which is precisely why the 'sent but not verified' status became a separate one for us.</p><h3>How Much It Costs</h3><p>I won't state here how much time is spent on approval: we don't have confirmed measurements. In terms of money, the figures are as follows. Each contractor previously cost 1500 euros per month for their service, and agents replace the work of at least 10 contractors, meaning around 15,000 euros per month. Currently, all agents cost a maximum of 500 euros per month, and this amount includes additional AI subscriptions.</p><p>These figures need to be compared carefully. Three people remain on the team, and their salaries are not included in this comparison. We are comparing the cost of contractors with the cost of agents, not the entire marketing cost.</p><h3>What I Would Do From the Start</h3><p>If a small business owner asked where to start, I would advise not to hand over everything to agents at once, but to begin with one or two repetitive tasks. It's important to immediately set up an action log and a rule for verifying results after each step. Everything that goes out substantively on behalf of the company should be left for human approval. An agent's report should not be trusted without verification, and unconfirmed actions should be marked separately. And it's advisable to pre-set the times when agents can bother the owner.</p><h3>Conclusion</h3><p>Agents have taken over repetitive execution for us: preparing drafts, research, summaries, applications, finding ways to complete tasks. Humans have retained strategy, management, approval of everything that speaks on our behalf substantively, and payments. The most useful rules turned out to be about verification: re-checking results, logging actions, separately marking unconfirmed items. Errors haven't disappeared; some are only caught by humans, and some limitations, like communication between background tasks or moderation, remain.</p><p>And where do you draw the line between what an agent does themselves and what you absolutely check before clients see it?</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

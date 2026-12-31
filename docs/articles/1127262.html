@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to create a poster and audio announcement in GPTunneL and update them when a concert is rescheduled</title>
+  <meta name="description" content="On December 31st, no deployments to production. Everyone knows this, and yet, precisely during the holidays, someone writes: &#x27;It&#x27;s just a small thing, we&#x27;ll fix it quickly?&#x27; Our small thing is rescheduling a concert by half an hour. Imagine the release has already happened: the p">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How to create a poster and audio announcement in GPTunneL and update them when a concert is rescheduled</h1>
+    <p>On December 31st, no deployments to production. Everyone knows this, and yet, precisely during the holidays, someone writes: &#x27;It&#x27;s just a small thing, we&#x27;ll fix it quickly?&#x27; Our small thing is rescheduling a concert by half an hour. Imagine the release has already happened: the poster is out, the announcement is in production, the team has gone home – and then one parameter changes. Unfortunately, there&#x27;s no Ctrl+H replace button for posters and ready-made voiceovers. On the image, it exists as pixels &#x27;19:00&#x27;, and in the announcement, it&#x27;s a piece of a sound wave where someone diligently pronounces &#x27;nineteen hundred&#x27;. But to make the task easier, we&#x27;ve put together a convenient workflow in GPTunneL. While the garland blinked in its own, unknown protocol, we reproduced the event rescheduling forward by half an hour; below is a log of how it happened (so you can repeat it). Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/gptunnel/articles/1127262/?utm_campaign=1127262&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 31 Dec 2026 09:51:55 GMT
+    </p>
+  </header>
+  <main>
+<div><p><strong>On December 31st, no deployments to production.</strong> Everyone knows this, and yet, precisely during the holidays, someone writes: <em>'It's just a small thing, we'll fix it quickly?'</em></p><p>Our small thing is rescheduling a concert by half an hour. Imagine the release has already happened: the poster is out, the announcement is in production, the team has gone home – and then one parameter changes.</p><p>Unfortunately, there's no Ctrl+H replace button for posters and ready-made voiceovers. On the image, it exists as pixels <code>19:00</code>, and in the announcement, it's a piece of a sound wave where someone diligently pronounces 'nineteen hundred'.</p><p>But to make the task easier, we've put together a convenient workflow in GPTunneL. <em>While the garland blinked in its own, unknown protocol,</em> we reproduced the event rescheduling forward by half an hour; below is a log of how it happened (so you can repeat it).</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/78/a4/f6/78a4f66e88c4179d28791fcfce7bb506.jpg"/></figure><h3>Where to start (and why not with the poster)</h3><p>You should start with the source data, even before opening any generator. It looks like this:</p><pre><code>title: REWINDING THE CLOCK
+subtitle: Hits of the 2000s live
+lineup: Band and string quartet
+date: February 20, Saturday
+start: "19:00"
+place: Loft "Depo"
+entry: by registration</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>YAML is just for aesthetics here; we fed plain text to the models. But it's a useful habit: you can immediately see that we have one 'start' field, but there will be two places where it will eventually be used.</p><p><strong>GPTunneL is a Russian AI platform</strong> with its own models and tools. The team researches, trains, and runs the 'Grom' lineup on their own hardware (including NVIDIA H200 and A100 accelerators). It's easier to show who was responsible for what in this order using a table:</p><div><div><table><tbody><tr><th><p>Layer</p></th><th><p>What was used</p></th><th><p>What the author transfers there</p></th></tr><tr><td><p>Image</p></td><td><p><a href="https://gptunnel.ru/lab/uzor-2?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Uzor 2</a>, AI tool</p></td><td><p>all poster text</p></td></tr><tr><td><p>Voice</p></td><td><p><a href="https://gptunnel.ru/text-to-speech?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Voiceover</a>, Dasha's voice on ElevenLabs V4</p></td><td><p>the same brief, rewritten for the ear</p></td></tr><tr><td><p>Music</p></td><td><p>Grom Zvuk, our model</p></td><td><p>mood only</p></td></tr><tr><td><p>Mixing</p></td><td><p>Workflow, 'Video Editor' node</p></td><td><p>two files or two connections</p></td></tr></tbody></table></div></div><p>Note the third row. Music doesn't have vocals (just music), so when editing the poster, it can be left untouched.</p><hr/><div><figure><img loading="lazy" src="https://habrastorage.org/extt/ae/0f/7d/ae0f7d7689dcce27624abf3f97d14352.gif"/></figure><p><a href="https://gptunnel.ru/apps/@Suno/?model_id=grom&amp;utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Grom Zvuk</a> and <a href="https://gptunnel.ru/workflow?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Workflow</a> are already in GPTunneL</p><p><strong>Welcome the New Year🎄</strong>🎁</p><p>Any amount up to 25,000 is doubled when you top up with promo code <code>PRIVET2027</code></p><p>🌲 Valid until 23:59:59 on December 31, 2026</p></div><hr/><h2>Image</h2><p>I'm providing the prompt without abbreviations because half the success here is in the line-by-line listing of the text:</p><pre><code>Vertical concert poster, 3:4 aspect ratio. Large object in the center – a transparent audio cassette, rendered volumetrically and clearly; the tape from it forms a wide loop and wraps around the title. Solid background, rich ultramarine. Accents: acid lime and raspberry. Modern festival poster style: bold sans-serif typography, strict grid, plenty of white space, no neon glows, and no people.
+
+Text on the poster, strictly in Russian and without changes:
+REWINDING THE CLOCK
+hits of the 2000s live
+band and string quartet
+February 20, Saturday
+19:00
+Loft "Depo"
+Entry by registration
+
+The title is the largest. The time 19:00 is on a separate line, with ample space around it. No other text or logos.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><p>The first run – and not a single typo. Although I had already prepared a special facial expression for <strong><em>'REWINDING THE CLOCKK'</em></strong>, it wasn't needed.</p><figure><img alt="First run, generation is here" loading="lazy" src="https://habrastorage.org/r/w1560/extt/56/bf/86/56bf86103b840c2a3a1642580183a9e0.jpg" title="First run, generation is here"/><div><figcaption><em>First run, </em><a href="https://gptunnel.ru/lab/g/6b3320d70015a5d434997f41?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline"><em>generation is here</em></a></figcaption></div></figure><p>The cassette isn't accidental here, considering the hits of the 2000s. As its creator Lou Ottens noted, 'A cassette is a story. I like it when something new appears.' Let's not argue, but just borrow its image.</p><h2>Sound: two generations instead of one</h2><p>We generate the voice and music separately. Why such complexity? So that later we only have to reassemble what actually broke, and leave the successful parts alone.</p><p>The announcer's text:</p><pre><code>February twentieth, Saturday, Loft "Depo". "Rewinding the Clock": hits of the 2000s live, band and string quartet. What you used to listen to in one earbud for two, we now sing in chorus. Starts at nineteen hundred. Entry by registration.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><div></div><p><a href="https://cdn.gptunnel.com/dl/6a1f21dfadf56f00018dca17/gen/2026-12/6b3325d8a0095d4ee3e3fca5.mp3">It came out to about 16 seconds</a>. The only quibble is a noticeable click on the very first 't', which can be fixed with an audio editor or by regenerating.</p><p>Useful information about the tool itself: it accepts up to 5000 characters at once, <strong>and the 'Enhance' button adds pauses and intonation marks so the announcer doesn't rush through on one note.</strong></p><p>And here's the prompt for the music:</p><pre><code>Instrumental without vocals. Pop-rock in the style of the mid-2000s: energetic electric guitars with palm-muted strumming, live drums, bass, strings enter in the chorus. 120 BPM. Starts immediately with a catchy riff, no long intro. Steady dynamics, so the announcer's voice is clearly audible on top.</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><div></div><p>In simple mode, <a href="https://gptunnel.ru/apps/@Suno/?model_id=grom&amp;utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Grom Zvuk</a> doesn't allow precise length setting: through the prompt itself, we asked for a minute, but got tracks up to four minutes long. However, in advanced mode, you can choose from 1 to 5 minutes (the mark acts as a stop, meaning generation simply cuts off at that point).</p><figure><img alt="Grom Zvuk form. The style field accommodates up to 800 characters" loading="lazy" src="https://habrastorage.org/r/w1560/extt/b1/4c/bb/b14cbb59d553a636bd674578f67ebf61.jpg" title="Grom Zvuk form. The style field accommodates up to 800 characters"/><div><figcaption><em>Grom Zvuk form. The style field accommodates up to 800 characters</em></figcaption></div></figure><blockquote><p>What's under the hood of Grom Zvuk. The model first marks the structure and writes music using symbols, like a score, and then unfolds this notation into sound. It considers all parts in a single pass, so you can't listen to a snippet early, but the verse and chorus don't conflict with each other. Outputs stereo 48 kHz.</p></blockquote><p>And another interesting point: our Russian style turned into English internally. This is not uncommon for models that draw or sing something.</p><details><summary>What it turned into</summary><div><pre><code>instrumental, no vocals, pop rock, mid-2000s style, upbeat, energetic electric guitars with palm-muted strumming, live drums, bass, strings enter in the chorus, 120 BPM, starts immediately with a catchy guitar riff, no long intro, steady even dynamics, leaves space for a voiceover on top</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre></div></details><p>The result was a <a href="https://gptunnel.ru/s/suno/QDQTc064/6b3412d8cd37d661d586e83d_1/?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">minute-long track</a>. We take the very beginning, where the guitar plays and the drums join in.</p><h2>Assembly</h2><p>For mixing, we open <a href="https://gptunnel.ru/workflow/share/l7WcStzXQpPCI7nEoh_XCst9FHo3OcaJ?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">Workflow</a>, drag both files onto the canvas, add 'Video Editor', and connect two purple links to it.</p><p>The tracks will initially overlap, so you need to move the music under the voice. And then it's familiar to anyone who has edited sound: trim from the right, set a fade-out with the corner tool (and click 'MP3' for rendering and downloading). But what am I telling you – see for yourself:</p><div></div><p>The result is about 20 seconds. It's noteworthy that rendering happens right in the browser, on your machine (FFmpeg is responsible for trimming and joining <a href="https://www.gptunnel.ru/ru/blog/about-workflow?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">here</a>). No neural network is used during rendering.</p><figure><img alt="Two audio nodes connected to a video editor, two layers on the timeline" loading="lazy" src="https://habrastorage.org/r/w1560/extt/32/96/89/329689a10f009afc9c95d9339c043fbd.jpg" title="Two audio nodes connected to a video editor, two layers on the timeline"/><div><figcaption>Two audio nodes connected to a video editor, two layers on the timeline</figcaption></div></figure><hr/><p>By the way, you can avoid downloads altogether, as voiceover, Grom Zvuk, and Uzor 2 exist as <strong>nodes</strong> on the same canvas. Yes, almost like in n8n.</p><p>Essentially, there are several families of blocks: input data, models, utility items like memory and conditions, etc.</p><figure><img alt="Full pipeline on one Workflow canvas, all in one graph. Image seeds are different, which is why the poster turned out not identical to the composition" loading="lazy" src="https://habrastorage.org/r/w1560/extt/9e/7d/09/9e7d09387a1e6a0ebe5a496896210eaf.jpg" title="Full pipeline on one Workflow canvas, all in one graph. Image seeds are different, which is why the poster turned out not identical to the composition"/><div><figcaption><em>Full pipeline on one Workflow canvas, all in one graph. Image seeds are different, which is why the poster turned out not identical to the composition</em></figcaption></div></figure><h2>Rescheduling the concert</h2><p>We've conveniently placed the prompts in separate text nodes (it's easier this way).</p><p><strong>Step one, audio only.</strong> Duplicate the text node, change 'nineteen hundred' to 'nineteen thirty' in the text, switch the connection to it, and start the voiceover. The video editor will pick up the new track automatically. The only thing to remember is to download the previous MP3 before you start all this!</p><p><strong>Step two, the poster.</strong> Add a new generation node, feed the finished image into it, select Uzor 2, click 'Edit', and draw a box around the numbers. The entire command looks like this:</p><pre><code>replace with 19:30</code><div><a href="https://sourcecraft.dev/"><span></span></a></div></pre><figure><img alt="Selecting the time on the poster in 'Edit' mode" loading="lazy" src="https://habrastorage.org/r/w1560/extt/1c/52/e4/1c52e4a123845313632903ecc13b73a3.jpg" title="Selecting the time on the poster in 'Edit' mode"/><div><figcaption><em>Selecting the time on the poster in 'Edit' mode</em></figcaption></div></figure><figure><img alt="Three nodes in a row: prompt, original image, and corrected one" loading="lazy" src="https://habrastorage.org/r/w1560/extt/75/08/1f/75081f4be3530c96ffc3d9b04012d8e7.jpg" title="Three nodes in a row: prompt, original image, and corrected one"/><div><figcaption><em>Three nodes in a row: prompt, original image, and corrected one</em></figcaption></div></figure><p>Of course, the Uzor 2 tool guessed the font and color correctly on the first try (you don't need to write 'preserve font, color', etc.).</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/extt/c2/49/b0/c249b0b19ad428f9ce6bb408370fb326.jpg"/></figure><h2>Costs and pitfalls</h2><p>Our run cost as follows: poster 9 ₽, voice 7.96 ₽ (depends on text length), track 6 ₽. Editing one area cost 10 ₽, and mixing – nothing. Discounts and prices change, so check the website.</p><p>Regarding pitfalls: Uzor 2 might unexpectedly output an image with a transparent background. If such a surprise is not in your plans, add <code>The image is opaque.</code> to the prompt.</p><p>In principle, building a graph for a single one-off image doesn't make much sense; it's easier to do it manually. Nodes start to become useful when the task is repetitive: the same announcements weekly, a series of lectures, a venue's schedule.</p><hr/><p>The graph is available <a href="https://gptunnel.ru/workflow/share/l7WcStzXQpPCI7nEoh_XCst9FHo3OcaJ?utm_source=habr_blog&amp;utm_medium=seo&amp;utm_campaign=habr_peremotka_pipeline">via the link</a>. May your pipelines in the new year work from the first run, and the only thing that changes suddenly at midnight be the date on the calendar.</p><p><strong>Happy New Year, Habr users!</strong> Share in the comments the most festive rescheduling you've had to deal with. Happy New Year!</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Principles of Loop Engineering: Building Stable Agentic Loops</title>
+  <meta name="description" content="Take a regular agent loop—about thirty lines in Python. A `while True` loop, a model call, two or three tools, all as it should be! On demo, it&#x27;s flawless. Just five steps, the right file found, report compiled - everyone&#x27;s happy. But try to give it real work. Maybe a refactor for an hour,">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Principles of Loop Engineering: Building Stable Agentic Loops</h1>
+    <p>Take a regular agent loop—about thirty lines in Python. A `while True` loop, a model call, two or three tools, all as it should be! On demo, it&#x27;s flawless. Just five steps, the right file found, report compiled - everyone&#x27;s happy. But try to give it real work. Maybe a refactor for an hour, a migration, finding a bug in someone else&#x27;s repository. When the iteration count reaches dozens (or even hundreds), the loop can start to fall apart. The model repeats a call that has already failed, gets the same error—and repeats again. It loses half the conditions. In the end, it politely reports success that never happened, with &#x27;some caveats&#x27;. By the end of 2026, the gap between demo and production became the main place where agents break. The reasons are purely quantitative. METR measures the &#x27;autonomy horizon&#x27; of models—the length of a task that the system completes with 50% probability—on the Time Horizon 1.1 dataset of software, ML, and cybersecurity tasks. For Claude Opus 4.5, it&#x27;s about 4 hours and 49 minutes of human work. GPT-5.1-Codex-Max OpenAI positions it for a day of continuous work, in compounding mode—several context windows in a row. GLM-5.1 from Z.ai, in their own tests, doesn&#x27;t plateau even after the hundredth iteration—sessions of 600+ iterations and 6000+ tool calls, autonomous runs up to 8 hours. Long loops are no longer an exotic feature. Just don&#x27;t confuse the pupa with the magnifying glass. In this article, we will review the latter—the agentic loop, and how to build such loops that can actually work without supervision. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/bothub/articles/1127398/?utm_campaign=1127398&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 01 Jan 2027 11:11:43 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Take a regular agent loop—about thirty lines in Python. A <code>while True</code> loop, a model call, two or three tools, all as it should be! On demo, it's flawless. Just five steps, the right file found, report compiled - everyone's happy.</p><p>But try to give it real work. Maybe a refactor for an hour, a migration, finding a bug in someone else's repository. When the iteration count reaches dozens (or even hundreds), the loop can start to fall apart. The model repeats a call that has already failed, gets the same error—and repeats again. It loses half the conditions. In the end, it politely reports success that never happened, with 'some caveats'.</p><p>By the end of 2026, the gap between demo and production became the main place where agents break. The reasons are purely quantitative. METR measures the 'autonomy horizon' of models—the length of a task that the system completes with 50% probability—on the <a href="https://metr.org/time-horizons">Time Horizon 1.1</a> dataset of software, ML, and cybersecurity tasks. For Claude Opus 4.5, it's about 4 hours and 49 minutes of human work. <a href="https://openai.com/index/gpt-5-1-codex-max-system-card">GPT-5.1-Codex-Max</a> OpenAI positions it for a day of continuous work, in compounding mode—several context windows in a row. <a href="https://z.ai/blog/glm-5.1">GLM-5.1</a> from Z.ai, in their own tests, doesn't plateau even after the hundredth iteration—sessions of 600+ iterations and 6000+ tool calls, autonomous runs up to 8 hours. Long loops are no longer an exotic feature.</p><p>Just don't confuse the pupa with the magnifying glass. In this article, we will review the latter—the agentic loop, and how to build such loops that can actually work without supervision.</p><hr/><p>By the way, the metric itself is debatable. In January 2026, METR published a <a href="https://metr.org/notes/2026-01-22-time-horizon-limitations">review of limitations</a>, admitting that tasks from the dataset are cleaner than in reality.</p><p>But the research is interesting even under these conditions. Four to eight hours of autonomous work means hundreds of iterations and thousands of context passes. Any carelessness in the loop has time to accumulate hundreds of consequences.</p><p>And we must admit that the models themselves have stratified. The top tier—in the same studies, these are already somewhat outdated Opus 4.5, GPT-5.1-Codex-Max, Gemini 3 Pro—maintains discipline over a long horizon and costs accordingly. The middle tier, like GLM-5.1, DeepSeek, or Qwen, is considerably cheaper, handles hundreds of iterations well, but needs safeguards like strict limits and careful context more often.</p><p>From this, the simple thought follows that the reliability of a long-running agent is entirely determined by the structure of its loop. By what lies in the context, how errors are handled, when the loop stops—all this affects the quality of the result.</p><blockquote><p>By the way, if you want to try out powerful models without a VPN and with payment through Russian payment systems, I recommend our project <a href="https://bothub.chat/">BotHub</a>. Using the <a href="https://bothub.chat/?invitedBy=zx7xIePYIOcWHhTfgg6-O">referral link</a> gives you 300,000 CAPS to start. And for those who want to use the API in their toolkit, there is an OpenAI-compatible gateway <code>https://openai.bothub.chat/v1</code>.</p></blockquote><h3>Anatomy of a Loop</h3><p>Any agent loop, from a few lines of Python to LangGraph, is structured the same way. The <code>messages</code> array holds the history, you pass it to the model, and the model responds with text or tool calls. You execute the calls, the results are appended to the history, and the cycle repeats until the stop condition is met. OpenAI's documentation for the <a href="https://openai.github.io/openai-agents-python/running_agents">Agents SDK</a> breaks down this loop into steps—model call, response check, tool calls, continuation. Anthropic, in their <a href="https://www.anthropic.com/engineering/building-effective-agents">note on effective agents</a>, calls it a fundamental pattern—the model gathers context, acts, observes feedback, and corrects the next step.</p><p>But how to exit the loop? The first, default method—the model itself stops calling tools. In OpenAI terms, <code>finish_reason</code> is <code>stop</code>; for Anthropic, it's <code>end_turn</code>, and it considers the task complete. The second method is external. Steps, tokens, or time run out, the network fails, a tool breaks, a rate limit is hit. The third method, not entirely legitimate—the model thinks it's finished when it's not. An emergency exit at 30,000 tokens, an illusion of safety.</p><p>I will try to provide a minimal framework example. No companies, no retries, no sub-agents—you can build all that on top yourself. But step limits, token budget counters, and time limits are included here. All <code>finish_reason</code> values are handled, without exception. Tool errors are returned to the context so the model can fix them. A hash of the name and arguments catches duplicates. And an escalation point where any outcome other than <code>stop</code> is sent.</p><pre><code>import hashlib, json, time from OpenAI import OpenAI client = OpenAI(base_url=BASE_URL, api_key=API_KEY) # BASE_URL is any OpenAI-compatible gateway MAX_STEPS, MAX_TOKENS, MAX_SECONDS = 60, 2_000_000, 3600 messages = [{
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

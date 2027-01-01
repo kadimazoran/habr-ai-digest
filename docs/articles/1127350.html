@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How I Accelerated System Prompt Reload and Text Editing in llama.cpp on Android</title>
+  <meta name="description" content="In the previous article, I covered the basic setup of llama.cpp on three Qualcomm devices: disabling OpenCL on Adreno, avoiding mmap during weight repacking, and pinning threads to fast cores. This made 4B models run stably on Android. However, two noticeable delays remained in real-world speech and">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>How I Accelerated System Prompt Reload and Text Editing in llama.cpp on Android</h1>
+    <p>In the previous article, I covered the basic setup of llama.cpp on three Qualcomm devices: disabling OpenCL on Adreno, avoiding mmap during weight repacking, and pinning threads to fast cores. This made 4B models run stably on Android. However, two noticeable delays remained in real-world speech and text processing. I explored three techniques in C++ via JNI: restoring the system prompt from a file (8-13 ms from OS cache or 53 ms on Qwen3.5-4B after OS cache eviction on vivo, instead of 2.5-5.6 s recalculation), trimming the KV cache tail using llama_memory_seq_rm on models without recurrent layers (0.03-0.08 ms and saving 3-20 MB RAM), and speeding up editing without a second model by 1.2-2.85x with app settings (K=4..6) and up to 3.16x in a benchmark (K=8). Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127350/?utm_campaign=1127350&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Thu, 31 Dec 2026 21:45:08 GMT
+    </p>
+  </header>
+  <main>
+<div><p>In my <a href="https://habr.com/ru/articles/1126068/">previous article</a>, I covered the basic setup of <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> on three devices with Qualcomm chips: why I disabled OpenCL on Adreno, avoided <code>mmap</code> during weight repacking, and pinned threads to fast cores. After this, 4B models started running stably on Android. But when I integrated them into an application for offline speech and text processing, two noticeable delays remained.</p><p>The first was related to the KV cache: on each process restart, the engine recalculated the system prompt from scratch, taking about 256 tokens in 2.5-5.6 seconds. Between consecutive requests, it copied a multi-megabyte cache snapshot in memory. The second delay slowed down the cleaning and editing of transcriptions: the model regenerated text token by token, which almost entirely repeated the user's words.</p><p>As a result, on an already loaded 4B model, loading the system prompt snapshot now takes <strong>8-13 ms</strong> from the OS cache or 53 ms after OS cache eviction on vivo, while on models without recurrent layers, resetting the context between requests took 0.03-0.08 ms without copying and without storing a snapshot buffer (saving 3-20 MB RAM). Text editing speed increased by <strong>1.2-2.85x</strong> with the application settings (<code>K=4..6</code>) and up to 3.16x in a benchmark run (<code>K=8</code>) without a second model.</p><p>The C++ application code in this article is built on <code>llama.cpp</code> revision b12352 (commit <code>5676dfbe</code>). Measurements after OS cache eviction on vivo, table 2 (<code>seq_rm</code>), and Gemma-4 measurements in table 3 were taken on this revision. Earlier measurements of file caching from the OS cache (table 1) and Qwen3.5 benchmarks in table 3 were taken on the previous engine snapshot b10700 with the same thread parameters and <code>mmap</code> disabled. The editing speed improvement in the second section works with greedy token selection (<code>argmax</code>, where the most probable token is chosen at each step). I took all mobile measurements on the same three flagship Qualcomm chips as in the first part. On MediaTek or Exynos, the API itself works the same way, but the exact timing and memory consumption depend on the chip, RAM speed, and clock frequencies.</p><details><summary>Benchmark, Measurement Methodology, and Brief Glossary</summary><div><p>All runs were performed on three devices without emulators: a vivo V2408A smartphone (Snapdragon 8 Elite SM8750, 8 large Oryon cores, 16 GB RAM, Android 16 with an update to Android 17 in later series), a Lenovo Tab TB322FC tablet (Snapdragon 8 Elite SM8750P, 12 GB RAM, Android 16), and a Samsung Galaxy Tab S9 Ultra SM-X916B tablet (Snapdragon 8 Gen 2 SM8550, 5 large and 3 small cores, 12 GB RAM, Android 16).</p><p>Before and after each series of tests, I recorded the temperature and battery charge via <code>dumpsys battery</code>, as well as the maximum core frequencies via <code>scaling_max_freq</code>. Two data points before and after a series do not reveal short-term performance drops within a run; therefore, I checked heating under prolonged load separately in the first part. On Lenovo and vivo, I ran prefill with 6 threads and a fast core mask of <code>0xfc</code> (in an early series, I2 decoding used 4 threads, prefill used 6; later, I switched to 6/6). On Samsung, I used 5 threads with a mask of <code>0xf8</code>. In all cases, <code>mmap</code> was disabled (<code>mp.load_mode = LLAMA_LOAD_MODE_NONE</code>; in older builds before <a href="https://github.com/ggml-org/llama.cpp/pull/20834">PR #20834</a>, this flag was named <code>use_mmap = false</code>).</p><p>In the file caching tests and Gemma-4-E4B and Qwen3.5 measurements on Android, models were run with Q4_0 quantization. For QVikhr-3-1.7B and Gemma-4-E2B in KV reset and speculative decoding tests, I used Q4_K_M quantization. For the <code>seq_rm</code> measurement and the OS cache eviction test on vivo, I performed 5 repetitions per mode. Table 1 and speculative decoding on Android were single-run measurements. I first tested the standard speculative decoding modes in <code>llama-server</code> b9553 on a desktop Ryzen 7 9800X3D processor (<code>-ngl 0</code>, 6 threads, Q4_K_M) and on an RTX 5090. Then, I ran <code>ngram-simple</code> and <code>ngram-map-k4v</code> on a set of 45 Russian tasks on the same processor; I do not mix these results with the Android measurements. Generation speed is indicated in tokens per second (t/s), and load, save, and reset times are in milliseconds (ms).</p><p>In the text, the letter K appears in two contexts: when referring to KV cache quantization, K and V denote the key and value tensors (K=Q8_0 / V=F16). In the second section, K denotes the number of draft tokens the model checks per step (K=4, K=6, K=8; with speculative decoding disabled, K=0).</p><p>Regarding other terms: Gated DeltaNet in Qwen3.5 models combines the standard KV cache of attention layers with a recurrent state (in a 3:1 ratio of recurrent to full attention layers). Unlike models solely based on KV cache, the recurrent state tail cannot be simply cut off, so separate snapshot slots are needed for rollback. Gemma-4-E2B and Gemma-4-E4B do not have recurrent layers, but some attention layers use a sliding window (Interleaved Sliding Window Attention, SWA with a 512-token window) and share the KV cache between layers. The <code>llama_memory_seq_rm</code> function (<code>seq_rm</code>) trims the sequence cache after a specified token position. The <code>n_rs_seq</code> field in <code>llama_context_params</code> (marked as <code>[EXPERIMENTAL]</code> in <code>llama.h</code>) specifies the number of additional state snapshot slots for a one-time rollback of the last batch in hybrid models. GEC (Grammar Error Correction) here refers to specialized models that correct grammar and clean up recognized speech.</p></div></details><h3>How I Eliminated System Prompt Recalculation and KV Cache Copying</h3><p>My system instruction, about 256 tokens long, remains unchanged between sessions. It describes how to clean text and prohibits fabricating facts or distorting numbers. Each time a context was created, the engine recalculated these 256 tokens from scratch: on a 4B model, this took 2.5-2.9 seconds on Snapdragon 8 Elite and up to 5.6 seconds on Snapdragon 8 Gen 2.</p><p>In <code>llama.cpp</code>, a prepared sequence state can be saved to a file using <code>llama_state_seq_save_file</code> and restored on the next run using <code>llama_state_seq_load_file</code>. I pre-warm the system prompt once, save the snapshot to a temporary file <code>.tmp</code>, and atomically rename it using <code>std::rename</code>. The function in <code>corrector_jni.cpp</code> receives the ready path, while Java code (<code>Corrector.java</code>) handles storing and forming the key. The <code>llm_prefix_cache</code> folder stores no more than 8 snapshots totaling up to 256 MB, and incomplete temporary <code>.tmp</code> files are deleted automatically. The filename is constructed from the first 8 bytes of a SHA-256 hash. The hash includes the model file name, size, and modification time, context length, KV quantization flag (<code>q8kv</code>), number of rollback slots <code>n_rs_seq</code>, template type (<code>raw</code> or <code>chat</code>), key format version (<code>v3</code>), and the prompt text itself. When the application reads the cache, the C++ code checks two conditions: <code>llama_state_seq_load_file</code> returned a non-zero size, and the loaded tokens exactly match the current system prompt sequence (<code>pre</code>).</p><div><div><table><tbody><tr><th><p>Model (System Prompt ~256 tokens, Q4_0)</p></th><th><p>Cache File</p></th><th><p>Cold Recalculation (Lenovo / vivo / Samsung)</p></th><th><p>Restore from File (Lenovo / vivo / Samsung)</p></th><th><p>How Much Faster</p></th></tr><tr><td><p>Qwen3.5-0.8B</p></td><td><p>22.3 MB</p></td><td><p>416 / 480 / 823 ms</p></td><td><p>4.2 / 4.8 / 4.5 ms</p></td><td><p>99-183x</p></td></tr><tr><td><p><a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

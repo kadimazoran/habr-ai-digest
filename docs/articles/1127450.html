@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why I&#x27;m building MCPHere</title>
+  <meta name="description" content="The MCPHere demo has a test that fails if searching for the word &quot;mail&quot; finds mail. I added it to the catalog myself and I&#x27;m the one who makes sure it&#x27;s not always found there. If you want to try it, run the MCPHere demo and search for &quot;mail&quot;. One card will appear. Now ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Why I&#x27;m building MCPHere</h1>
+    <p>The MCPHere demo has a test that fails if searching for the word &quot;mail&quot; finds mail. I added it to the catalog myself and I&#x27;m the one who makes sure it&#x27;s not always found there. If you want to try it, run the MCPHere demo and search for &quot;mail&quot;. One card will appear. Now check the &quot;Read-only&quot; box. The card will disappear. The server description has only two phrases. &quot;Search for emails by sender and subject. Permissions not yet specified.&quot; And if the agent opens an email, will it remain unread? I was going to use these unread emails to figure out who I haven&#x27;t replied to. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127450/?utm_campaign=1127450&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 01 Jan 2027 15:26:25 GMT
+    </p>
+  </header>
+  <main>
+<div><p>The MCPHere demo has a test that fails if searching for the word "mail" finds mail. I added it to the catalog myself and I'm the one who makes sure it's not always found there.</p><p>If you want to try it, run the MCPHere demo and search for "mail". One card will appear. Now check the "Read-only" box. The card will disappear.</p><p>The <a href="https://github.com/mcphere-hq/mcphere/blob/v0.1.0/src/main/java/ru/mcphere/sources/Samples.java">server description</a> has only two phrases.</p><p>"Search for emails by sender and subject. Permissions not yet specified."</p><p>And if the agent opens an email, will it remain unread? I was going to use these unread emails to figure out who I haven't replied to.</p><p>When I was creating the filter for MCPHere, my open catalog of MCP servers, I had to decide what to do with such entries. Should I leave mail in the search results? Then the user would check the "Read-only" box, and I would present them with a server whose permissions I know nothing about.</p><p>Why did I even get into these settings</p><p>I asked Codex to find me an MCP server for searching documentation on my Mac. I wanted to occasionally ask something like "What was our issue with PostgreSQL last time?" and get a link to my own notes in response. I intended to edit them myself.</p><p>Codex recommended QMD. In the list of tools, I found search, reading a single document, and reading multiple documents. There was no editing. Great, I can install it.</p><p>And at the end of the response, Codex also suggested creating a separate user account or running the server in a container and mounting a read-only documents folder.</p><p>Why do I need a separate user account if the agent doesn't even have such a command?</p><p>Who will read my files?</p><p>Let's say the entry about PostgreSQL is in the file 2024–03-15.md. Good name. Now I just need to remember the date we discussed it.</p><p>QMD's response from Codex included query and get. The first could be used to search for the word PostgreSQL, and the second to retrieve the found document entirely. Via the MCP protocol, the application queries QMD about available tools and calls them. QMD itself in this example is the MCP server.</p><p>Now, on my Mac, I open 2024–03-15.md in an editor and fix a typo. Done. Why would macOS prevent another program, which I launch under my own user, from doing the same? It knows nothing about the list of tools Codex sent me.</p><p>If I create a separate user for the server, I can grant it permission to read my notes and deny it the ability to change them. And under my own account, I can still fix the typo.</p><p>Where to put the search results</p><p>I might also ask the agent to write everything it found about PostgreSQL into a separate file. Here I'll have to take back my words about denying write access. I can write to Drafts/postgres.md. I cannot write to Archive/2024-03-15.md.</p><p>The developers of <a href="https://github.com/modelcontextprotocol/servers/issues/5348">Filesystem</a> had a similar request. The person suggested specifying which of the directories available to the server are read-only.</p><p>The <a href="https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md">GitHub MCP server</a> has a -read-only flag. If I only need to read discussions, I would start with that. However, <a href="https://github.com/github/github-mcp-server/issues/3229">the author of one of the requests</a> wanted to allow the agent to read without extra questions, and then ask for permission before closing a task or merging changes.</p><p>So, I'm not the only one dealing with permissions. But do these people need MCPHere? How, for example, will I help the author of the second request? Find them a server on GitHub to work with GitHub?</p><p>I'd like to see how they chose what to connect. Maybe they opened the very first instruction and found the right flag a minute later. I'm unlikely to save them that minute.</p><p>Five servers, six cards</p><p>In the <a href="https://github.com/mcphere-hq/mcphere/blob/v0.1.0/README.ru.md">demo</a>, I have two seemingly identical results for the query "search documents". Both are called "Documents", and both are suitable for VS Code. If you open the <a href="https://github.com/mcphere-hq/mcphere/blob/v0.1.0/src/main/java/ru/mcphere/sources/Samples.java#L23-L29">source code</a>, they even share a common identifier, documents. I could remove the duplicate.</p><p>And which of the two should I discard?</p><p>Profile A has two tools: search_documents for searching documents and read_document for reading. No authorization is required.</p><p>Profile B adds edit_document for editing documents to these. Authorization via OAuth will be required for connection.</p><p>I kept both. Today I need to find out what we decided about PostgreSQL. A is sufficient. If tomorrow I ask to correct the version number in the same entry, A has nothing to call. But B has both the editing tool and the additional documents.write permission.</p><p>So, one educational server in MCPHere ended up with two connection profiles. Click "Compare" on both cards, and you'll see the difference immediately.</p><p>And this is what we are testing in the search test. In both cases, the "Read-only" checkbox is in the same place.</p><p>I enter "search documents" – only profile A should remain. B has write permission, so it disappears from the results.</p><p>I enter "mail" – the list should be empty. We don't know if this server can change anything. This is already enough not to show it when the filter is enabled.</p><p><a href="https://github.com/mcphere-hq/mcphere/blob/v0.1.0/demo/CoreChecks.java#L35-L40">Test on GitHub </a></p><p>What I'd like to know before connecting</p><p>In the <a href="https://github.com/mcphere-hq/mcphere/releases/tag/v0.1.0">MCPHere OSS 0.1.0 demo</a>, there are five educational servers and six profiles. The catalog can be run locally, searched in a browser, or accessed via REST API. MCPHere itself also has an MCP server. So, I can assign the task of searching for candidates to the same agent that started this whole story.</p><p>But if I choose profile A now, absolutely nothing will happen to my folder on the Mac. MCPHere does not install found servers and does not change file permissions. And QMD is not among these five educational servers.</p><p>Ideally, one glance at the comparison would be enough for me to open one out of five installation instructions. And in that one, I would look for how exactly to connect my folder.</p><p>And what to write in the card if I asked the server to create a file, it replied "Done", but the folder is empty?</p><p>In the next article, I'll show how we specifically created such a situation before testing four real MCP servers.</p><p>And how did you last find out what an agent could change after connecting an MCP server?</p><p><a href="https://docs.mcphere.ru/ru/oss/0.1/installation/">Run the demo</a> · <a href="https://github.com/mcphere-hq/mcphere">Source code</a> · <a href="https://github.com/orgs/mcphere-hq/projects/1">Roadmap</a></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

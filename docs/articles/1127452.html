@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Translation] Small Models, Big Results: How to Extract User Intent Through Decomposition</title>
+  <meta name="description" content="A new approach to understanding user intent from their interaction trajectories in an interface is presented. It works on small models and shows better results than significantly larger models. As AI evolves, truly useful agents will learn to better anticipate user needs. For mobile devices to be tr">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>[Translation] Small Models, Big Results: How to Extract User Intent Through Decomposition</h1>
+    <p>A new approach to understanding user intent from their interaction trajectories in an interface is presented. It works on small models and shows better results than significantly larger models. As AI evolves, truly useful agents will learn to better anticipate user needs. For mobile devices to be truly helpful, the models underlying them must understand what the user is doing (or trying to do). When a model understands the current and previous tasks, it has more context to predict possible next actions. For example, if a user previously searched for music festivals in Europe and is now looking for a flight to London, the agent can suggest finding festivals in London for those specific dates. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127452/?utm_campaign=1127452&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 01 Jan 2027 15:43:39 GMT
+    </p>
+  </header>
+  <main>
+<div><p>A new approach to understanding user intent from their interaction trajectories in an interface is presented. It works on small models and shows better results than significantly larger models.</p><p>As AI evolves, truly useful agents will learn to better anticipate user needs. For mobile devices to be truly helpful, the models underlying them must understand what the user is doing (or trying to do). When a model understands the current and previous tasks, it has more context to predict possible next actions. For example, if a user previously searched for music festivals in Europe and is now looking for a flight to London, the agent can suggest finding festivals in London for those specific dates.</p><p>Large multimodal LLMs already have a good grasp of user intent from interaction trajectories in a user interface (UI). However, this typically requires sending information to a server, which can be slow, expensive, and poses a risk of sensitive data leakage.</p><p>In a recent paper, “<a href="https://aclanthology.org/2025.emnlp-main.949/">Small Models, Big Results: Achieving Superior Intent Extraction Through Decomposition</a>,” presented at <a href="https://2025.emnlp.org/">EMNLP 2025</a>, the authors address how to use <em>small</em> multimodal LLMs (MLLMs) to understand user action sequences on the web and mobile devices without leaving the device itself. They decompose intent understanding into two stages: first, each screen is briefly described individually, and then the intent is extracted from the sequence of these descriptions. This makes the task manageable for small models. The authors also formalize metrics for evaluating model performance and demonstrate that their approach yields results comparable to much larger models, indicating its potential for on-device applications. This work builds upon <a href="https://dl.acm.org/doi/10.1145/3701716.3717525">previous</a> <a href="https://arxiv.org/abs/2502.13149">research</a> by the same team on understanding user intent.</p><h3>Details</h3><p>The authors propose breaking down the process of understanding user intent from their actions. During inference, the model performs two main steps. In the first step, each individual action on a screen with a single UI element is described independently of others. In the second step, these descriptions are treated as a sequence of events, and the overall intent of the entire trajectory is predicted from them.</p><h4>Describing Individual Screens</h4><p>In the first stage, a small multimodal LLM briefly describes each individual action.</p><p>Using a sliding window of three screens (previous, current, next), it is prompted with questions:</p><ol><li><p>What is the important context of the screen? Briefly list the notable details of the current screen.</p></li><li><p>What did the user just do? List the user's actions in this interaction.</p></li><li><p>Hypothesize: What is the user trying to achieve with this action?</p></li></ol><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/79/59/b2/7959b2dba8dc0cd70e5d2b8596b9da18.jpg"/></figure><p><em>The first stage of the process. For each "screenshot - action" pair, neighboring screens are considered, and questions are asked about the screen context, user action, and their presumed goal. At the bottom is a possible description generated by the LLM, answering the three questions. This description serves as input for the second stage.</em></p><h4>Extracting Intent from Descriptions</h4><p>In this stage, a fine-tuned small model extracts a single sentence from the screen descriptions.</p><p>The following techniques proved helpful:</p><ul><li><p><em>Fine-tuning:</em> Examples of what a "good" intent formulation looks like help the model focus on important parts of the descriptions and discard irrelevant ones. For training, the authors use publicly available datasets for automation, which contain good examples where intent is mapped to action sequences.</p></li><li><p><em>Label Preparation:</em> Descriptions might lack information. If the model is trained on complete intents, it may inadvertently learn to fill in missing details (i.e., hallucinate). To prevent this, the authors first remove all information from training intents that is not present in the descriptions (via a separate LLM call).</p></li><li><p><em>Discarding Hypotheses:</em> While providing a dedicated space for hypotheses about user intent in the first stage can lead to more comprehensive screen descriptions, these hypotheses can mislead the intent extraction model in the second stage. Therefore, they are not used in the second stage. This might seem counterintuitive – asking for hypotheses in the first stage only to discard them in the second – but the authors found it improves quality.</p></li></ul><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/d1/b0/d9/d1b0d9ff085f398e744052d52b0cff79.jpg"/></figure><p><em>In the second stage, the fine-tuned model receives descriptions from the first stage as input and outputs a concise intent formulation. At this stage, all hypotheses are removed from the descriptions, and labels used during training are cleaned to prevent hallucinations.</em></p><h3>How Quality is Assessed</h3><p>To evaluate how well the predicted intent matches the ground truth, the authors use the <a href="https://arxiv.org/abs/2502.13149">Bi-Fact approach</a>. A separate LLM call breaks down the ground truth and predicted intents into indivisible components, which the authors call "atomic facts." For example, "one-way flight" is one atomic fact, while "flight from London to Kigali" is two. It then counts how many ground truth facts are implied by the predicted intent and how many predicted facts are implied by the ground truth intent. This allows for determining the method's <a href="https://en.wikipedia.org/wiki/Precision_and_recall">precision</a> (what proportion of predicted facts are correct) and <a href="https://en.wikipedia.org/wiki/Precision_and_recall">recall</a> (what proportion of true facts the method correctly predicted), and calculating the <a href="https://en.wikipedia.org/wiki/Precision_and_recall#F-measure">F1-score</a>.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/fa/a6/91/faa691982391aaa293dda45e13a6f1f5.jpg"/></figure><p><em>Fact coverage analysis: whether ground truth facts are included in the predicted intent (</em><strong><em>left</em></strong><em>) and whether predicted facts are supported by the ground truth intent (</em><strong><em>right</em></strong><em>).</em></p><p>Atomic facts also help track the contribution of different stages to errors. Below shows how fact flow through the system is analyzed to identify missed details and hallucinations at each stage.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/36/ce/c8/36cec80183968127491d8e78ba960655.jpg"/></figure><p><em>Analysis of recall and precision error propagation through both model stages.</em></p><h3>Key Results</h3><p>The decomposition approach – first describing each screen separately, then extracting intent from the sequence of descriptions – empowers small models. The authors compared it to standard approaches, including <a href="https://en.wikipedia.org/wiki/Prompt_engineering#Chain-of-thought">chain-of-thought (CoT) prompting</a> and end-to-end fine-tuning (E2E), and it outperformed both. This holds true for trajectories from both mobile devices and the web, and for base models like <a href="https://developers.googleblog.com/en/gemini-15-flash-8b-is-now-generally-available-for-use/">Gemini</a> and <a href="https://huggingface.co/Qwen/Qwen2-VL-7B">Qwen2</a>. Furthermore, with the <a href="https://developers.googleblog.com/en/gemini-15-flash-8b-is-now-generally-available-for-use/">Gemini 1.5 Flash 8B</a> model, this approach achieves results comparable to <a href="https://arxiv.org/abs/2403.05530">Gemini 1.5 Pro</a>, but at a significantly lower cost and with much faster performance. Additional experiments are detailed in the <a href="https://aclanthology.org/2025.emnlp-main.949/">paper</a>.</p><figure><img loading="lazy" src="https://habrastorage.org/r/w1560/webt/17/dc/04/17dc04db2ca5fb03df52738105448313.png"/></figure><p><em>Bi-Fact F1-score for the decomposition method and two natural baselines: chain-of-thought (CoT) prompting and end-to-end (E2E) fine-tuning. Across all conditions, the proposed method outperforms the baselines, and on the mobile device dataset, it is comparable to the large Gemini Pro model.</em></p><h3>Conclusions and Future Directions</h3><p>The authors have demonstrated that decomposition in generalizing trajectories helps small models understand intent. Models become more capable, and mobile devices become more powerful. They hope that, over time, on-device intent understanding will become the foundation for many assistive features on mobile devices.</p><h3>Authors</h3><ul><li><p><strong>Original Authors</strong> – Danielle Cohen, Yoni Halpern</p></li><li><p><strong>Translation</strong> – <a href="https://habr.com/users/Kouki_RUS">@Kouki_RUS</a></p></li></ul></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

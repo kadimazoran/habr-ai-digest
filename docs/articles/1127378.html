@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modular Architecture Monitored by an Agent</title>
+  <meta name="description" content="Architecture remains one of the most complex aspects of development, hence the multitude of patterns and approaches. Flutter is no exception. As the framework is quite young, there&#x27;s a scarcity of good materials on project organization, and even fewer on modular structure. The idea of dividing ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Modular Architecture Monitored by an Agent</h1>
+    <p>Architecture remains one of the most complex aspects of development, hence the multitude of patterns and approaches. Flutter is no exception. As the framework is quite young, there&#x27;s a scarcity of good materials on project organization, and even fewer on modular structure. The idea of dividing a system into parts with clear boundaries, however, is prevalent everywhere, from microservices to packages and libraries. With the advent of AI agents, the architecture question has become even more pressing. Code is now written faster than it can be reviewed, and the opinion that AI struggles with architecture is increasingly heard. I&#x27;ve personally encountered many challenges building modular structures from scratch in several applications and have gradually developed my own concept. I systematized it in my master&#x27;s thesis and then transformed it into a set of tools for an AI agent. Read on</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127378/?utm_campaign=1127378&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Fri, 01 Jan 2027 09:49:16 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Architecture traditionally remains one of the most complex aspects of development, hence the multitude of patterns and approaches. Flutter, which I work with the most, is no exception here. Moreover, the framework is quite young, and there are few good materials on project organization for it, and even fewer on modular structure. Although the very idea of dividing a system into parts with clear boundaries exists almost everywhere, be it microservices, packages, or libraries.</p><p>With the advent of AI agents, the architecture question has become even more pressing. Code is now written faster than it can be reviewed, and the opinion that AI struggles with architecture is increasingly heard.</p><p>I myself have stumbled a lot, building a modular structure from scratch in several applications, and gradually developed my own concept. I systematized it in my master's thesis, and then turned it into a set of tools for an AI agent.</p><p>There are three of them. The skill conducts an audit and shows where the architecture deviates from the rules. Refs, i.e., reference materials for the agent, suggest the correct solution. And gates check every change in CI. I will explain how all this is structured and what it yielded in practice.</p><h3>Folders and Packages</h3><p>Usually, a Flutter application is divided by folders. Each feature has its own folder, inside it are layers in the spirit of DDD, and common code lies nearby. This is enough to start with, but nothing prevents you from directly importing an internal file of a neighboring feature. Over time, such connections become intertwined, and cyclic dependencies appear between features. An edit in one breaks another, bugs appear where you don't expect them, and the product becomes less and less stable. It's also much harder to test such a feature separately or extract it into a package.</p><p>Therefore, for full modularity, it is better to use packages that are connected via <code>pubspec.yaml</code>. A package has a list of dependencies and a public part, and the rest of the code is in <code>lib/src</code>. Classes are usually exposed through a barrel file with exports, and caution is also needed here. If you expose everything, the internals will again become accessible to neighbors, and if a file imports a barrel that it itself is part of, a cycle will form within the package itself.</p><p>Moreover, Dart has convenient workspaces, with them all packages live in the same repository and their dependencies are resolved together. However, within a workspace, importing a neighbor will compile even if it was forgotten in <code>pubspec.yaml</code>. Therefore, it is best to immediately configure the linter rules <code>depend_on_referenced_packages</code> and <code>implementation_imports</code> to fail the build in CI.</p><p>By module, I mean a piece of code with a single task and a clear public interface. It can be a folder or a package; its role and what it can depend on are more important.</p><h3>What Depends on What</h3><p>The role determines the module's place in the application and its permissible dependencies. In my concept, there are seven such roles.</p><div><div><table><tbody><tr><th><p>Role</p></th><th><p>What it is</p></th><th><p>What it can depend on</p></th></tr><tr><td><p>Composition Root</p></td><td><p>Entry point, dependency registration, route assembly</p></td><td><p>Everything</p></td></tr><tr><td><p>Feature</p></td><td><p>A single user capability, e.g., chat or payment</p></td><td><p>Contracts, shared code, global services, foundation</p></td></tr><tr><td><p>Contract</p></td><td><p>Interfaces and route keys through which features communicate</p></td><td><p>Same as Feature</p></td></tr><tr><td><p>Shared-domain</p></td><td><p>Models and logic needed by multiple features</p></td><td><p>Same as Feature</p></td></tr><tr><td><p>Shared-common</p></td><td><p>Common widgets, localization</p></td><td><p>Same, but without shared-domain</p></td></tr><tr><td><p>Global Service</p></td><td><p>Session, analytics, etc., needed by the entire application</p></td><td><p>Same as Feature</p></td></tr><tr><td><p>Foundation</p></td><td><p>HTTP client, storage, logging</p></td><td><p>Only other foundation</p></td></tr></tbody></table></div></div><p>The main point in this table is that features do not import each other, and nothing from the outside refers to the root. Also, there should be no cycles between modules.</p><p>But features need to communicate somehow. Suppose you need to open a chat from the profile. The profile takes the route key from the contract, passes the interlocutor's ID, and knows nothing about the chat screen itself, and the chat screen feature or the root binds to this key. It's the same with data. The profile depends on the interface, and the root provides the implementation. If two features need the same code, it goes down to a shared module.</p><p>The rules themselves are simple, but adhering to them becomes increasingly difficult over time. The project grows, deadlines loom, someone imports a neighboring screen directly, and after a few months, everything is intertwined again.</p><h3>Audit</h3><p>To see how much the project deviates from this concept, you need the audit skill. It's a set of instructions by which an AI agent analyzes the architecture. The skill is open and located in the <a href=
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

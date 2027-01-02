@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dense Models vs. MoE on 48GB Without NVLink: Testing the Limits of Affordable Hardware in Benchmarks</title>
+  <meta name="description" content="Problem: The myth of the &#x27;million-dollar entry ticket&#x27;. For executives or IT directors, implementing local LLMs often presents a choice between two extremes: Cloud APIs (quick and cheap initially, but with security hurdles for sensitive data) or a private cluster (secure, but prohibitively">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dense Models vs. MoE on 48GB Without NVLink: Testing the Limits of Affordable Hardware in Benchmarks</h1>
+    <p>Problem: The myth of the &#x27;million-dollar entry ticket&#x27;. For executives or IT directors, implementing local LLMs often presents a choice between two extremes: Cloud APIs (quick and cheap initially, but with security hurdles for sensitive data) or a private cluster (secure, but prohibitively expensive for top-tier accelerators). Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127600/?utm_campaign=1127600&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 02 Jan 2027 12:32:22 GMT
+    </p>
+  </header>
+  <main>
+<div><p><strong>Problem: The myth of the 'million-dollar entry ticket'</strong></p><p>For executives or IT directors, implementing local LLMs often presents a choice between two extremes:</p><ul><li><p><strong>Cloud APIs:</strong> quick and cheap initially, but requiring negotiation with security departments (understandable, especially after failures in late 2026), particularly when contracts, trade secrets, or personal data are involved in prompts.</p></li><li><p><strong>Private Cluster:</strong> secure, but the capital expenditure for top-tier accelerators forces projects to be postponed "until the next budget cycle".</p></li></ul><p>Between these poles lies a pragmatic middle ground: an <strong>architecture of reasonable sufficiency</strong>. If we stop chasing abstract rankings and design the system based on actual business processes (context length, number of concurrent users, and acceptable response latency), the hardware requirements decrease dramatically. Moreover, there's no need to search for a "perfectly balanced" server.</p><p>The Tested Stand: A "Rough" 32 + 16 GB Setup Without NVLink (Only P2P)</p><p>The core of our R&D stand is far from an ideal configuration: two different cards (<strong>32 GB + 16 GB HBM2</strong>, totaling <strong>48 GB VRAM</strong>) on a standard x86_64 platform with 128 GB of RAM and no NVLink bridge.</p><p>To be frank: from a classic HPC perspective, an asymmetric memory pool without a high-speed interconnect is a <u>compromise and a drawback.</u> It requires careful balancing of layer distribution and ensuring that heavy computations don't bottleneck on inter-card communication. Where two cards are an advantage and where they are a disadvantage is detailed below with telemetry.</p><p>In real business inference scenarios, even the drawbacks are not as critical:</p><ol><li><p><strong>Isolation of Workflows:</strong> the main 32 GB card can be dedicated to a constant workflow for 2-3 employees handling long documents, while the second 16 GB card can be used as a memory extender for heavier models. In my case, the second card allowed for an increased number of concurrent sessions and larger context windows without a speed drop on Qwen flash next 3.8. Tests to find optimal settings are ongoing; if you're interested in the results, please ask in the comments, and I'll share them when ready.</p></li><li><p><strong>Order-of-Magnitude Budget Savings:</strong> avoiding reliance on NVLink, rare SXM modules, and strictly identical cards allows for building a stand from readily available market components. With a properly configured pipeline, the bottleneck remains the video memory bandwidth, not the absence of a bridge between cards.</p></li></ol><p>Architectural Choice: Dense vs. MoE</p><p>The main question with a 48 GB asymmetric VRAM limitation, and the reason I'm busy reconfiguring the stand, running tests, and writing this report during the holidays, is which model architecture to choose for corporate documents with long contexts (from 64k to 512k+ tokens). A comment on my previous article suggested considering Glimmer, a dense model I was initially skeptical about despite its good performance on the right architecture. I anticipated that my stand would only handle it with significant caveats, but I decided to test it.<br/><br/>So, which model architecture should be chosen for corporate documents with long contexts (from 64k to 512k+ tokens):</p><ul><li><p><strong>Dense Models:</strong> utilize 100% of their parameters for every generated token. On 48 GB VRAM, a dense model in a workable quantization (Q8/Q6) leaves little room for the long KV cache of multiple users and noticeably slows down generation speed.</p></li><li><p><strong>Mixture-of-Experts (MoE) Models:</strong> have a total of 35B–125B+ parameters but activate only a small fraction ("experts" - typically 3B–8B parameters) for each token. This combines the deep "knowledge" of a large model with the speed of a lighter one, forgiving the hardware for the lack of NVLink.</p></li></ul><p>In practical testing on this stand, we ran three relevant solutions in several quantization variants (IQ3_XXS, 4_K_XL, Q6, Q8 for KV cache with drafts):</p><ol><li><p><strong>Qwen 4 35B (MoE):</strong> the main "workhorse" configuration. Fits entirely on one 32 GB card, leaving space for long, branching dialogues for 3 users (totaling 5 concurrent sessions with 64K output and 512K input).</p></li><li><p><strong>Qwen 3.8 Flash Next (MoE):</strong> a fast 125B model for streaming processing and initial parsing of large document batches (distributed across both cards). Supports three users and 4 concurrent sessions. Significantly more sensible and simultaneously 3 times slower than the 4-billion parameter model, at 50-60 tokens/s compared to 150 tokens/s when running on a single card. Working on a single card without parallelism is frankly inconvenient.</p></li><li><p><strong>Glimmer (Dense) in several quantizations:</strong> testing the limits of density and fact extraction quality on complex tables and unstructured text. As mentioned earlier, I knew this wouldn't be ideal for my configuration, but I didn't expect it to be this bad. The model is better suited for individual use than group work. Fighting for 32-35 tokens/s for a 40B model, well, I don't know, actually I do know - it's not worth it.</p></li></ol><p>Summary Telemetry:</p><blockquote><p><em>Spoiler: The table below was compiled and filled by an agent. These are benchmarks, not real-world business pipeline runs.</em><br/><em><sup>*According to publication rules, parts of the material can be compiled using AI. Please do not block the entire article due to automated telemetry in the following section.</sup></em></p></blockquote><div><div><table><tbody><tr><th><p>Model / Quant</p></th><th><p>Cards, VRAM</p></th><th><p>Window (In / Out)</p></th><th><p>Slots (Num Sessions)</p></th><th><p>Prefill</p></th><th><p><strong>Decode</strong><br/><strong>tok/s</strong></p></th><th><p>Draft Acceptance</p></th><th><p>Expert Cache</p></th><th><p>Verdict</p></th></tr><tr><td><p><strong>Qwen4-35B-A3B UD-Q4_K_XL</strong></p></td><td><p>1 card, 30.4 GB</p></td><td><p>256K / up to 64K</p></td><td><p>1</p></td><td><p>2,371–3,228</p></td><td><p><strong>153.8</strong></p></td><td><p>64 %</p></td><td><p>—</p></td><td><p>maximum speed, single parsing</p></td></tr><tr><td><p><strong>Qwen4-35B-A3B UD-Q4_K_XL</strong></p></td><td><p>1 card, 31.9 GB</p></td><td><p>256K / up to 64K</p></td><td><p><strong>5</strong></p></td><td><p>1,014</p></td><td><p><strong>122.6</strong></p></td><td><p>73 %</p></td><td><p>91.5 %</p></td><td><p><strong>base standard</strong>: 5 × ~24.5 tok/s</p></td></tr><tr><td><p><strong>Qwen4-35B-A3B UD-Q4_K_XL</strong></p></td><td><p><strong>1 card, 31.9 GB</strong></p></td><td><p><strong>512K / up to 64K</strong></p></td><td><p><strong>5</strong></p></td><td><p>2,122</p></td><td><p><strong>91.3</strong></p></td><td><p>71 %</p></td><td><p>69–72 %</p></td><td><p><strong>main config</strong>: 512K, 5 × ~18 tok/s, cost −25 %</p></td></tr><tr><td><p>Flash-Next IQ3_XXS</p></td><td><p>2 cards, 31.7 + 15.3</p></td><td><p>256K native / 4,901 fact.</p></td><td><p>4</p></td><td><p>864 (2,200–2,600 long)</p></td><td><p><strong>82.3</strong></p></td><td><p>50 %</p></td><td><p>97.5 %</p></td><td><p>fast parsing of large batches</p></td></tr><tr><td><p>Flash-Next IQ3_XXS</p></td><td><p>1 card, 31.6 GB</p></td><td><p>256K / 4,901</p></td><td><p>4</p></td><td><p>612</p></td><td><p><strong>73.6</strong></p></td><td><p>60 %</p></td><td><p>92.7 %</p></td><td><p>second card gives only +12 %</p></td></tr><tr><td><p>Flash-Next <em>(entry 01.01)</em></p></td><td><p>2 cards</p></td><td><p>256K</p></td><td><p>4</p></td><td><p>976</p></td><td><p>100.8–108.8</p></td><td><p><strong>71 %</strong></p></td><td><p>—</p></td><td><p>benchmark of the same model</p></td></tr><tr><td><p>Flash-Next <em>(entry 01.01)</em></p></td><td><p>2 cards, no drafter</p></td><td><p>256K</p></td><td><p>1</p></td><td><p>968</p></td><td><p>63.2</p></td><td><p>—</p></td><td><p>—</p></td><td><p>draft cost: +60 %</p></td></tr><tr><td><p>Glimmer IQ3_S 30B</p></td><td><p>2 cards, 11.9 + 6.9</p></td><td><p>256K native</p></td><td><p>1</p></td><td><p>741–1,388</p></td><td><p><strong>37.0–39.1</strong></p></td><td><p><strong>17–29 %</strong></p></td><td><p>—</p></td><td><p>point verification, not stream</p></td></tr><tr><td><p>Glimmer IQ3_S 30B</p></td><td><p>2 cards</p></td><td><p>256K</p></td><td><p>2</p></td><td><p>—</p></td><td><p>31.9</p></td><td><p>17 %</p></td><td><p>—</p></td><td><p>worse than single slot</p></td></tr><tr><td><p>Glimmer IQ3_S <em>(entry 01.01)</em></p></td><td><p>2 cards</p></td><td><p>512K</p></td><td><p>1</p></td><td><p>960</p></td><td><p>35.1</p></td><td><p>11 %</p></td><td><p>—</p></td><td><p>512K does not work</p></td></tr><tr><td><p>Glimmer Q8_0 30B</p></td><td><p>2 cards, 23.8 + 13.1</p></td><td><p>256K</p></td><td><p>1</p></td><td><p>—</p></td><td><p>40.3</p></td><td><p>17 %</p></td><td><p>—</p></td><td><p>+8 % within scatter, costs 18 GB</p></td></tr></tbody></table></div></div><p><br/><strong>Business Conclusions</strong>: What to consider when designing</p><ol><li><p><strong>Calculate not by teraflops, but by the cost of an employee's hour:</strong> if a local setup for 250–350 thousand rubles reduces the initial analysis of a two-hundred-page document package from 4 hours to 15 minutes while fully maintaining security perimeters, the payback is measured in months, not years.</p></li><li><p><strong>Don't wait for "ideal" hardware to start:</strong> properly configured software and model selection for a specific pipeline allow for extracting workable results even from outdated, mixed-brand graphics cards without NVLink.</p></li><li><p><strong>MoE + a properly configured drafter are the main drivers of affordable on-premise AI:</strong> sparse architectures allow running high-level models on modest video memory and mitigate the compromises of budget infrastructure. Qwen 4 35B is quite suitable for automating routine tasks with a comfortable response time and a small number of errors that can be corrected by additional control gates.</p></li></ol><p>What's Next?</p><p>Hardware and models are the common foundation. Economics begin at the business process design level.</p><p><strong>In the next article, I will cover a real-world use case on this same stand.</strong><br/><strong>Automating work with tenders using local AI:</strong> how to build a pipeline from parsing tender documentation and identifying "pitfalls" in the technical specifications to forming a risk matrix and drafting a bid without data leakage.</p><p>Subscribe to not miss the analysis of the pipeline architecture and the real metrics of time saved.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

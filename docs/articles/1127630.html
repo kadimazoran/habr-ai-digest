@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is a Software Factory</title>
+  <meta name="description" content="Software Factory (SF) is a relatively new concept of using AI in programming, where AI agents are used not just for the narrow task of writing code, but for the entire software development lifecycle with minimal human involvement. This means: writing functional requirement documents, writing the fun">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>What is a Software Factory</h1>
+    <p>Software Factory (SF) is a relatively new concept of using AI in programming, where AI agents are used not just for the narrow task of writing code, but for the entire software development lifecycle with minimal human involvement. This means: writing functional requirement documents, writing the functionality itself, conducting its testing and code review, and then deploying the code to production servers – all with minimal or no human involvement from the moment the task is set. In fact, the concept is not new; it has already become well-established in the English-speaking world. However, there are currently exactly zero articles written about it in Russian (you can check). In fact, this article, reworked from a series of short notes on Telegram, is the first Russian-language one on the topic. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/articles/1127630/?utm_campaign=1127630&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 02 Jan 2027 14:54:22 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Software Factory (SF) is a relatively new concept of using AI in programming, the essence of which is that AI agents are used not only for the narrow task of writing code, but for the entire software development lifecycle with minimal human involvement.</p><p>That is: they write requirement documents for functionality, write the functionality itself, conduct its testing and code review, and then deploy the code to production servers – all with minimal human involvement or none at all, at least from the moment the task is set.</p><p>In fact, the concept is not new – it has already become firmly established in the English-speaking world. However, there are currently exactly zero articles written about it in Russian (you can check). In fact, this article, reworked from a series of short notes on Telegram, is the first Russian-language one on the topic.</p><p><strong>What is the essence of the concept</strong></p><p>Since the avalanche-like spread of vibe-coding first, and then agent programming, the degree of human involvement in software development has decreased by orders of magnitude: mainly, AI agents already write 100% of the code, and humans are left with a) setting requirements, b) architectural decisions, c) accepting/rejecting changes, d) testing, e) the actual process of orchestrating AI agents.</p><p>At the same time, humans become the bottleneck of the process: agents write code faster than humans can analyze it and, for example, make a decision to approve/reject/send for rework.</p><p>This is where the idea of a software factory arises: it removes the slowest link from the process – that is, the human.</p><p>And if you now say that this is impossible because only a human can decide whether a change meets the product criteria or not, then you are simply repeating the arguments from a year ago about why AI will never be able to write code fully. If AI has mastered the process of writing code, it can also understand whether it meets the necessary quality criteria and the set requirements – it is obvious that there is nothing supernatural or fundamentally unachievable in this.</p><p>At the same time, at the moment, the software factory exists more as a concept with individual experimental attempts to implement it.</p><p><strong>Classification</strong></p><p>Existing software factories (more on them below) are usually divided into dark factory and light factory – the former completely exclude human involvement, the latter require it at some stage. The terminology comes from industry, where dark factories are called fully robotic, not requiring human presence (they don't turn on the lights there).</p><p>In addition, factories can be divided into universal and specialized. The former are capable of working with an arbitrary codebase, the latter are tailored to a specific product and process. Most successful examples of factories today are from the second category.</p><p>Finally, we can distinguish full-cycle factories, which ensure the entire software development path from requirements to release, metrics analysis, and recursive self-improvement based on them, and those that cover only part of the path – most often from receiving requirements to PR.</p><p>It is correct to say that a universal full-cycle software factory, ready for production work, does not yet exist today.</p><p><strong>Prospect</strong></p><p>The emergence of a universal full-cycle software factory is a coming revolution in software development, comparable in significance to the beginning of the AI programming era.</p><p>The emergence and further evolution of AI models capable of writing code, and programming harnesses like Claude Code, have removed up to 70-90% of developers' work. Now, a project that previously required a team of 5-10 people can be managed by a single programmer with an AI subscription, and work that required one programmer is now easily done by people without technical skills at all.</p><p>The emergence of software factories will have a comparable effect – but already from the current base.</p><p>That is, one programmer will now be able to manage not one project, but a dozen parallel ones, periodically engaging only to issue new instructions and check work results every few days.</p><p><strong>Current State</strong></p><p>It is logical to ask: if the concept is already established, are there attempts to implement it? Yes, and some of them look quite impressive, but with several important nuances.</p><p>All existing implementations can be conditionally divided into four categories.</p><p><em>1. Specialized in-house factories</em></p><p>These are the most impressive examples in terms of results – and the least reproducible. They are built for the code, stack, processes, and infrastructure of a single company; they cannot be scaled.</p><p>- <a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents">Stripe Minions</a> – one-shot agents that take a change from task to PR</p><p>- <a href="https://shopify.engineering/under-the-river">Shopify River</a> – a Slack-oriented agent that writes code, runs tests, and participates in every eighth merged PR at Shopify</p><p>- <a href="https://www.uber.com/us/en/blog/efficient-software-factory/">Software Factory at Uber Scale</a> – AI tools participate in 70% of PRs, cost reduced by 34% through model routing and context management</p><p>- <a href="https://www.uber.com/us/en/blog/efficient-software-factory/">OpenAI's agentic software factory</a> – Codex-oriented loop: code generation and review, performance regressions, incidents</p><p>Results are proven on their own codebase, but the factory cannot be transferred to another company – it must be built from scratch.</p><p><em>2. Incomplete cycle: ending at PR/CI</em></p><p>These are mature open source and cloud tools that cover only part of the process.</p><p>- <a href="https://github.com/OpenHands/OpenHands">OpenHands</a> – one of the most mature OSS projects in this category: a control center for coding agents, automation, integration with GitHub/Linear/Slack. The result is a PR, not a release</p><p>- <a href="https://github.com/coleam00/Archon">Archon</a> – a factory constructor on YAML. Flexible, but also focused on the PR part, without release or operation management</p><p>- <a href="https://github.com/superplanehq/superplane">SuperPlane</a> – OSS orchestration engine. Universal, but the final process must be assembled by oneself on a constructor principle</p><p>- <a href="https://github.com/jonwiggins/optio">Optio</a> – self-hosted platform with CI and review. A good representative of the ticket-to-PR class</p><p>Useful and mass tools, but the process does not reach a working release.</p><p><em>3. Raw, experimental, or abandoned</em></p><p>This category has the most big names – and the fewest finished products. High interest and stars often do not match the level of maturity.</p><p>- <a href="https://github.com/openai/symphony">OpenAI Symphony</a> – open spec + demo implementation in Elixir. Big name and 29k stars, but the repository has 47 commits, version 0.0.3, and the last update was September 2026</p><p>- <a href="https://github.com/openai/symphony">StrongDM Attractor</a> – the open part of StrongDM's internal factory. 15 commits, last updated March 2026; it is not a full-cycle implementation</p><p>- <a href="https://github.com/fabro-sh/fabro">Fabro</a> – dark software factory in Rust with gates and sandboxes. No stable product for users yet</p><p>- <a href="https://github.com/Tencent/LoopForge">LoopForge</a> – self-hosted workflow engine for software delivery. Looks close to full cycle, but the project is six months old, version 0.4.x, and it ends with accept/PR</p><p>Not working tools, but experiments, specifications, and early prototypes. Some of them are already abandoned.</p><p><em>4. Paid proprietary – closest to full cycle</em></p><p>This category includes the products closest to a universal full-cycle factory. But even they either do not cover the entire cycle, or are in an early stage, or require human intervention for key decisions.</p><p>- <a href="https://devin.ai/">Devin (Cognition)</a> – mature commercial autonomous engineer. In November 2026, Devin Bots appeared, including a Software Factory template: the bot takes a goal, decomposes it, and manages parallel Devins, leaving merge/deploy confirmations to humans</p><p>- <a href="https://about.gitlab.com/blog/introduction-to-gitlab-duo-agent-platform/">GitLab Duo Agent Platform</a> – a paid proprietary layer on top of GitLab. Agents cover the process up to MR, review, CI/CD. The agent part is not autonomous, and deployment is standard CI/CD with manual confirmation</p><p>- <a href="https://factory.ai/">Factory.ai</a> – a mature commercial platform with large distribution (clients NVIDIA, Adobe, MongoDB, Morgan Stanley, EY, etc.; valuation $5B, September 2026). Ends at PR/CI</p><p>- <a href="https://www.8090.ai/">8090 Software Factory</a> – claims full cycle, but the product is young, some modules are still experimental or on the roadmap, and the enterprise-level price is from $1 million per year</p><p>- <a href="https://warp.dev/factories">Warp Factories</a> – factory as code. On paper – full cycle; in fact, the launch in August 2026 was a closed beta/early access</p><p>Nearby is <strong>Harness Cosmos (formerly Augment)</strong>: public preview since May 2026, acquired by Harness in October 2026; full cycle announced, but part of the process is directly designated as vision and plan.</p><p>Proprietary commercial products, with the full cycle often only claimed.</p><p><strong>Conclusion</strong></p><p>What prevents the emergence of a universal full-cycle software factory?</p><p>Perhaps it requires further evolution of AI models? In fact, no: the capabilities of modern models are already more than sufficient, even not the top-tier ones, but quite budget-friendly or free for local deployment.</p><p>The main problem now is not in the capabilities of the models, but in the naive approach to orchestration. For example, simply re-checking the result of one agent by another reduces the number of errors in the output by an order of magnitude: running a top-tier model and a budget one with re-checking will likely yield a similar result on typical tasks. And this is just one of many possibilities that are often not used.</p><p>Popular harnesses, distributed mainly by the AI giants themselves, offer only a set of tools from which a factory can be assembled if desired, but this requires a multi-month trial-and-error process.</p><p>Moreover, AI giants, firstly, work in a different field and, generally speaking, do not understand the needs of the classic IT industry. Secondly, their main interest is in creating more powerful models that would justify multi-billion dollar investments – harnesses that effectively equalize the capabilities of top-tier and budget/free AIs break their business model. Thus, AI giants are primarily interested in embedding as many capabilities as possible into the model itself, and the obvious inefficiency of this approach is unlikely to bother them.</p><p>Only someone who understands the real needs, processes, and pain points of classic IT companies can create a universal full-cycle software factory.</p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>

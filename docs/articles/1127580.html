@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram&#x27;s Model and What Else is New</title>
+  <meta name="description" content="Happy New Year, Habr! While everyone was finishing their Olivier salad, I released a new version of GigaPisar. It&#x27;s been less than a month since the last article, and during this time, GigaPisar has gained a second recognition model, and words can now be seen directly in the input field as you ">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      color: #1f2328;
+    }
+    header {
+      border-bottom: 1px solid #d8dee4;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+    }
+    .source {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    img, video, iframe {
+      max-width: 100%;
+      height: auto;
+    }
+    pre {
+      overflow-x: auto;
+      padding: 16px;
+      background: #f6f8fa;
+      border-radius: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      margin-left: 0;
+      padding-left: 16px;
+      color: #57606a;
+    }
+    footer {
+      border-top: 1px solid #d8dee4;
+      margin-top: 40px;
+      padding-top: 20px;
+      color: #57606a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Telegram&#x27;s Model and What Else is New</h1>
+    <p>Happy New Year, Habr! While everyone was finishing their Olivier salad, I released a new version of GigaPisar. It&#x27;s been less than a month since the last article, and during this time, GigaPisar has gained a second recognition model, and words can now be seen directly in the input field as you speak. I&#x27;ll explain how this was achieved and what else is interesting. For those who are seeing GigaPisar for the first time: it&#x27;s a free, open-source dictation tool for Mac, Windows, Android, and Linux. Press the button, speak, release, and the text appears in the field. It recognizes speech directly on your device; your audio never leaves it. Read more</p>
+    <p class="source">
+      Machine-translated from Habr.
+      <a href="https://habr.com/ru/companies/gigapisar/articles/1127580/?utm_campaign=1127580&amp;utm_source=habrahabr&amp;utm_medium=rss">Read the original Russian article</a>.
+      Sat, 02 Jan 2027 10:55:52 GMT
+    </p>
+  </header>
+  <main>
+<div><p>Happy New Year, Habr!</p><p>While everyone was finishing their Olivier salad, I released a new version of GigaPisar. It's been less than a month since the last article, and during this time, GigaPisar has gained a second recognition model, and words can now be seen directly in the input field as you speak.</p><p>I'll explain how this was achieved and what else is interesting.</p><p>For those who are seeing GigaPisar for the first time: it's a free, open-source dictation tool for Mac, Windows, Android, and Linux. Press the button, speak, release, and the text appears in the field. It recognizes speech directly on your device; your audio never leaves it.</p><h3>A Model of Just 34 Megabytes</h3><p>In December, Telegram released its open-source speech recognition model, TinyASR. It weighs only 34 MB, understands Russian and English, and can listen on the go – words appear as the person is still speaking. If you have Telegram with a subscription, you've likely already seen it.</p><p>I didn't know this model was open-source and could be used so easily. I was informed about it in the GitHub issues – thank you for that, and thank you to Telegram for the open model.</p><p>So, first, I installed it myself and dictated everything for a couple of days. The result is as follows:</p><p>The Telegram model makes more mistakes, especially with technical jargon, but it's five times smaller (34 MB vs. 171 MB) and it does something GigaAM cannot: it shows text immediately.</p><figure><img alt="You can change the model to TinyASR on Mac" loading="lazy" src="https://habrastorage.org/r/w1560/extt/3c/dc/a1/3cdca11686fbf5e6eb392cc4ea939f07.png" title="You can change the model to TinyASR on Mac"/><div><figcaption>You can change the model to TinyASR on Mac</figcaption></div></figure><p>Therefore, my primary model remains GigaAM v4 from Sber, but TinyASR is available alongside it. You can select it in the settings, but you can try it right now – it looks interesting.</p><p>On Android, it's downloaded separately. In the settings, under "Speech Recognition," there's a card with a "Download" button. After downloading, the model appears in the list and can be selected.</p><figure><img alt="On Android" loading="lazy" src="https://habrastorage.org/r/w1560/extt/c2/b2/1c/c2b21ced86203043108ab1724153dfe6.png" title="On Android"/><div><figcaption>On Android</figcaption></div></figure><h3>Words Directly in the Field</h3><p>Since the model listens on the go, I wanted the text to appear where you are typing. I've implemented this on Mac and Android.</p><p>Speak, and the words appear in the message field. Words that the model is still unsure about are grayed out; it clarifies them as the phrase progresses. Release the button, and the text becomes normal.</p><p>This took me the longest. GigaPisar types into another application, and while you're speaking, anything can happen there: you might tap elsewhere, finish a word with your keyboard, or the message might be sent. The rule became this: before each edit, GigaPisar checks if its draft is still in the same place and next to the cursor. If not, it stops touching the field and shows the words nearby on a banner. It won't overwrite your text or insert the same thing twice.</p><p>There are a few more places where the draft doesn't type at all. In password fields, words are not shown anywhere. In terminals and virtual machines, they appear on a banner near the cursor, and the text is inserted at the end, as before: you can't take back what's typed there.</p><p>On Android, typing into the field works from system version 13. On older phones, words are visible on a banner above the field.</p><p>What I fixed myself: if you start speaking the very second you press the button, it would lose the first word. The model needs half a second of silence to calibrate. Now, GigaPisar automatically adds this silence before recording.</p><h3>What Else I Added to Android</h3><p>The buttons after dictation have moved. Previously, "Tidy Up," "Shorten," and "Translate" appeared in a column next to the floating button. Now, it's a glass banner in a single line above the input field. You can drag it with your finger or collapse it into a circle. If you prefer the column, it's still available in the settings.</p><p>The neural network corrects the selected text. Select a piece of text in the field, and the same buttons appear. Only the selected text will change. "Undo" will revert it to how it was.</p><p>You can choose whether the buttons collapse automatically after ten seconds or wait for you.</p><h2>What I Added to Mac</h2><p>The dictionary has learned to cut. Now, click the scissors in the dictionary bar, and the filler word disappears from the text immediately, without the neural network.</p><p>GigaPisar can now also be controlled from the command line. The `pisar-cli` command starts and stops recording and returns the text of the last dictation. This is for those who assign everything to their own hotkeys and scripts. It's disabled by default and enabled in the settings. Both features came from your pull requests.</p><p>And a minor detail: when a new version is released, a red dot now appears in the menu next to the update option.</p><h3>Windows: Your Help Needed</h3><p>On Windows, TinyASR is currently a trial version. Words appear next to the cursor, and text is inserted into the field when you release the key. The regular version remains the same.</p><p>I compiled it and tested the recognition automatically, but I haven't run it on a live Windows computer: I don't have one handy right now. If you have five minutes, please install the trial version from the releases page and report in the issues what happened. Last time, two Windows crashes were found this way.</p><p>Please report bugs and ideas in the issues; I read everything.</p><p>If you try the new model, please share how it performs with your speech.</p><p>Happy New Year again. May you have less typing to do this year.</p><p>Website: <a href="https://gigapisar.github.io">https://gigapisar.github.io</a></p><p>Code: <a href="https://github.com/moznoazachem/giga-pisar">https://github.com/moznoazachem/giga-pisar</a></p><p>Google Play: <a href="https://play.google.com/store/apps/details?id=ru.gigapisar">https://play.google.com/store/apps/details?id=ru.gigapisar</a></p><p>Trial version for Windows: <a href="https://play.google.com/store/apps/details?id=ru.gigapisar">https://github.com/moznoazachem/giga-pisar-win/releases/tag/v1.0.24-tinyasr1</a></p></div>
+  </main>
+  <footer>
+    Translation generated with Gemini 2.5 Flash-Lite.
+    The original article remains the source of record.
+  </footer>
+</body>
+</html>
